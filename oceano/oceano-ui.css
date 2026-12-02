@@ -66,6 +66,19 @@
 }
 #ocean-enter:hover { transform: translateY(-2px); filter: brightness(1.12); }
 
+/* Selector de idioma de la intro del océano (texto limpio, sin cajas) */
+.ocean-lang {
+  position: absolute; top: 2rem; right: 2rem; z-index: 5;
+  display: flex; align-items: center; gap: 1rem;
+}
+.ocean-lang button {
+  padding: 4px 2px; border: 0; background: none; color: #8fbccb;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; cursor: pointer; opacity: 0.55;
+  transition: opacity 0.2s, color 0.2s;
+}
+.ocean-lang button:hover, .ocean-lang button.is-active { opacity: 1; color: #eafcff; }
+
 /* ── Marcadores anclados al mundo 3D ─────────────────────────────────── */
 #ocean-markers { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: none; }
 .ocean-orb {
@@ -212,14 +225,16 @@
 /* ── Paneles flotantes de vista previa (anclados al mundo 3D) ────────── */
 #ocean-panels { position: fixed; inset: 0; z-index: 38; pointer-events: none; display: none; }
 .ocean-panel {
-  position: absolute; display: none; transform: translate(-50%, -50%);
+  position: absolute; display: none; transform: translate(-50%, -50%) scale(.92);
   width: 180px; border-radius: 10px; overflow: hidden; pointer-events: none;
   border: 1px solid color-mix(in srgb, var(--panel-accent, #14a9c4) 70%, #ffffff 8%);
   background: #070405; box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 18px rgba(20, 169, 196, .25);
-  opacity: .96; transition: opacity .2s;
+  opacity: 0; visibility: hidden;
+  transition: opacity .28s ease, transform .28s ease, visibility .28s;
 }
-.ocean-panel.is-dim { opacity: .12; }
-.ocean-panel.is-oculto { opacity: 0; visibility: hidden; }
+.ocean-panel.is-dim { opacity: .12; transform: translate(-50%, -50%) scale(.92); }
+.ocean-panel:not(.is-oculto) { opacity: .96; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+.ocean-panel.is-oculto { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(.85); }
 .ocean-panel__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #0a0709; }
 .ocean-panel__media img, .ocean-panel__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ocean-panel__ph {
@@ -244,10 +259,9 @@
 
 /* ── Minimapa ───────────────────────────────────────────────────────── */
 #ocean-minimap-wrap {
-  position: fixed; left: 14px; bottom: 14px; z-index: 44; display: none;
+  position: fixed; left: 14px; bottom: 180px; z-index: 44; display: none;
   width: 172px; padding: 8px; border-radius: 14px;
-  background: rgba(3, 19, 28, .8); border: 1px solid rgba(20, 169, 196, .5);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: transparent; border: none; box-shadow: none; backdrop-filter: none;
 }
 #ocean-minimap { width: 100%; height: auto; display: block; border-radius: 9px; }
 .ocean-minimap__label {

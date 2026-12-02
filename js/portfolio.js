@@ -14,6 +14,38 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var I18N = window.I18N;
+  var lang = I18N ? I18N.getLang() : 'es';
+
+  function t(key, fallback) { return I18N ? I18N.ui(lang, key, fallback) : fallback; }
+  function pField(key, fallback) { return I18N ? I18N.profile(lang, key, fallback) : fallback; }
+  function cField(key, fallback) { return I18N ? I18N.contact(lang, key, fallback) : fallback; }
+  function projField(p, key, fallback) { return I18N ? I18N.field(lang, 'projects', p.id, key, fallback) : fallback; }
+  function skillField(s, key, fallback) { return I18N ? I18N.field(lang, 'skills', s.id, key, fallback) : fallback; }
+  function statLabel(i, fallback) { return I18N ? I18N.stat(lang, i, fallback) : fallback; }
+  function fmt(tpl, vars) {
+    return String(tpl || '').replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; });
+  }
+  function applyStaticI18n() {
+    $$('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'), el.textContent);
+    });
+    waveBienvenida();
+  }
+
+  /* ── Ola de letras en el título de bienvenida ────────────────────── */
+  function waveBienvenida() {
+    var el = $('.bienvenida__titulo');
+    if (!el) return;
+    var text = el.textContent.trim();
+    if (!text) return;
+    // solo envolver si aún no tiene letras envueltas
+    if (el.querySelector('.bienvenida__letra')) return;
+    el.innerHTML = text.split('').map(function (c, i) {
+      if (c === ' ') return c;
+      return '<span class="bienvenida__letra" style="--i:' + i + '">' + esc(c) + '</span>';
+    }).join('');
+  }
 
   var SKILL_ICONS = {
     csharp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8 4.6v9.6l-8 4.6-8-4.6V7.2z"/><path d="M9.4 8.6l-1.1 6.8M14.7 8.6l-1.1 6.8M7.8 11.2h7.6M7.4 13.9h7.6"/></svg>',
@@ -63,7 +95,7 @@
     }
     if (m && m.type === 'image' && m.src) return '<img src="' + esc(m.src) + '" alt="Captura de ' + name + '" loading="lazy">';
     return '<div class="' + (kind === 'card' ? 'pcard__ph' : 'mdetail__ph') + '"><b>' + esc(initials(project.name)) +
-      '</b><span>Gameplay · captura pendiente</span></div>';
+      '</b><span>' + esc(t('pendingCapture', 'Gameplay · captura pendiente')) + '</span></div>';
   }
   function toast(msg) {
     var el = $('#toast');
@@ -75,12 +107,16 @@
   }
 
   /* ── Hero ────────────────────────────────────────────────────────── */
-  function renderHero() {
+  function refreshHeroText() {
     var p = DATA.profile || {};
     var kicker = $('.hero__kicker');
-    if (kicker) kicker.textContent = 'PORTFOLIO · 2026 · ' + String(p.location || '').toUpperCase();
+    if (kicker) kicker.textContent = 'PORTFOLIO · 2026 · ' + String(pField('location', p.location) || '').toUpperCase();
     var lead = $('#hero-lead');
-    if (lead) lead.textContent = p.tagline || '';
+    if (lead) lead.textContent = pField('tagline', p.tagline) || '';
+  }
+
+  function renderHero() {
+    refreshHeroText();
 
     var reel = $('.hero__reel');
     var videos = DATA.videos || [];
@@ -88,18 +124,25 @@
     for (var i = 0; i < videos.length; i++) if (videos[i].type === 'file' && videos[i].src) { file = videos[i]; break; }
     if (reel && file) {
       reel.poster = file.poster || '';
-      var src = document.createElement('source');
-      src.src = file.src; src.type = 'video/mp4';
-      reel.appendChild(src);
+      if (!reel.querySelector('source')) {
+        var src = document.createElement('source');
+        src.src = file.src; src.type = 'video/mp4';
+        reel.appendChild(src);
+      }
       reel.play().catch(function () {});
     }
     var reelBtn = $('#reel-btn');
     if (reelBtn) {
-      if (file) reelBtn.addEventListener('click', function () { openPlayer(file); });
-      else reelBtn.style.display = 'none';
+      if (file) {
+        if (!reelBtn.dataset.bound) {
+          reelBtn.dataset.bound = '1';
+          reelBtn.addEventListener('click', function () { openPlayer(file); });
+        }
+      } else reelBtn.style.display = 'none';
     }
     var reelObs = $('.hero__reel');
-    if (reelObs && 'IntersectionObserver' in window) {
+    if (reelObs && 'IntersectionObserver' in window && !reelObs.dataset.observed) {
+      reelObs.dataset.observed = '1';
       new IntersectionObserver(function (entries) {
         entries.forEach(function (e) { if (e.isIntersecting) reelObs.play().catch(function () {}); else reelObs.pause(); });
       }, { threshold: 0.15 }).observe(reelObs);
@@ -107,7 +150,6 @@
   }
 
   /* ── Proyectos: escenas a pantalla completa ──────────────────────── */
-  var CHAPTER_LABEL = { juegos: 'VIDEOJUEGOS', creaciones: 'CREACIONES' };
   var SCENE_ICON = { bookworm: '📚', cloud2026: '☁️', doros: '🚀', oopsmeinfecto: '🦠', cursorrotator: '🖱️', portfolio: '🌐' };
   var PROJECT_COLOR = { bookworm: '#ff6b9d', cloud2026: '#8aa8ff', doros: '#ffc46b', oopsmeinfecto: '#7cf5c8', cursorrotator: '#c9a7ff', portfolio: '#ff8a5b' };
 
@@ -128,8 +170,10 @@
     var links = project.links || {};
     var repo = links.repo || '';
     var repoLink = repo
-      ? '<a class="escena__principal" href="' + esc(repo) + '" target="_blank" rel="noopener noreferrer">Repositorio</a>'
+      ? '<a class="escena__principal" href="' + esc(repo) + '" target="_blank" rel="noopener noreferrer">' + esc(t('sceneRepo', 'Repositorio')) + '</a>'
       : '';
+    var groupLabel = project.group === 'juegos' ? t('navGames', 'VIDEOJUEGOS') : t('navCreations', 'CREACIONES');
+    var status = projField(project, 'status', project.status);
 
     return '<article class="escena" id="escena-' + esc(project.id) + '" style="--scene-accent:' + esc(accent) + '" aria-labelledby="titulo-' + esc(project.id) + '">' +
       '<div class="escena__arte" aria-hidden="true"></div>' +
@@ -138,14 +182,14 @@
       '<span class="escena__numero" aria-hidden="true">' + pad(numero) + '</span>' +
       '<span class="escena__emblema" aria-hidden="true">' + esc(SCENE_ICON[project.id] || initials(project.name)) + '</span>' +
       '<div class="escena__contenido reveal">' +
-        '<p class="escena__kicker">' + (CHAPTER_LABEL[project.group] || '') + ' · ' + esc(project.year) + ' · ' + esc(project.status) + '</p>' +
+        '<p class="escena__kicker">' + esc(groupLabel) + ' · ' + esc(project.year) + ' · ' + esc(status) + '</p>' +
         '<h2 class="escena__titulo" id="titulo-' + esc(project.id) + '">' + esc(project.name) + '</h2>' +
         '<div class="escena__acciones">' +
-          '<button class="escena__ficha" type="button" data-project="' + esc(project.id) + '">Ver ficha <span aria-hidden="true">→</span></button>' +
+          '<button class="escena__ficha" type="button" data-project="' + esc(project.id) + '">' + esc(t('sceneDetails', 'Ver ficha')) + ' <span aria-hidden="true">→</span></button>' +
           repoLink +
         '</div>' +
       '</div>' +
-      '<a class="escena__siguiente" href="#' + esc(siguiente) + '">Siguiente <span aria-hidden="true">↓</span></a>' +
+      '<a class="escena__siguiente" href="#' + esc(siguiente) + '">' + esc(t('sceneNext', 'Siguiente')) + ' <span aria-hidden="true">↓</span></a>' +
     '</article>';
   }
 
@@ -195,21 +239,25 @@
 
     var primary = links.live || links.itch || links.repo || '';
     var extra = [];
-    if (links.repo && links.repo !== primary) extra.push({ label: 'Código', url: links.repo });
-    if (links.release) extra.push({ label: 'Release', url: links.release });
-    if (links.itch && links.itch !== primary) extra.push({ label: 'Itch.io', url: links.itch });
-    if (links.live && links.live !== primary) extra.push({ label: 'Ver en vivo', url: links.live });
+    if (links.repo && links.repo !== primary) extra.push({ label: t('linkCode', 'Código'), url: links.repo });
+    if (links.release) extra.push({ label: t('linkRelease', 'Release'), url: links.release });
+    if (links.itch && links.itch !== primary) extra.push({ label: t('linkItch', 'Itch.io'), url: links.itch });
+    if (links.live && links.live !== primary) extra.push({ label: t('linkLive', 'Ver en vivo'), url: links.live });
+
+    var status = projField(project, 'status', project.status);
+    var summary = projField(project, 'summary', project.summary);
+    var description = projField(project, 'description', project.description);
 
     modal.innerHTML =
       '<div class="modal__shell" style="--accent:' + esc(accent) + '">' +
-        '<button class="modal__close" type="button" data-close aria-label="Cerrar ficha">✕</button>' +
+        '<button class="modal__close" type="button" data-close aria-label="' + esc(t('closeCard', 'Cerrar ficha')) + '">✕</button>' +
         '<div class="mdetail__media">' +
           mediaFor(project, 'modal') + '<span class="mdetail__engine">' + esc(project.engine) + '</span></div>' +
         '<div class="mdetail__body">' +
-          '<div class="mdetail__head"><div><p class="mdetail__kicker">' + esc(project.year) + ' · ' + esc(project.status) + '</p>' +
+          '<div class="mdetail__head"><div><p class="mdetail__kicker">' + esc(project.year) + ' · ' + esc(status) + '</p>' +
             '<h2 class="mdetail__title">' + esc(project.name) + '</h2></div></div>' +
-          '<p class="mdetail__summary">' + esc(project.summary) + '</p>' +
-          '<p class="mdetail__desc">' + esc(project.description) + '</p>' +
+          '<p class="mdetail__summary">' + esc(summary) + '</p>' +
+          '<p class="mdetail__desc">' + esc(description) + '</p>' +
           (extra.length ? '<div class="mdetail__actions"><div class="mdetail__links">' + extra.map(function (l) {
             return '<a class="mdetail__link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>';
           }).join('') + '</div></div>' : '') +
@@ -265,12 +313,12 @@
     if (avatar && p.avatar) { avatar.src = p.avatar; avatar.alt = 'Retrato de ' + (p.fullName || p.name); }
     var name = $('#profile-name'); if (name) name.textContent = p.fullName || p.name || '';
     var role = $('#profile-role'); if (role) role.textContent = p.role || '';
-    var avail = $('#profile-availability'); if (avail) avail.textContent = p.availability || '';
-    var bio = $('#profile-bio'); if (bio) bio.textContent = s.bio || '';
-    var note = $('#profile-note'); if (note) note.textContent = s.note || '';
+    var avail = $('#profile-availability'); if (avail) avail.textContent = pField('availability', p.availability) || '';
+    var bio = $('#profile-bio'); if (bio) bio.textContent = pField('bio', s.bio) || '';
+    var note = $('#profile-note'); if (note) note.textContent = pField('note', s.note) || '';
     var stats = $('#stats-grid');
-    if (stats) stats.innerHTML = (s.items || []).map(function (it) {
-      return '<div class="stat"><b>' + esc(it.value) + '</b><span>' + esc(it.label) + '</span></div>';
+    if (stats) stats.innerHTML = (s.items || []).map(function (it, i) {
+      return '<div class="stat"><b>' + esc(it.value) + '</b><span>' + esc(statLabel(i, it.label)) + '</span></div>';
     }).join('');
   }
 
@@ -282,10 +330,13 @@
       return '<button class="skill-tile" type="button" data-skill="' + i + '" style="--skill-color:' + esc(sk.color) + '" aria-pressed="false">' +
         (SKILL_ICONS[sk.icon] || SKILL_ICONS.unity) + '<span>' + esc(sk.name) + '</span></button>';
     }).join('');
-    grid.addEventListener('click', function (e) {
-      var tile = e.target.closest && e.target.closest('[data-skill]');
-      if (tile) selectSkill(Number(tile.getAttribute('data-skill')));
-    });
+    if (!grid.dataset.bound) {
+      grid.dataset.bound = '1';
+      grid.addEventListener('click', function (e) {
+        var tile = e.target.closest && e.target.closest('[data-skill]');
+        if (tile) selectSkill(Number(tile.getAttribute('data-skill')));
+      });
+    }
     var def = 0;
     skills.forEach(function (sk, i) { if (sk.id === 'unity') def = i; });
     selectSkill(def);
@@ -301,45 +352,57 @@
     });
     var host = $('#skill-detail');
     if (!host) return;
+    var levelLabel = skillField(sk, 'levelLabel', sk.levelLabel);
+    var text = skillField(sk, 'text', sk.text);
     host.innerHTML =
-      '<div class="skill-detail__head"><h4>' + esc(sk.name) + '</h4><span class="skill-detail__level">' + esc(sk.levelLabel) + ' · ' + sk.level + '%</span></div>' +
-      '<p class="skill-detail__text">' + esc(sk.text) + '</p>' +
+      '<div class="skill-detail__head"><h4>' + esc(sk.name) + '</h4><span class="skill-detail__level">' + esc(levelLabel) + ' · ' + sk.level + '%</span></div>' +
+      '<p class="skill-detail__text">' + esc(text) + '</p>' +
       '<div class="bar" style="--bar-color:' + esc(sk.color) + ';--value:' + sk.level + '%">' +
         '<div class="bar__track"><div class="bar__fill" style="width:' + sk.level + '%"></div></div></div>' +
       '<ul class="skill-detail__systems">' + (sk.systems || []).map(function (x) { return '<li class="tag">' + esc(x) + '</li>'; }).join('') + '</ul>';
   }
 
   /* ── Contacto ────────────────────────────────────────────────────── */
+  var contactActionsList = [];
+
   function renderContact() {
     var links = DATA.links || {};
+    var lead = $('#contact-lead'); if (lead) lead.textContent = cField('lead', (DATA.contact || {}).lead);
+    var note = $('#contact-note'); if (note) note.textContent = cField('note', (DATA.contact || {}).note);
+    var title = $('#contact-title'); if (title) title.textContent = t('contactTitle', (DATA.contact || {}).title);
+
     var actions = [];
-    if (links.cv) actions.push({ icon: 'cv', title: 'Descargar CV', sub: 'PDF · 1 página', href: links.cv, download: true });
-    if (links.github) actions.push({ icon: 'github', title: 'GitHub', sub: '@SrDragoDoro', href: links.github });
-    if (links.releases) actions.push({ icon: 'release', title: 'Releases', sub: 'Versiones públicas', href: links.releases });
-    if (links.linkedin) actions.push({ icon: 'linkedin', title: 'LinkedIn', sub: 'Perfil profesional', href: links.linkedin });
-    if (links.itch) actions.push({ icon: 'itch', title: 'Itch.io', sub: 'Juegos publicados', href: links.itch });
-    if (links.email) actions.push({ icon: 'mail', title: 'Copiar email', sub: links.email, copy: links.email });
-    if (links.site) actions.push({ icon: 'link', title: 'Copiar enlace', sub: links.site.replace(/^https?:\/\//, ''), copy: links.site.replace(/^https?:\/\//, '') });
+    if (links.cv) actions.push({ icon: 'cv', title: t('actionCv', 'Descargar CV'), sub: t('actionCvSub', 'PDF · 1 página'), href: links.cv, download: true });
+    if (links.github) actions.push({ icon: 'github', title: t('actionGithub', 'GitHub'), sub: t('actionGithubSub', '@SrDragoDoro'), href: links.github });
+    if (links.releases) actions.push({ icon: 'release', title: t('actionReleases', 'Releases'), sub: t('actionReleasesSub', 'Versiones públicas'), href: links.releases });
+    if (links.linkedin) actions.push({ icon: 'linkedin', title: t('actionLinkedin', 'LinkedIn'), sub: t('actionLinkedinSub', 'Perfil profesional'), href: links.linkedin });
+    if (links.itch) actions.push({ icon: 'itch', title: t('actionItch', 'Itch.io'), sub: t('actionItchSub', 'Juegos publicados'), href: links.itch });
+    if (links.email) actions.push({ icon: 'mail', title: t('actionEmail', 'Copiar email'), sub: links.email, copy: links.email });
+    if (links.site) actions.push({ icon: 'link', title: t('actionCopy', 'Copiar enlace'), sub: links.site.replace(/^https?:\/\//, ''), copy: links.site.replace(/^https?:\/\//, '') });
 
     var host = $('#contact-actions');
     if (!host) return;
+    contactActionsList = actions;
     host.innerHTML = actions.map(function (a, i) {
       var inner = '<span class="action__icon" aria-hidden="true">' + (ACTION_ICONS[a.icon] || ACTION_ICONS.link) + '</span>' +
         '<span><b>' + esc(a.title) + '</b><small>' + esc(a.sub) + '</small></span>';
       if (a.copy) return '<button class="action" type="button" data-copy="' + i + '">' + inner + '</button>';
       return '<a class="action" href="' + esc(a.href) + '"' + (a.download ? ' download' : ' target="_blank" rel="noopener noreferrer"') + '>' + inner + '</a>';
     }).join('');
-    host.addEventListener('click', function (e) {
-      var btn = e.target.closest && e.target.closest('[data-copy]');
-      if (!btn) return;
-      var a = actions[Number(btn.getAttribute('data-copy'))];
-      if (a && a.copy) copyText(a.copy);
-    });
+    if (!host.dataset.bound) {
+      host.dataset.bound = '1';
+      host.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('[data-copy]');
+        if (!btn) return;
+        var a = contactActionsList[Number(btn.getAttribute('data-copy'))];
+        if (a && a.copy) copyText(a.copy);
+      });
+    }
   }
 
   function copyText(text) {
-    var done = function () { toast('Copiado: ' + text); };
-    var fail = function () { toast('No se pudo copiar. Cópialo manualmente.'); };
+    var done = function () { toast(fmt(t('copied', 'Copiado: {text}'), { text: text })); };
+    var fail = function () { toast(t('copyFail', 'No se pudo copiar. Cópialo manualmente.')); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text) ? done() : fail(); });
     } else { legacyCopy(text) ? done() : fail(); }
@@ -420,10 +483,43 @@
     })();
   }
 
+  /* ── Idioma ──────────────────────────────────────────────────────── */
+  function syncLangSelect() {
+    var sel = $('#lang-select');
+    if (sel) sel.value = lang;
+  }
+
+  function setLanguage(next) {
+    if (!I18N || !I18N.dict[next]) return;
+    lang = next;
+    I18N.setLang(lang);
+    document.documentElement.lang = lang;
+    applyStaticI18n();
+    refreshHeroText();
+    renderProfile();
+    renderProjects();
+    renderSkills();
+    renderContact();
+    if ($('#modal') && $('#modal').open) closeModal();
+    syncLangSelect();
+    initReveal();
+  }
+
+  function initLang() {
+    var sel = $('#lang-select');
+    if (!sel) return;
+    sel.value = lang;
+    sel.addEventListener('change', function () { setLanguage(sel.value); });
+  }
+
   /* ── Arranque ────────────────────────────────────────────────────── */
   function init() {
     document.documentElement.classList.add('js');
     if (!DATA || !DATA.projects) { console.warn('GD_DATA no disponible'); return; }
+
+    lang = I18N ? I18N.getLang() : 'es';
+    document.documentElement.lang = lang;
+    applyStaticI18n();
 
     renderHero();
     renderProjects();
@@ -434,6 +530,7 @@
     initReveal();
     initCursor();
     bindModal();
+    initLang();
 
     document.addEventListener('click', function (e) {
       var card = e.target.closest && e.target.closest('[data-project]');

@@ -14,6 +14,14 @@
   // Identidad de color por proyecto (coincide con las escenas del portafolio).
   var PROJECT_COLOR = { bookworm: '#ff6b9d', cloud2026: '#8aa8ff', doros: '#ffc46b', oopsmeinfecto: '#7cf5c8', cursorrotator: '#c9a7ff', portfolio: '#ff8a5b' };
 
+  var I18N = window.I18N;
+  var lang = I18N ? I18N.getLang() : 'es';
+  function tO(key, fallback) { return I18N ? I18N.ocean(lang, key, fallback) : fallback; }
+  function pField(p, key, fallback) { return I18N ? I18N.field(lang, 'projects', p.id, key, fallback) : fallback; }
+  function fmt(tpl, vars) {
+    return String(tpl || '').replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; });
+  }
+
   var NEAR_R = 18;                       // radio de proximidad (unidades del mundo)
   var SIDE = [4.6, -5.0, 3.8, -4.4, 5.2, -3.6];   // desplazamiento lateral del panel
   var UP = [1.6, 2.4, 1.2, 2.0, 1.4, 2.2];        // altura del panel
@@ -47,6 +55,12 @@
   var listGrid = document.getElementById('ocean-list-grid');
   var listClose = document.getElementById('ocean-list-close');
 
+  var introDesc = document.getElementById('ocean-intro-desc');
+  var introTips = document.getElementById('ocean-intro-tips');
+  var backLink = document.getElementById('ocean-back');
+  var listTitle = document.getElementById('ocean-list-title');
+  var mapLabel = document.getElementById('ocean-map-label');
+
   var markers = [];
   var panels = [];
   var anchors = null;
@@ -56,6 +70,8 @@
   var listOpen = false;
   var flashMsg = '';
   var flashUntil = 0;
+  var lastProject = null;
+  var lastProjectIndex = -1;
 
   /* ── Utilidades ──────────────────────────────────────────────────── */
   function projects() { return (window.GD_DATA && window.GD_DATA.projects) || []; }
@@ -76,6 +92,47 @@
   function introOpen() { return intro && !intro.classList.contains('is-hidden'); }
   function hypot(a, b, c) { return Math.sqrt(a * a + (b || 0) * (b || 0) + (c || 0) * (c || 0)); }
   function flash(msg) { flashMsg = msg; flashUntil = performance.now() + 1900; }
+
+  /* ── Idioma de la interfaz del océano ────────────────────────────── */
+  function applyOceanLang() {
+    document.documentElement.lang = lang;
+    if (introDesc) introDesc.textContent = tO('introDesc', introDesc.textContent);
+    if (btnEnter) btnEnter.textContent = tO('enter', btnEnter.textContent);
+    if (introTips) introTips.innerHTML = tO('tips', introTips.innerHTML);
+    if (backLink) backLink.textContent = tO('back', backLink.textContent);
+    if (projBtn) projBtn.textContent = tO('projectsBtn', projBtn.textContent);
+    if (listTitle) listTitle.textContent = tO('listTitle', listTitle.textContent);
+    if (mapLabel) mapLabel.textContent = tO('map', mapLabel.textContent);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.ocean-lang button'), function (b) {
+      var on = b.getAttribute('data-lang') === lang;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+
+    applyPauseMenuLang();
+
+    if (cardOpen && lastProject) buildCard(lastProject, lastProjectIndex);
+    if (listOpen) openList();
+  }
+
+  /* ── Menú de pausa traducido ─────────────────────────────────────── */
+  function applyPauseMenuLang() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pause-i18n]'), function (el) {
+      var key = el.getAttribute('data-pause-i18n');
+      el.textContent = tO(key, el.textContent);
+    });
+  }
+
+  function initOceanLang() {
+    Array.prototype.forEach.call(document.querySelectorAll('.ocean-lang button'), function (b) {
+      b.addEventListener('click', function () {
+        lang = b.getAttribute('data-lang');
+        if (I18N) I18N.setLang(lang);
+        applyOceanLang();
+      });
+    });
+  }
 
   /* ── Construcción de orbes y paneles ─────────────────────────────── */
   function mediaForPanel(p) {
@@ -381,6 +438,7 @@
     cardOpen = true;
     hideAll();
     projBtn.style.display = 'none';
+    window.oceanUi && window.oceanUi(true); // abrir menú de pausa al ver detalles
   }
 
   function tryOpenWorld(index) { openProject(index, false); }
@@ -448,6 +506,7 @@
     }
   });
 
+  applyOceanLang();
   initMini();
   requestAnimationFrame(tick);
 })();

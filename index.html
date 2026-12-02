@@ -28,9 +28,9 @@
 <section id="intro-overlay" aria-label="Bienvenida">
   <canvas class="bienvenida__canvas" id="lienzo-neuronal" aria-hidden="true"></canvas>
   <div class="bienvenida__centro">
-    <p class="bienvenida__titulo">BIENVENIDO</p>
+    <p class="bienvenida__titulo" data-i18n="welcomeTitle">BIENVENIDO</p>
   </div>
-  <a class="bienvenida__continuar" id="intro-continuar" href="#top">CONTINUAR</a>
+  <a class="bienvenida__continuar" id="intro-continuar" href="#top" data-i18n="welcomeContinue">CONTINUAR</a>
 </section>
 
 <!-- Cortina de transición: sube hasta cubrir y luego baja revelando el portafolio -->
@@ -46,13 +46,18 @@
     <span>SR.<b>DRAGODORO</b></span>
   </a>
   <nav class="nav__links" id="nav-links" aria-label="Secciones">
-    <a href="#juegos">VIDEOJUEGOS</a>
-    <a href="#creaciones">CREACIONES</a>
-    <a href="#sobre-mi">SOBRE MÍ</a>
+    <a href="#juegos" data-i18n="navGames">VIDEOJUEGOS</a>
+    <a href="#creaciones" data-i18n="navCreations">CREACIONES</a>
+    <a href="#sobre-mi" data-i18n="navAbout">SOBRE MÍ</a>
   </nav>
   <div class="nav__tools">
-    <a class="nav__ocean" href="oceano.html" aria-label="Entrar al océano 3D"><span aria-hidden="true">🌊</span> <span class="o-text">EL OCÉANO</span></a>
-    <a class="nav__cv" href="cv/DragoDoro-CV.pdf" download>CV</a>
+    <select class="lang-select" id="lang-select" aria-label="Idioma / Language">
+      <option value="es">ES</option>
+      <option value="en">EN</option>
+      <option value="ja">日本語</option>
+    </select>
+    <a class="nav__ocean" href="oceano.html" aria-label="Entrar al océano 3D"><span aria-hidden="true">🌊</span> <span class="o-text" data-i18n="navOcean">EL OCÉANO</span></a>
+    <a class="nav__cv" href="cv/DragoDoro-CV.pdf" download data-i18n="navCv">CV</a>
     <button class="nav__toggle" type="button" aria-label="Abrir menú" aria-controls="nav-links" aria-expanded="false"><span aria-hidden="true"></span></button>
   </div>
 </header>
@@ -75,12 +80,12 @@
         <li>UNITY 6</li><li>C#</li><li>C++</li><li>SHADERS</li>
       </ul>
       <div class="hero__cta reveal">
-        <a class="btn btn--solid" href="#juegos"><span class="btn__in"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg> Ver proyectos</span></a>
-        <button class="btn btn--ghost" id="reel-btn" type="button"><span class="btn__in">Ver reel</span></button>
-        <a class="btn btn--ocean" href="oceano.html"><span class="btn__in"><span aria-hidden="true">🌊</span> Entrar al océano</span></a>
+        <a class="btn btn--solid" href="#juegos"><span class="btn__in"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg> <span data-i18n="heroProjects">Ver proyectos</span></span></a>
+        <button class="btn btn--ghost" id="reel-btn" type="button"><span class="btn__in" data-i18n="heroReel">Ver reel</span></button>
+        <a class="btn btn--ocean" href="oceano.html"><span class="btn__in"><span aria-hidden="true">🌊</span> <span data-i18n="heroOcean">Entrar al océano</span></span></a>
       </div>
     </div>
-    <a class="scroll-cue" href="#juegos" aria-label="Bajar a proyectos"><span>SCROLL</span><i aria-hidden="true"></i></a>
+    <a class="scroll-cue" href="#juegos" aria-label="Bajar a proyectos"><span data-i18n="heroScroll">SCROLL</span><i aria-hidden="true"></i></a>
   </section>
 
   <!-- ── CAPÍTULO 01 · VIDEOJUEGOS (escenas a pantalla completa) ───── -->
@@ -92,9 +97,9 @@
   <!-- ── CAPÍTULO 03 · SOBRE MÍ ───────────────────────────────────── -->
   <section class="chapter chapter--about" id="sobre-mi" style="--accent:#14a9c4" aria-labelledby="title-sobre-mi">
     <header class="chapter__head">
-      <p class="chapter__num reveal">CAPÍTULO 03</p>
-      <h2 class="chapter__title reveal" id="title-sobre-mi">SOBRE MÍ</h2>
-      <p class="chapter__lead reveal">Ficha de jugador, stack técnico y canales directos. Descarga el CV, revisa el código o entra al océano.</p>
+      <p class="chapter__num reveal" data-i18n="chapter3">CAPÍTULO 03</p>
+      <h2 class="chapter__title reveal" id="title-sobre-mi" data-i18n="aboutTitle">SOBRE MÍ</h2>
+      <p class="chapter__lead reveal" data-i18n="aboutLead">Ficha de jugador, stack técnico y canales directos. Descarga el CV, revisa el código o entra al océano.</p>
     </header>
 
     <div class="about">
@@ -104,7 +109,7 @@
             <img id="avatar-img" src="img/avatar.webp" alt="Retrato de Sr. DragoDoro" width="320" height="320">
           </div>
           <div class="profile__id">
-            <p class="kicker" style="margin-bottom:6px">PLAYER PROFILE</p>
+            <p class="kicker" style="margin-bottom:6px" data-i18n="profileKicker">PLAYER PROFILE</p>
             <h3 id="profile-name">Sr. DragoDoro</h3>
             <p class="profile__role" id="profile-role">Gameplay &amp; Systems Programmer</p>
             <span class="status-pill"><span aria-hidden="true"></span> <span id="profile-availability">Abierto a nuevas oportunidades</span></span>
@@ -116,7 +121,7 @@
       </article>
 
       <aside class="skills reveal">
-        <div class="skills__head"><h3>STACK TÉCNICO</h3><span>EQUIPA UNA SKIN</span></div>
+        <div class="skills__head"><h3 data-i18n="stackTitle">STACK TÉCNICO</h3><span data-i18n="stackSub">EQUIPA UNA SKIN</span></div>
         <div class="skills__grid" id="skills-grid" role="group" aria-label="Tecnologías"></div>
         <div class="skill-detail" id="skill-detail"></div>
       </aside>
@@ -124,8 +129,8 @@
 
     <div class="contact reveal">
       <div class="contact__head">
-        <p class="kicker" style="margin-bottom:8px">CANALES</p>
-        <h3 id="contact-title">HABLEMOS</h3>
+        <p class="kicker" style="margin-bottom:8px" data-i18n="channelsKicker">CANALES</p>
+        <h3 id="contact-title" data-i18n="contactTitle">HABLEMOS</h3>
         <p class="contact__lead" id="contact-lead"></p>
       </div>
       <div class="contact__actions" id="contact-actions"></div>
@@ -136,20 +141,20 @@
 
 <footer class="footer">
   <div class="footer__brand"><img src="img/icono.png" alt="" width="32" height="32"><span>SR.<b>DRAGODORO</b></span></div>
-  <p class="footer__line">Gameplay &amp; Systems Programmer · Unity 6 · C# · herramientas y shaders.</p>
+  <p class="footer__line" data-i18n="footerLine">Gameplay &amp; Systems Programmer · Unity 6 · C# · herramientas y shaders.</p>
   <ul class="footer__links">
     <li><a href="https://github.com/SrDragoDoro" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-    <li><a href="oceano.html">EL OCÉANO</a></li>
-    <li><a href="cv/DragoDoro-CV.pdf" download>Descargar CV</a></li>
-    <li><a href="#top">Volver arriba</a></li>
+    <li><a href="oceano.html" data-i18n="footerOcean">EL OCÉANO</a></li>
+    <li><a href="cv/DragoDoro-CV.pdf" download data-i18n="footerCv">Descargar CV</a></li>
+    <li><a href="#top" data-i18n="footerTop">Volver arriba</a></li>
   </ul>
-  <p class="footer__fine">© <span id="footer-year">2026</span> Sr. DragoDoro · Hecho a mano con HTML, CSS y JavaScript.</p>
+  <p class="footer__fine">© <span id="footer-year">2026</span> <span data-i18n="footerFine">Sr. DragoDoro · Hecho a mano con HTML, CSS y JavaScript.</span></p>
 </footer>
 
 <!-- Player de vídeo -->
 <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Reproductor de vídeo" hidden>
   <video class="player__video" playsinline controls></video>
-  <button class="player__close" type="button">Cerrar ✕</button>
+  <button class="player__close" type="button"><span data-i18n="playerClose">Cerrar</span> ✕</button>
 </div>
 
 <!-- Ficha de proyecto -->
@@ -159,6 +164,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/neural-welcome.js" onerror="var o=document.getElementById('intro-overlay');if(o)o.style.display='none';document.documentElement.classList.remove('intro-activa')"></script>
+<script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/portfolio.js"></script>
 </body>

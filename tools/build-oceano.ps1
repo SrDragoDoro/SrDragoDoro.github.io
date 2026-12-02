@@ -55,7 +55,7 @@ $ui = [System.IO.File]::ReadAllText((Join-Path $site 'oceano\oceano-ui.html'))
 $html = $html.Replace('<body class=l>', '<body class=l>' + "`n" + $ui + "`n")
 
 # Datos reales del portafolio + lógica de UI, antes de </body>
-$inject = '<script src="js/data.js"></script>' + "`n" + '<script src="oceano/oceano-ui.js"></script>' + "`n"
+$inject = '<script src="js/i18n.js"></script>' + "`n" + '<script src="js/data.js"></script>' + "`n" + '<script src="oceano/oceano-ui.js"></script>' + "`n"
 $html = $html.Replace('</body>', $inject + '</body>')
 
 $enc = New-Object System.Text.UTF8Encoding($false)   # UTF-8 sin BOM

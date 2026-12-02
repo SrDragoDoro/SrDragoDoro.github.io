@@ -3,12 +3,17 @@
 <div id="ocean-intro">
   <div class="ocean-intro__card">
     <h1>SR. DRAGODORO</h1>
-    <p>Gameplay &amp; Systems Programmer. Proyecto en Unity 6, C#, C++ y shaders. Abierto a nuevas oportunidades.</p>
+    <p id="ocean-intro-desc">Gameplay &amp; Systems Programmer. Proyecto en Unity 6, C#, C++ y shaders. Abierto a nuevas oportunidades.</p>
     <button id="ocean-enter" type="button">Entrar al océano →</button>
-    <p class="ocean-tips">
+    <p class="ocean-tips" id="ocean-intro-tips">
       Nada con <b>W A S D</b> · <b>Q/E</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats<br>
       Explora y <b>mira una burbuja</b>; pulsa <b>F</b> (o Enter) para abrir el proyecto.
     </p>
+  </div>
+  <div class="ocean-lang" role="group" aria-label="Idioma / Language">
+    <button type="button" data-lang="es" aria-pressed="true">ES</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
   </div>
 </div>
 
@@ -19,7 +24,7 @@
 
 <div id="ocean-minimap-wrap" aria-hidden="true">
   <canvas id="ocean-minimap"></canvas>
-  <span class="ocean-minimap__label">MAPA</span>
+  <span class="ocean-minimap__label" id="ocean-map-label">MAPA</span>
 </div>
 
 <button id="ocean-projects-btn" type="button" aria-label="Ver lista de proyectos">🌊 Proyectos</button>
