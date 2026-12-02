@@ -240,3 +240,56 @@
   font-size: 16px; cursor: pointer;
 }
 .ocean-list__close:hover { border-color: #7ff3ff; color: #7ff3ff; }
+
+/* ── Paneles flotantes de vista previa (anclados al mundo 3D) ────────── */
+#ocean-panels { position: fixed; inset: 0; z-index: 38; pointer-events: none; display: none; }
+.ocean-panel {
+  position: absolute; display: none; transform: translate(-50%, -50%);
+  width: 180px; border-radius: 10px; overflow: hidden; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--panel-accent, #14a9c4) 70%, #ffffff 8%);
+  background: #070405; box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 18px rgba(20, 169, 196, .25);
+  opacity: .96; transition: opacity .2s;
+}
+.ocean-panel.is-dim { opacity: .12; }
+.ocean-panel__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #0a0709; }
+.ocean-panel__media img, .ocean-panel__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ocean-panel__ph {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--panel-accent, #14a9c4) 30%, transparent), transparent 66%), linear-gradient(160deg, #140a0d, #070405);
+}
+.ocean-panel__ph b { font: 900 22px/1 system-ui, sans-serif; color: var(--panel-accent, #14a9c4); }
+.ocean-panel__ph span { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 7px; letter-spacing: .12em; text-transform: uppercase; color: #8fbccb; }
+.ocean-panel__cap {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 8px; background: rgba(3, 19, 28, .92);
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 9px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: #eafcff; white-space: nowrap;
+}
+.ocean-panel__cap span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.ocean-panel__cap i { font-style: normal; color: var(--panel-accent, #7ff3ff); }
+
+/* ── Estados de proximidad en los orbes ─────────────────────────────── */
+.ocean-orb.is-near { border-color: #7ff3ff; box-shadow: 0 0 34px rgba(127, 243, 255, .5); }
+.ocean-orb.is-far { border-style: dashed; opacity: .82; }
+.ocean-orb.is-target.is-far { border-color: #ffb020; box-shadow: 0 0 30px rgba(255, 176, 32, .45); }
+
+/* ── Minimapa ───────────────────────────────────────────────────────── */
+#ocean-minimap-wrap {
+  position: fixed; left: 14px; bottom: 14px; z-index: 44; display: none;
+  width: 172px; padding: 8px; border-radius: 14px;
+  background: rgba(3, 19, 28, .8); border: 1px solid rgba(20, 169, 196, .5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+#ocean-minimap { width: 100%; height: auto; display: block; border-radius: 9px; }
+.ocean-minimap__label {
+  display: block; margin-top: 5px; text-align: center;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 9px; font-weight: 700;
+  letter-spacing: .22em; text-transform: uppercase; color: #8fbccb;
+}
+
+/* ── Texto extra en la ficha ────────────────────────────────────────── */
+.ocean-card__desc { margin: 0; color: #b39a97; font-size: 13px; line-height: 1.6; }
+.ocean-card__sub { margin: 0; color: #7ff3ff; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.ocean-card__patterns { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.ocean-card__patterns li { position: relative; padding-left: 14px; color: #e4cfcd; font-size: 12px; line-height: 1.45; }
+.ocean-card__patterns li::before { content: '▸'; position: absolute; left: 0; color: var(--accent, #ff3b30); }

@@ -3,304 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DragoDoro · Gameplay &amp; Systems Programmer</title>
-<meta name="description" content="Portafolio interactivo de DragoDoro, Gameplay & Systems Programmer. Proyectos en Unity 6, C#, C++ y shaders con una interfaz inspirada en Geometry Dash.">
-<meta property="og:title" content="DragoDoro · Gameplay &amp; Systems Programmer">
-<meta property="og:description" content="Proyectos, skills y stats de un programador generalista de videojuegos. Un portafolio jugable construido sin frameworks.">
+<title>Sr. DragoDoro · Gameplay &amp; Systems Programmer</title>
+<meta name="description" content="Portafolio de Sr. DragoDoro, Gameplay &amp; Systems Programmer. Juegos en Unity 6, herramientas en C#/.NET y shaders. Explora los proyectos y entra al océano 3D.">
+<meta name="theme-color" content="#0b0607">
+<meta property="og:title" content="Sr. DragoDoro · Gameplay &amp; Systems Programmer">
+<meta property="og:description" content="Juegos, herramientas y sistemas. Portafolio interactivo con un océano 3D como vista alternativa.">
 <meta property="og:image" content="https://srdragodoro.github.io/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1A0404">
-<meta name="color-scheme" content="dark">
-<link rel="icon" href="img/icono.png" type="image/png">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/ba2-gameplay-poster.webp">
+<link rel="stylesheet" href="css/portfolio.css">
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
 <a class="skip" href="#main">Saltar al contenido</a>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-vignette" aria-hidden="true"></div>
+<div class="fx-cursor" id="fx-cursor" aria-hidden="true"></div>
 
-<!-- El mundo: cuadrícula parallax, suelo y cubo jugador -->
-<canvas id="world" aria-hidden="true"></canvas>
-<!-- Capa del dash gigante: por encima del contenido y por debajo del HUD -->
-<canvas id="dash-canvas" aria-hidden="true"></canvas>
-
-<!-- ── Barra de progreso estilo nivel de Geometry Dash ─────────────── -->
-<header class="hud" aria-label="Progreso del nivel">
-  <a class="hud__brand" href="#" data-goto="0" aria-label="DragoDoro, volver al inicio">
-    <img class="hud__mark" src="img/icono.png" alt="" width="32" height="32">
-    <span class="hud__name">DRAGO<em>DORO</em></span>
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#top" aria-label="Sr. DragoDoro, inicio">
+    <img src="img/icono.png" alt="" width="34" height="34">
+    <span>SR.<b>DRAGODORO</b></span>
   </a>
-
-  <div class="hud__level">
-    <div class="levelbar" id="levelbar" role="progressbar" aria-label="Progreso del portafolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Inicio: 0%">
-      <div class="levelbar__fill" id="levelbar-fill"></div>
-      <div class="levelbar__nodes" id="levelbar-nodes"></div>
-    </div>
-  </div>
-
-  <div class="hud__actions">
-    <button class="hud__step" id="prev-section" type="button" aria-label="Sección anterior">‹</button>
-    <button class="hud__step" id="next-section" type="button" aria-label="Sección siguiente">›</button>
-    <output class="hud__percent" id="progress-readout" aria-hidden="true">0%</output>
-    <button class="hud__sound" id="sound-toggle" type="button" aria-pressed="false" aria-label="Activar sonido" title="Activar sonido">
-      <svg class="icon icon--muted" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
-        <path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-      </svg>
-      <svg class="icon icon--sound" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
-        <path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
-    </button>
+  <nav class="nav__links" id="nav-links" aria-label="Secciones">
+    <a href="#juegos">VIDEOJUEGOS</a>
+    <a href="#creaciones">CREACIONES</a>
+    <a href="#sobre-mi">SOBRE MÍ</a>
+  </nav>
+  <div class="nav__tools">
+    <a class="nav__ocean" href="oceano.html" aria-label="Entrar al océano 3D"><span aria-hidden="true">🌊</span> <span class="o-text">EL OCÉANO</span></a>
+    <a class="nav__cv" href="cv/DragoDoro-CV.pdf" download>CV</a>
+    <button class="nav__toggle" type="button" aria-label="Abrir menú" aria-controls="nav-links" aria-expanded="false"><span aria-hidden="true"></span></button>
   </div>
 </header>
 
-<p class="sr-only" id="live-region" aria-live="polite"></p>
-
-<main class="main" id="main" tabindex="-1">
-
-  <!-- ── 0% · INICIO ─────────────────────────────────────────────────── -->
-  <section class="screen screen--home" id="sec-inicio" data-section="0" aria-labelledby="title-inicio">
-
-    <!-- Vídeo a pantalla completa; al bajar, la presentación se le superpone -->
-    <div class="home-video">
-      <div class="video-carousel" aria-label="Vídeos">
-        <div class="video-carousel__stage" id="video-stage">
-          <div class="video-carousel__track" id="video-track"></div>
-          <button class="video-carousel__arrow" id="video-prev" type="button" aria-label="Vídeo anterior">‹</button>
-          <button class="video-carousel__arrow" id="video-next" type="button" aria-label="Vídeo siguiente">›</button>
-        </div>
-        <div class="video-carousel__bar">
-          <div class="video-carousel__dots" id="video-dots"></div>
-          <p class="video-carousel__count" id="video-count">1 / 1</p>
-          <p class="video-carousel__hint">Al terminar, pasa al siguiente</p>
-        </div>
+<main id="main">
+  <!-- ── HERO ─────────────────────────────────────────────────────── -->
+  <section class="hero" id="top" aria-label="Presentación">
+    <video class="hero__reel" autoplay muted loop playsinline preload="auto" poster="img/ba2-gameplay-poster.webp" aria-label="Reel de gameplay"></video>
+    <div class="hero__shade" aria-hidden="true"></div>
+    <div class="hero__content">
+      <p class="kicker hero__kicker">PORTFOLIO · 2026</p>
+      <h1 class="hero__title">
+        <span class="mask"><span class="l1">SR.</span></span>
+        <span class="mask"><span class="l2">DRAGODORO</span></span>
+      </h1>
+      <p class="hero__sub"><span class="mask"><span>GAMEPLAY <i>&amp;</i> SYSTEMS PROGRAMMER</span></span></p>
+      <p class="hero__lead reveal" id="hero-lead"></p>
+      <ul class="hero__chips reveal" aria-label="Tecnologías principales">
+        <li>UNITY 6</li><li>C#</li><li>C++</li><li>SHADERS</li>
+      </ul>
+      <div class="hero__cta reveal">
+        <a class="btn btn--solid" href="#juegos"><span class="btn__in"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg> Ver proyectos</span></a>
+        <button class="btn btn--ghost" id="reel-btn" type="button"><span class="btn__in">Ver reel</span></button>
+        <a class="btn btn--ocean" href="oceano.html"><span class="btn__in"><span aria-hidden="true">🌊</span> Entrar al océano</span></a>
       </div>
     </div>
-
-    <!-- Presentación: se superpone al vídeo al hacer scroll -->
-    <div class="home__presentation">
-      <div class="home">
-        <div class="home__intro">
-          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> <span id="player-alias">PLAYER 01</span> · GAME PROGRAMMER</p>
-          <h1 class="hero-title" id="title-inicio">
-            <span class="hero-title__line">DRAGO</span>
-            <span class="hero-title__line hero-title__line--accent">DORO</span>
-          </h1>
-          <p class="hero-role" id="player-role">Gameplay <span>&amp;</span> Systems Programmer</p>
-          <p class="hero-lead" id="player-tagline"></p>
-          <ul class="hero-chips" aria-label="Tecnologías principales">
-            <li>UNITY 6</li>
-            <li>C#</li>
-            <li>C++</li>
-            <li>SHADERS</li>
-          </ul>
-        </div>
-
-        <nav class="menu" aria-label="Menú principal">
-          <button class="menu__btn menu__btn--side" type="button" data-goto="2">
-            <span class="menu__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-            </span>
-            <span class="menu__kicker">HERRAMIENTAS &amp; WEB</span>
-            <span class="menu__label">CREACIONES</span>
-          </button>
-
-          <button class="menu__btn menu__btn--play" type="button" data-goto="1">
-            <span class="menu__play" aria-hidden="true">▶</span>
-            <span class="menu__playtext">
-              <b>VIDEOJUEGOS</b>
-              <small>VER PROYECTOS</small>
-            </span>
-          </button>
-
-          <button class="menu__btn menu__btn--side" type="button" data-goto="3">
-            <span class="menu__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
-            </span>
-            <span class="menu__kicker">PERFIL · SKILLS · CV</span>
-            <span class="menu__label">SOBRE MÍ</span>
-          </button>
-
-          <button class="menu__btn menu__btn--ocean" type="button" onclick="window.location.href='oceano.html'">
-            <span class="menu__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M2 12a10 10 0 1010 10 10 10 0 00-10-10zm0-2a12 12 0 1112 12 12 12 0 01-12-12z"/><path d="M12 6v6M9.5 10.5l2.5 2.5 2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-            <span class="menu__kicker">OCÉANO · DESCUBRE PROYECTOS</span>
-            <span class="menu__label">EL OCÉANO</span>
-          </button>
-        </nav>
-
-        <p class="home__hint">
-          <kbd>←</kbd><kbd>→</kbd> navegar · <span>haz clic en el cubo para saltar</span>
-        </p>
-      </div>
-    </div>
+    <a class="scroll-cue" href="#juegos" aria-label="Bajar a proyectos"><span>SCROLL</span><i aria-hidden="true"></i></a>
   </section>
 
-  <!-- ── 35% · VIDEOJUEGOS ───────────────────────────────────────────── -->
-  <section class="screen" id="sec-juegos" data-section="1" aria-labelledby="title-juegos" hidden>
-    <header class="screen__head">
-      <div>
-        <p class="eyebrow">NIVEL 02 · 35%</p>
-        <h2 class="screen__title" id="title-juegos">VIDEOJUEGOS</h2>
-      </div>
-      <p class="screen__lead">Juegos hechos en Unity: del remake data-driven al proyecto con la economía en el servidor. Abre una tarjeta para ver el brief técnico.</p>
+  <!-- ── CAPÍTULO 01 · VIDEOJUEGOS (escenas a pantalla completa) ───── -->
+  <section class="secuencia" id="juegos" aria-label="Proyectos de videojuegos"></section>
+
+  <!-- ── CAPÍTULO 02 · CREACIONES (escenas a pantalla completa) ────── -->
+  <section class="secuencia" id="creaciones" aria-label="Proyectos y herramientas"></section>
+
+  <!-- ── CAPÍTULO 03 · SOBRE MÍ ───────────────────────────────────── -->
+  <section class="chapter chapter--about" id="sobre-mi" style="--accent:#14a9c4" aria-labelledby="title-sobre-mi">
+    <header class="chapter__head">
+      <p class="chapter__num reveal">CAPÍTULO 03</p>
+      <h2 class="chapter__title reveal" id="title-sobre-mi">SOBRE MÍ</h2>
+      <p class="chapter__lead reveal">Ficha de jugador, stack técnico y canales directos. Descarga el CV, revisa el código o entra al océano.</p>
     </header>
 
-    <div class="carousel" data-carousel="juegos"></div>
-  </section>
-
-  <!-- ── 70% · CREACIONES ────────────────────────────────────────────── -->
-  <section class="screen" id="sec-creaciones" data-section="2" aria-labelledby="title-creaciones" hidden>
-    <header class="screen__head">
-      <div>
-        <p class="eyebrow">NIVEL 03 · 70%</p>
-        <h2 class="screen__title" id="title-creaciones">CREACIONES</h2>
-      </div>
-      <p class="screen__lead">Herramientas y sitios que también son proyectos: software de Windows y esta misma web, sin frameworks.</p>
-    </header>
-
-    <div class="carousel" data-carousel="creaciones"></div>
-  </section>
-
-  <!-- ── 95% · SOBRE MÍ / SKILLS / CONTACTO ──────────────────────────── -->
-  <section class="screen" id="sec-sobre-mi" data-section="3" aria-labelledby="title-sobre-mi" hidden>
-    <header class="screen__head">
-      <div>
-        <p class="eyebrow">NIVEL 04 · 95%</p>
-        <h2 class="screen__title" id="title-sobre-mi">SOBRE MÍ</h2>
-      </div>
-      <p class="screen__lead">Ficha de jugador, stack técnico y canales directos. Descarga el CV, revisa el código o copia el enlace del portafolio.</p>
-    </header>
-
-    <div class="profile-grid">
-      <article class="player-card">
-        <div class="player-card__top">
+    <div class="about">
+      <article class="profile reveal">
+        <div class="profile__top">
           <div class="avatar">
-            <img id="avatar-img" src="img/avatar.webp" alt="Retrato de DragoDoro" width="320" height="320">
-            <span class="avatar__ring" aria-hidden="true"></span>
+            <img id="avatar-img" src="img/avatar.webp" alt="Retrato de Sr. DragoDoro" width="320" height="320">
           </div>
-          <div class="player-card__id">
-            <p class="eyebrow">PLAYER PROFILE</p>
-            <h3 id="player-name">Sr. DragoDoro</h3>
-            <p class="player-card__role" id="player-role-2">Gameplay &amp; Systems Programmer</p>
-            <span class="status-pill"><span aria-hidden="true"></span> <span id="player-availability">Abierto a nuevas oportunidades</span></span>
+          <div class="profile__id">
+            <p class="kicker" style="margin-bottom:6px">PLAYER PROFILE</p>
+            <h3 id="profile-name">Sr. DragoDoro</h3>
+            <p class="profile__role" id="profile-role">Gameplay &amp; Systems Programmer</p>
+            <span class="status-pill"><span aria-hidden="true"></span> <span id="profile-availability">Abierto a nuevas oportunidades</span></span>
           </div>
         </div>
-
-        <p class="player-card__bio" id="player-bio"></p>
-        <div class="stats-grid" id="stats-grid"></div>
+        <p class="profile__bio" id="profile-bio"></p>
+        <p class="profile__note" id="profile-note"></p>
+        <div class="stats" id="stats-grid"></div>
       </article>
 
-      <aside class="contact-card">
-        <p class="eyebrow">CANALES</p>
-        <h3 id="contact-title">HABLEMOS</h3>
-        <p id="contact-lead"></p>
-        <div class="contact-actions" id="contact-actions"></div>
-        <p class="contact-card__note" id="contact-note"></p>
+      <aside class="skills reveal">
+        <div class="skills__head"><h3>STACK TÉCNICO</h3><span>EQUIPA UNA SKIN</span></div>
+        <div class="skills__grid" id="skills-grid" role="group" aria-label="Tecnologías"></div>
+        <div class="skill-detail" id="skill-detail"></div>
       </aside>
     </div>
 
-    <div class="garage sobre-mi__skills">
-      <div class="garage__grid" id="skills-grid" role="group" aria-label="Tecnologías"></div>
-
-      <div class="skill-panel" id="skill-panel">
-        <div class="skill-panel__head">
-          <div>
-            <p class="eyebrow">SKIN EQUIPADA</p>
-            <h3 id="skill-name">Unity 6</h3>
-          </div>
-          <div class="mastery">
-            <span id="skill-level-label">Avanzado</span>
-            <b id="skill-level-value">90%</b>
-          </div>
-        </div>
-        <div class="bar bar--mastery" aria-hidden="true">
-          <div class="bar__track"><div class="bar__fill" id="skill-bar"></div></div>
-        </div>
-        <p class="skill-panel__text" id="skill-text"></p>
-        <ul class="chips" id="skill-systems"></ul>
-        <p class="skill-panel__hint"><span aria-hidden="true">◈</span> El cubo usa tu ícono; la skin cambia su resplandor y sus partículas.</p>
+    <div class="contact reveal">
+      <div class="contact__head">
+        <p class="kicker" style="margin-bottom:8px">CANALES</p>
+        <h3 id="contact-title">HABLEMOS</h3>
+        <p class="contact__lead" id="contact-lead"></p>
       </div>
+      <div class="contact__actions" id="contact-actions"></div>
+      <p class="contact__note" id="contact-note"></p>
     </div>
   </section>
-
-  <!-- ── Pie de página: el suelo con el cubo jugador ─────────────────── -->
-  <footer class="stage-footer" id="stage-footer" aria-hidden="true"></footer>
-
 </main>
 
-<!-- ── Telón de teatro para el cambio de proyecto ───────────────────── -->
-<div class="curtain" id="curtain" aria-hidden="true">
-  <div class="curtain__panel curtain__panel--left"></div>
-  <div class="curtain__panel curtain__panel--right"></div>
-  <div class="curtain__seal">
-    <span class="curtain__seal-mark" aria-hidden="true">◆</span>
-    <span class="curtain__seal-kicker">CAMBIO DE ESCENA</span>
-    <b id="curtain-title">NIVEL 02</b>
-    <span id="curtain-sub">Cloud2026</span>
-  </div>
-  <div class="curtain__valance"></div>
+<footer class="footer">
+  <div class="footer__brand"><img src="img/icono.png" alt="" width="32" height="32"><span>SR.<b>DRAGODORO</b></span></div>
+  <p class="footer__line">Gameplay &amp; Systems Programmer · Unity 6 · C# · herramientas y shaders.</p>
+  <ul class="footer__links">
+    <li><a href="https://github.com/SrDragoDoro" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+    <li><a href="oceano.html">EL OCÉANO</a></li>
+    <li><a href="cv/DragoDoro-CV.pdf" download>Descargar CV</a></li>
+    <li><a href="#top">Volver arriba</a></li>
+  </ul>
+  <p class="footer__fine">© <span id="footer-year">2026</span> Sr. DragoDoro · Hecho a mano con HTML, CSS y JavaScript.</p>
+</footer>
+
+<!-- Player de vídeo -->
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Reproductor de vídeo" hidden>
+  <video class="player__video" playsinline controls></video>
+  <button class="player__close" type="button">Cerrar ✕</button>
 </div>
 
-<noscript>
-  <div class="noscript">
-    <p>Este portafolio se dibuja con JavaScript. Si lo desactivas, los proyectos siguen en
-      <a href="https://github.com/SrDragoDoro">github.com/SrDragoDoro</a>.</p>
-  </div>
-</noscript>
+<!-- Ficha de proyecto -->
+<dialog class="modal" id="modal" aria-label="Ficha de proyecto"></dialog>
 
-<!-- ── Ficha técnica de proyecto ────────────────────────────────────── -->
-<dialog class="modal" id="project-modal" aria-labelledby="modal-title">
-  <div class="modal__shell">
-    <header class="modal__head">
-      <div>
-        <p class="eyebrow" id="modal-kicker">PROYECTO</p>
-        <h2 id="modal-title">Título</h2>
-      </div>
-      <button class="modal__close" id="modal-close" type="button" aria-label="Cerrar ficha">✕</button>
-    </header>
-
-    <div class="modal__scroll">
-      <div class="modal__media" id="modal-media"></div>
-
-      <div class="modal__cols">
-        <div class="modal__main">
-          <h3 class="modal__subtitle">BRIEF TÉCNICO</h3>
-          <p id="modal-description"></p>
-
-          <h3 class="modal__subtitle">PATRONES APLICADOS</h3>
-          <ul class="modal__patterns" id="modal-patterns"></ul>
-        </div>
-
-        <aside class="modal__aside">
-          <div class="modal__bars" id="modal-bars"></div>
-          <div class="tags" id="modal-tags"></div>
-          <div class="modal__links" id="modal-links"></div>
-        </aside>
-      </div>
-    </div>
-  </div>
-</dialog>
-
-<!-- ── Notificación / logro ─────────────────────────────────────────── -->
-<div class="toast" id="toast" role="status" aria-live="polite">
-  <span class="toast__icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 01-10 0z"/><path d="M7 6H3v2a4 4 0 004 4M17 6h4v2a4 4 0 01-4 4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 13v4M8 21h8M9 21v-2h6v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  </span>
-  <span class="toast__copy">
-    <b id="toast-title">¡LOGRO DESBLOQUEADO!</b>
-    <span id="toast-message"></span>
-  </span>
-</div>
+<!-- Notificación -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/data.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/canvas.js"></script>
-<script src="js/main.js"></script>
+<script src="js/portfolio.js"></script>
 </body>
 </html>

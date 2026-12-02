@@ -135,9 +135,15 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
   </div>
 </div>
 
+<div id="ocean-panels" aria-hidden="true"></div>
 <div id="ocean-markers" aria-label="Proyectos en el océano"></div>
 <div id="ocean-crosshair" aria-hidden="true"></div>
 <div id="ocean-hint" role="status" aria-live="polite"></div>
+
+<div id="ocean-minimap-wrap" aria-hidden="true">
+  <canvas id="ocean-minimap"></canvas>
+  <span class="ocean-minimap__label">MAPA</span>
+</div>
 
 <button id="ocean-projects-btn" type="button" aria-label="Ver lista de proyectos">🌊 Proyectos</button>
 
@@ -154,7 +160,9 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
         <div id="ocean-card-diff"></div>
       </div>
       <p class="ocean-card__summary" id="ocean-card-summary"></p>
+      <p class="ocean-card__desc" id="ocean-card-desc"></p>
       <p class="ocean-card__note" id="ocean-card-note"></p>
+      <ul class="ocean-card__patterns" id="ocean-card-patterns"></ul>
       <div class="ocean-bars" id="ocean-card-bars"></div>
       <ul class="ocean-tags" id="ocean-card-tags"></ul>
       <div class="ocean-card__actions" id="ocean-card-actions"></div>
