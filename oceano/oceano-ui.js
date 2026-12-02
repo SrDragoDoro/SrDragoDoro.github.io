@@ -11,12 +11,8 @@
 
   var ORDER = ['bookworm', 'cloud2026', 'doros', 'oopsmeinfecto', 'cursorrotator', 'portfolio'];
   var ICONS = { bookworm: '📚', cloud2026: '☁️', doros: '🚀', oopsmeinfecto: '🦠', cursorrotator: '🖱️', portfolio: '🌐' };
-  var DIFF = {
-    normal: { label: 'NORMAL', color: '#7DF05C' },
-    harder: { label: 'HARDER', color: '#FFB020' },
-    insane: { label: 'INSANE', color: '#FF4D6D' },
-    demon: { label: 'DEMON', color: '#B026FF' }
-  };
+  // Identidad de color por proyecto (coincide con las escenas del portafolio).
+  var PROJECT_COLOR = { bookworm: '#ff6b9d', cloud2026: '#8aa8ff', doros: '#ffc46b', oopsmeinfecto: '#7cf5c8', cursorrotator: '#c9a7ff', portfolio: '#ff8a5b' };
 
   var NEAR_R = 18;                       // radio de proximidad (unidades del mundo)
   var SIDE = [4.6, -5.0, 3.8, -4.4, 5.2, -3.6];   // desplazamiento lateral del panel
@@ -44,11 +40,6 @@
   var cardTitle = document.getElementById('ocean-card-title');
   var cardSummary = document.getElementById('ocean-card-summary');
   var cardDesc = document.getElementById('ocean-card-desc');
-  var cardNote = document.getElementById('ocean-card-note');
-  var cardPatterns = document.getElementById('ocean-card-patterns');
-  var cardDiff = document.getElementById('ocean-card-diff');
-  var cardBars = document.getElementById('ocean-card-bars');
-  var cardTags = document.getElementById('ocean-card-tags');
   var cardActions = document.getElementById('ocean-card-actions');
   var cardClose = document.getElementById('ocean-card-close');
 
@@ -74,7 +65,7 @@
     return null;
   }
   function nameOf(i) { var p = byId(ORDER[i]); return p ? p.name : ORDER[i]; }
-  function accentOf(i) { var p = byId(ORDER[i]); return (p && p.accent) || '#14a9c4'; }
+  function accentOf(i) { var p = byId(ORDER[i]); return PROJECT_COLOR[ORDER[i]] || (p && p.accent) || '#14a9c4'; }
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -259,10 +250,13 @@
     var safe = Math.min(fw, fh) * 0.16;
     for (var q = 0; q < panels.length; q++) {
       var pn = panels[q];
-      var pr = pn.anchor ? project(pn.anchor, O) : null;
-      if (!pr) { pn.el.style.display = 'none'; continue; }
-      var wpx = Math.max(110, Math.min(260, 3.2 * (fh * 0.5) / (TANH * pr.w)));
+      // Solo aparece cuando el jugador está cerca de su proyecto.
+      var cerca = distTo(pn.index) <= NEAR_R;
+      var pr = (cerca && pn.anchor) ? project(pn.anchor, O) : null;
       pn.el.style.display = 'block';
+      if (!cerca || !pr) { pn.el.classList.add('is-oculto'); continue; }
+      pn.el.classList.remove('is-oculto');
+      var wpx = Math.max(110, Math.min(260, 3.2 * (fh * 0.5) / (TANH * pr.w)));
       pn.el.style.left = pr.x + 'px';
       pn.el.style.top = pr.y + 'px';
       pn.el.style.width = wpx + 'px';
@@ -335,30 +329,6 @@
   }
 
   /* ── Ficha de proyecto ───────────────────────────────────────────── */
-  function faceSvg(key) {
-    var open = '<svg viewBox="0 0 64 64" aria-hidden="true">';
-    var face = '<circle cx="32" cy="32" r="27" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="3"/>';
-    var close = '</svg>';
-    if (key === 'harder') {
-      return open + face + '<path d="M18 26l8 4M46 26l-8 4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>' +
-        '<circle cx="25" cy="32" r="3.2" fill="currentColor"/><circle cx="39" cy="32" r="3.2" fill="currentColor"/>' +
-        '<rect x="21" y="39" width="22" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/>' + close;
-    }
-    if (key === 'insane') {
-      return open + face + '<circle cx="24" cy="29" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/>' +
-        '<circle cx="40" cy="29" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/>' +
-        '<circle cx="24" cy="30" r="1.8" fill="currentColor"/><circle cx="40" cy="30" r="1.8" fill="currentColor"/>' +
-        '<path d="M20 40l6 3 6-4 6 4 6-3v5l-6 4-6-3-6 3-6-4z" fill="currentColor"/>' + close;
-    }
-    if (key === 'demon') {
-      return open + face + '<path d="M14 13l9 12M50 13l-9 12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>' +
-        '<path d="M18 29l9 4-9 3zM46 29l-9 4 9 3z" fill="currentColor"/>' +
-        '<path d="M19 43l5-4 5 4 5-4 5 4 5-4 5 4-4 6H24z" fill="currentColor"/>' + close;
-    }
-    return open + face + '<circle cx="24" cy="29" r="3.6" fill="currentColor"/><circle cx="40" cy="29" r="3.6" fill="currentColor"/>' +
-      '<path d="M22 38c3 5 7 7 10 7s7-2 10-7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>' + close;
-  }
-
   function mediaHtml(p) {
     var m = p.media;
     if (m && m.type === 'video') {
@@ -371,33 +341,16 @@
   }
 
   function buildCard(p, index) {
-    var accent = p.accent || '#ff3b30';
+    var accent = PROJECT_COLOR[p.id] || p.accent || '#ff3b30';
     document.getElementById('ocean-card').style.setProperty('--accent', accent);
 
-    cardMedia.innerHTML = '<span class="ocean-card__badge">' + pad(index + 1) + '</span>' +
-      mediaHtml(p) + '<span class="ocean-card__engine">' + esc(p.engine) + '</span>';
+    cardMedia.innerHTML = mediaHtml(p) + '<span class="ocean-card__engine">' + esc(p.engine) + '</span>';
 
-    cardKicker.textContent = 'NIVEL ' + pad(index + 1) + ' · ' + (p.year || '') + ' · ' + (p.status || '');
+    cardKicker.textContent = (p.year || '') + ' · ' + (p.status || '');
     cardTitle.textContent = p.name;
     cardSummary.textContent = p.summary || '';
     cardDesc.textContent = p.description || '';
     cardDesc.style.display = p.description ? '' : 'none';
-    cardNote.textContent = p.difficultyNote || '';
-    cardNote.style.display = p.difficultyNote ? '' : 'none';
-
-    cardPatterns.innerHTML = (p.patterns || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
-
-    var d = DIFF[p.difficulty] || DIFF.normal;
-    cardDiff.innerHTML = '<div class="ocean-diff" style="--diff:' + d.color + ';color:' + d.color + '">' +
-      faceSvg(p.difficulty) + '<b>' + d.label + '</b></div>';
-
-    cardBars.innerHTML = (p.bars || []).map(function (b) {
-      return '<div class="ocean-bar" style="--bar-color:' + accent + ';--value:' + b.value + '%">' +
-        '<div class="ocean-bar__top"><span>' + esc(b.label) + '</span><b>' + b.value + '%</b></div>' +
-        '<div class="ocean-bar__track"><div class="ocean-bar__fill"></div></div></div>';
-    }).join('');
-
-    cardTags.innerHTML = (p.tags || []).map(function (t) { return '<li class="ocean-tag">' + esc(t) + '</li>'; }).join('');
 
     var links = p.links || {};
     var primary = links.live || links.itch || links.repo || '#';
@@ -407,11 +360,9 @@
     if (links.itch && links.itch !== primary) extra.push({ label: 'ITCH.IO', url: links.itch });
     if (links.live && links.live !== primary) extra.push({ label: 'VER EN VIVO', url: links.live });
 
-    var html = '<a class="ocean-play" href="' + esc(primary) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> PLAY / VER CÓDIGO</a>';
-    html += '<div class="ocean-card__links">' + extra.map(function (l) {
+    cardActions.innerHTML = '<div class="ocean-card__links">' + extra.map(function (l) {
       return '<a class="ocean-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>';
     }).join('') + '<button class="ocean-resume" type="button" id="ocean-resume">↺ Seguir explorando</button></div>';
-    cardActions.innerHTML = html;
     var resume = document.getElementById('ocean-resume');
     if (resume) resume.addEventListener('click', resumeDive);
 
@@ -453,7 +404,7 @@
     listGrid.innerHTML = ORDER.map(function (id, i) {
       var p = byId(id);
       if (!p) return '';
-      return '<button class="ocean-list__item" type="button" data-idx="' + i + '" style="--accent:' + (p.accent || '#ff3b30') + '">' +
+      return '<button class="ocean-list__item" type="button" data-idx="' + i + '" style="--accent:' + (PROJECT_COLOR[p.id] || p.accent || '#ff3b30') + '">' +
         '<span class="ico">' + (ICONS[id] || '◆') + '</span>' +
         '<span><span>' + esc(p.name) + '</span><small>' + esc(p.engine) + '</small></span></button>';
     }).join('');

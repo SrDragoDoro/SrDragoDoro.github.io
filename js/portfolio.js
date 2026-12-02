@@ -15,13 +15,6 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var DIFF = {
-    normal: { label: 'NORMAL', color: '#7DF05C' },
-    harder: { label: 'HARDER', color: '#FFB020' },
-    insane: { label: 'INSANE', color: '#FF4D6D' },
-    demon: { label: 'DEMON', color: '#B026FF' }
-  };
-
   var SKILL_ICONS = {
     csharp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8 4.6v9.6l-8 4.6-8-4.6V7.2z"/><path d="M9.4 8.6l-1.1 6.8M14.7 8.6l-1.1 6.8M7.8 11.2h7.6M7.4 13.9h7.6"/></svg>',
     cpp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8 4.6v9.6l-8 4.6-8-4.6V7.2z"/><path d="M9 9.2v5.6M6.2 12h5.6M17 9.2v5.6M14.2 12h5.6"/></svg>',
@@ -60,29 +53,6 @@
       img.addEventListener('error', function () { img.style.display = 'none'; });
       if (img.complete && img.naturalWidth === 0) img.style.display = 'none';
     });
-  }
-  function difficultyFace(key) {
-    var open = '<svg viewBox="0 0 64 64" aria-hidden="true">';
-    var face = '<circle cx="32" cy="32" r="27" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="3"/>';
-    var close = '</svg>';
-    if (key === 'harder') {
-      return open + face + '<path d="M18 26l8 4M46 26l-8 4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>' +
-        '<circle cx="25" cy="32" r="3.2" fill="currentColor"/><circle cx="39" cy="32" r="3.2" fill="currentColor"/>' +
-        '<rect x="21" y="39" width="22" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/>' + close;
-    }
-    if (key === 'insane') {
-      return open + face + '<circle cx="24" cy="29" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/>' +
-        '<circle cx="40" cy="29" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/>' +
-        '<circle cx="24" cy="30" r="1.8" fill="currentColor"/><circle cx="40" cy="30" r="1.8" fill="currentColor"/>' +
-        '<path d="M20 40l6 3 6-4 6 4 6-3v5l-6 4-6-3-6 3-6-4z" fill="currentColor"/>' + close;
-    }
-    if (key === 'demon') {
-      return open + face + '<path d="M14 13l9 12M50 13l-9 12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>' +
-        '<path d="M18 29l9 4-9 3zM46 29l-9 4 9 3z" fill="currentColor"/>' +
-        '<path d="M19 43l5-4 5 4 5-4 5 4 5-4 5 4-4 6H24z" fill="currentColor"/>' + close;
-    }
-    return open + face + '<circle cx="24" cy="29" r="3.6" fill="currentColor"/><circle cx="40" cy="29" r="3.6" fill="currentColor"/>' +
-      '<path d="M22 38c3 5 7 7 10 7s7-2 10-7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>' + close;
   }
   function mediaFor(project, kind) {
     var m = project.media;
@@ -139,7 +109,7 @@
   /* ── Proyectos: escenas a pantalla completa ──────────────────────── */
   var CHAPTER_LABEL = { juegos: 'VIDEOJUEGOS', creaciones: 'CREACIONES' };
   var SCENE_ICON = { bookworm: '📚', cloud2026: '☁️', doros: '🚀', oopsmeinfecto: '🦠', cursorrotator: '🖱️', portfolio: '🌐' };
-  var SCENE_COLOR = { bookworm: '#ff6b9d', cloud2026: '#8aa8ff', doros: '#ffc46b', oopsmeinfecto: '#7cf5c8', cursorrotator: '#c9a7ff', portfolio: '#ff8a5b' };
+  var PROJECT_COLOR = { bookworm: '#ff6b9d', cloud2026: '#8aa8ff', doros: '#ffc46b', oopsmeinfecto: '#7cf5c8', cursorrotator: '#c9a7ff', portfolio: '#ff8a5b' };
 
   function sceneMedia(project) {
     var m = project.media;
@@ -153,18 +123,13 @@
     return '';
   }
 
-  function sceneHtml(project, numero, total, siguiente) {
-    var accent = SCENE_COLOR[project.id] || project.accent || '#e10600';
+  function sceneHtml(project, numero, siguiente) {
+    var accent = PROJECT_COLOR[project.id] || project.accent || '#e10600';
     var links = project.links || {};
-    var primary = links.live || links.itch || links.repo || '';
-    var extra = [];
-    if (links.repo && links.repo !== primary) extra.push({ label: 'Código', url: links.repo });
-    if (links.release) extra.push({ label: 'Release', url: links.release });
-    if (links.live && links.live !== primary) extra.push({ label: 'Ver en vivo', url: links.live });
-
-    var play = primary
-      ? '<a class="escena__principal" href="' + esc(primary) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> PLAY / VER CÓDIGO</a>'
-      : '<span class="escena__principal" aria-disabled="true" style="opacity:.55;cursor:default">▶ PLAY / VER CÓDIGO</span>';
+    var repo = links.repo || '';
+    var repoLink = repo
+      ? '<a class="escena__principal" href="' + esc(repo) + '" target="_blank" rel="noopener noreferrer">Repositorio</a>'
+      : '';
 
     return '<article class="escena" id="escena-' + esc(project.id) + '" style="--scene-accent:' + esc(accent) + '" aria-labelledby="titulo-' + esc(project.id) + '">' +
       '<div class="escena__arte" aria-hidden="true"></div>' +
@@ -175,19 +140,10 @@
       '<div class="escena__contenido reveal">' +
         '<p class="escena__kicker">' + (CHAPTER_LABEL[project.group] || '') + ' · ' + esc(project.year) + ' · ' + esc(project.status) + '</p>' +
         '<h2 class="escena__titulo" id="titulo-' + esc(project.id) + '">' + esc(project.name) + '</h2>' +
-        '<p class="escena__resumen">' + esc(project.summary) + '</p>' +
-        (project.difficultyNote ? '<p class="escena__nota">' + esc(project.difficultyNote) + '</p>' : '') +
-        '<ul class="escena__tags">' + (project.tags || []).slice(0, 5).map(function (t) {
-          return '<li class="tag">' + esc(t) + '</li>';
-        }).join('') + '</ul>' +
         '<div class="escena__acciones">' +
           '<button class="escena__ficha" type="button" data-project="' + esc(project.id) + '">Ver ficha <span aria-hidden="true">→</span></button>' +
-          play +
-          (extra.length ? '<div class="escena__enlaces">' + extra.map(function (l) {
-            return '<a class="escena__enlace" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>';
-          }).join('') + '</div>' : '') +
+          repoLink +
         '</div>' +
-        '<p class="escena__cuenta">' + pad(numero) + ' / ' + pad(total) + '</p>' +
       '</div>' +
       '<a class="escena__siguiente" href="#' + esc(siguiente) + '">Siguiente <span aria-hidden="true">↓</span></a>' +
     '</article>';
@@ -208,7 +164,7 @@
     ordered.forEach(function (p, i) {
       var host = hosts[p.group] || hosts.juegos;
       var siguiente = (i + 1 < total) ? 'escena-' + ordered[i + 1].id : 'sobre-mi';
-      host.insertAdjacentHTML('beforeend', sceneHtml(p, i + 1, total, siguiente));
+      host.insertAdjacentHTML('beforeend', sceneHtml(p, i + 1, siguiente));
     });
 
     Object.keys(hosts).forEach(function (group) { cegarImagenes(hosts[group]); });
@@ -231,17 +187,10 @@
   }
 
   /* ── Ficha de proyecto (modal) ───────────────────────────────────── */
-  function groupIndexOf(project) {
-    var same = (DATA.projects || []).filter(function (p) { return p.group === project.group; });
-    return same.indexOf(project);
-  }
-
   function openProject(project) {
     if (!project) return;
     var modal = $('#modal');
-    var idx = groupIndexOf(project) + 1;
-    var diff = DIFF[project.difficulty] || DIFF.normal;
-    var accent = project.accent || '#e10600';
+    var accent = PROJECT_COLOR[project.id] || project.accent || '#e10600';
     var links = project.links || {};
 
     var primary = links.live || links.itch || links.repo || '';
@@ -251,34 +200,19 @@
     if (links.itch && links.itch !== primary) extra.push({ label: 'Itch.io', url: links.itch });
     if (links.live && links.live !== primary) extra.push({ label: 'Ver en vivo', url: links.live });
 
-    var play = primary
-      ? '<a class="mdetail__play" href="' + esc(primary) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> PLAY / VER CÓDIGO</a>'
-      : '<span class="mdetail__play" aria-disabled="true" style="opacity:.55;cursor:default">▶ PLAY / VER CÓDIGO</span>';
-
     modal.innerHTML =
       '<div class="modal__shell" style="--accent:' + esc(accent) + '">' +
         '<button class="modal__close" type="button" data-close aria-label="Cerrar ficha">✕</button>' +
-        '<div class="mdetail__media"><span class="mdetail__badge">' + pad(idx) + '</span>' +
+        '<div class="mdetail__media">' +
           mediaFor(project, 'modal') + '<span class="mdetail__engine">' + esc(project.engine) + '</span></div>' +
         '<div class="mdetail__body">' +
-          '<div class="mdetail__head"><div><p class="mdetail__kicker">NIVEL ' + pad(idx) + ' · ' + esc(project.year) + ' · ' + esc(project.status) + '</p>' +
-            '<h2 class="mdetail__title">' + esc(project.name) + '</h2></div>' +
-            '<div class="difficulty" style="--diff:' + diff.color + ';color:' + diff.color + '">' + difficultyFace(project.difficulty) + '<b>' + diff.label + '</b></div></div>' +
+          '<div class="mdetail__head"><div><p class="mdetail__kicker">' + esc(project.year) + ' · ' + esc(project.status) + '</p>' +
+            '<h2 class="mdetail__title">' + esc(project.name) + '</h2></div></div>' +
           '<p class="mdetail__summary">' + esc(project.summary) + '</p>' +
           '<p class="mdetail__desc">' + esc(project.description) + '</p>' +
-          (project.difficultyNote ? '<p class="mdetail__sub">' + esc(project.difficultyNote) + '</p>' : '') +
-          ((project.patterns && project.patterns.length) ? '<ul class="mdetail__patterns">' + project.patterns.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-          '<div class="mdetail__bars">' + (project.bars || []).map(function (b) {
-            return '<div class="bar" style="--bar-color:' + esc(accent) + ';--value:' + b.value + '%">' +
-              '<div class="bar__top"><span>' + esc(b.label) + '</span><b>' + b.value + '%</b></div>' +
-              '<div class="bar__track"><div class="bar__fill"></div></div></div>';
-          }).join('') + '</div>' +
-          '<ul class="mdetail__tags">' + (project.tags || []).map(function (t) { return '<li class="tag">' + esc(t) + '</li>'; }).join('') + '</ul>' +
-          '<div class="mdetail__actions">' + play +
-            (extra.length ? '<div class="mdetail__links">' + extra.map(function (l) {
-              return '<a class="mdetail__link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>';
-            }).join('') + '</div>' : '') +
-          '</div>' +
+          (extra.length ? '<div class="mdetail__actions"><div class="mdetail__links">' + extra.map(function (l) {
+            return '<a class="mdetail__link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>';
+          }).join('') + '</div></div>' : '') +
         '</div>' +
       '</div>';
 
@@ -286,12 +220,6 @@
     else modal.setAttribute('open', '');
     var close = $('[data-close]', modal);
     if (close) close.focus();
-    // animate bars
-    requestAnimationFrame(function () {
-      $$('.bar__fill', modal).forEach(function (f) {
-        f.style.width = f.closest('.bar').style.getPropertyValue('--value');
-      });
-    });
   }
 
   function closeModal() {
