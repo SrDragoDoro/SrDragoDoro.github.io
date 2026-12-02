@@ -1,0 +1,48 @@
+<a id="ocean-back" href="index.html" role="button">↤ VOLVER AL PORTAFOLIO</a>
+
+<div id="ocean-intro">
+  <div class="ocean-intro__card">
+    <h1>SR. DRAGODORO</h1>
+    <p>Gameplay &amp; Systems Programmer. Proyecto en Unity 6, C#, C++ y shaders. Abierto a nuevas oportunidades.</p>
+    <button id="ocean-enter" type="button">Entrar al océano →</button>
+    <p class="ocean-tips">
+      Nada con <b>W A S D</b> · <b>Q/E</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats<br>
+      Explora y <b>mira una burbuja</b>; pulsa <b>F</b> (o Enter) para abrir el proyecto.
+    </p>
+  </div>
+</div>
+
+<div id="ocean-markers" aria-label="Proyectos en el océano"></div>
+<div id="ocean-crosshair" aria-hidden="true"></div>
+<div id="ocean-hint" role="status" aria-live="polite"></div>
+
+<button id="ocean-projects-btn" type="button" aria-label="Ver lista de proyectos">🌊 Proyectos</button>
+
+<div id="ocean-card-backdrop" role="dialog" aria-modal="true" aria-labelledby="ocean-card-title">
+  <div class="ocean-card" id="ocean-card">
+    <button class="ocean-card__close" id="ocean-card-close" type="button" aria-label="Cerrar ficha">✕</button>
+    <div class="ocean-card__media" id="ocean-card-media"></div>
+    <div class="ocean-card__body">
+      <div class="ocean-card__head">
+        <div class="ocean-card__headtxt">
+          <p class="ocean-card__kicker" id="ocean-card-kicker"></p>
+          <h2 class="ocean-card__title" id="ocean-card-title"></h2>
+        </div>
+        <div id="ocean-card-diff"></div>
+      </div>
+      <p class="ocean-card__summary" id="ocean-card-summary"></p>
+      <p class="ocean-card__note" id="ocean-card-note"></p>
+      <div class="ocean-bars" id="ocean-card-bars"></div>
+      <ul class="ocean-tags" id="ocean-card-tags"></ul>
+      <div class="ocean-card__actions" id="ocean-card-actions"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ocean-list-backdrop" role="dialog" aria-modal="true" aria-labelledby="ocean-list-title">
+  <div class="ocean-list">
+    <button class="ocean-list__close" id="ocean-list-close" type="button" aria-label="Cerrar">✕</button>
+    <h2 id="ocean-list-title">Proyectos</h2>
+    <div class="ocean-list__grid" id="ocean-list-grid"></div>
+  </div>
+</div>
