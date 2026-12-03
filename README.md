@@ -24,7 +24,7 @@ cv.html               CV imprimible (fuente del PDF).
 cv/DragoDoro-CV.pdf   CV descargable.
 img/                  Avatar, icono, pósteres y capturas.
 img/shots/            Capturas de los proyectos.
-video/                Gameplays locales.
+video/                Gameplays locales y clip de vista previa de Doros.
 oceano.html           Experiencia 3D del océano.
 serve.ps1             Servidor local de desarrollo en Windows.
 ```
@@ -73,9 +73,12 @@ Los archivos `js/main.js`, `js/canvas.js`, `js/audio.js`,
   y aparece `ENTRAR AL OCÉANO`; toda la franja enlaza a `oceano.html`.
 - **Oops, me infectó** luce borde plateado, insignia `2°` y su premio:
   **2° PUESTO · GAME JAM INTERNACIONAL 2026 · TECSUP × CANADORE**.
-- **DorosLaInvasión** reproduce el walkthrough completo en su ficha. La vista
-  previa de la órbita empieza en un momento de gameplay para no mostrar el
-  arranque del editor; el vídeo completo sigue disponible con controles.
+- **DorosLaInvasión** reproduce el walkthrough de gameplay (720p, 3:08) desde
+  el inicio de la partida, sin el escritorio ni el arranque del editor. La
+  esfera usa un clip de 15 s para la vista previa; la ficha reproduce el
+  walkthrough completo con controles.
+- Los vídeos de las esferas se pausan al abrir una ficha para no competir por
+  ancho de banda, y se reanudan al cerrarla.
 
 ### Estados de la escena
 
@@ -120,15 +123,23 @@ Las traducciones están en `js/i18n.js`.
 
 ## Probar en local
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\serve.ps1 8770
-```
-
-Abre <http://localhost:8770>. También sirve cualquier servidor estático:
+Para probar el sitio con los vídeos, usa Python (atiende varios flujos a la vez):
 
 ```powershell
 python -m http.server 8770
 ```
+
+Abre <http://localhost:8770>.
+
+También existe `serve.ps1` para servir archivos estáticos sin instalar nada:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\serve.ps1 8770
+```
+
+Es un servidor monohilo: sirve bien HTML, CSS, JS e imágenes, pero puede
+atascarse si hay varios `<video>` reproduciéndose a la vez. Para revisar la
+ficha de Doros o el reel, usa el servidor de Python.
 
 ## Desplegar
 

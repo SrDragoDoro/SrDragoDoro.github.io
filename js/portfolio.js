@@ -937,9 +937,8 @@
   function projectMedia(project) {
     var media = project.media;
     if (media && media.type === 'video' && media.src) {
-      var startAt = Number(media.modalStart) > 0 ? '#t=' + Number(media.modalStart) : '';
       return '<video controls autoplay playsinline preload="metadata" poster="' + esc(media.poster || '') + '">' +
-        '<source src="' + esc(media.src + startAt) + '" type="video/mp4"></video>';
+        '<source src="' + esc(media.src) + '" type="video/mp4"></video>';
     }
     if (media && media.type === 'image' && media.src) {
       return '<img src="' + esc(media.src) + '" alt="' + esc(project.name) + '">';
@@ -1050,15 +1049,6 @@
       '</div>';
     if (!projectModal.open) showModal(projectModal);
     setOrbVideos(false);
-    var modalVideo = $('.project-modal__media video', projectModal);
-    var modalStart = project.media && Number(project.media.modalStart);
-    if (modalVideo && modalStart > 0) {
-      var seekModal = function () {
-        try { modalVideo.currentTime = modalStart; } catch (e) {}
-      };
-      if (modalVideo.readyState >= 1) seekModal();
-      else modalVideo.addEventListener('loadedmetadata', seekModal, { once: true });
-    }
     var close = $('[data-close]', projectModal);
     if (close) close.focus();
   }
