@@ -48,21 +48,34 @@ Los archivos `js/main.js`, `js/canvas.js`, `js/audio.js`,
 - **Escenario fijo de 100vh**, sin scroll vertical de página.
 - **Luna centrada** sobre el horizonte marino, con superficie y cráteres en
   rotación lenta.
-- Seis **esferas de proyecto** en órbita. Cada esfera contiene una vista previa:
+- **Título con levitación:** `SR. DRAGODORO` se divide en letras individuales
+  que flotan con un desfase sutil; `SR.` conserva el acento coral.
+- Seis **esferas de proyecto** en una única órbita circular, con separación
+  angular uniforme y la misma velocidad para que nunca se solapen. Cada esfera
+  contiene una vista previa:
   - `<video autoplay loop muted playsinline>` si el proyecto tiene vídeo.
   - `<img>` si tiene imagen.
   - `<canvas>` animado si no tiene media.
-- Cada esfera extiende una **tira HUD con el nombre** del proyecto.
+- Cada esfera extiende una **tira HUD con el nombre** del proyecto. La tira usa
+  fondo sólido, borde de dos colores (acento + cian) y solo aparece cuando el
+  cursor se acerca a la esfera; en móvil se oculta.
 - Las esferas giran alrededor de la luna con una rotación de marco y
   **contra-rotación del contenido** para que la imagen nunca quede boca abajo.
 - Al pasar el cursor:
   - La órbita se detiene suavemente.
-  - La esfera escala a **1.25**, aumenta su brillo y resalta su tira.
-  - Al hacer clic se abre la ficha con media, descripción, decisiones técnicas,
-    barras, tags, galería, enlaces y repositorio.
-- **Océano:** canvas con capas de olas, espuma, destellos, reflejo lunar roto y
-  ondas al mover el cursor. Al pasar el cursor sube la marea, aumenta el cian y
-  aparece `ENTRAR AL OCÉANO`; toda la franja enlaza a `oceano.html`.
+  - La esfera escala a **1.18**, aumenta su brillo y muestra su tira.
+- Al hacer clic, la esfera se **agranda en un zoom circular** hasta el centro y
+  después se abre la ficha con media, descripción, decisiones técnicas, barras,
+  tags, galería, enlaces y repositorio.
+- **Océano:** canvas con marea y oleaje periódico, capas de olas, crestas de
+  espuma, destellos, reflejo lunar roto, **reflejos líquidos de los proyectos**
+  y ondas al mover el cursor. Al pasar el cursor sube la marea, aumenta el cian
+  y aparece `ENTRAR AL OCÉANO`; toda la franja enlaza a `oceano.html`.
+- **Oops, me infectó** luce borde plateado, insignia `2°` y su premio:
+  **2° PUESTO · GAME JAM INTERNACIONAL 2026 · TECSUP × CANADORE**.
+- **DorosLaInvasión** reproduce el walkthrough completo en su ficha. La vista
+  previa de la órbita empieza en un momento de gameplay para no mostrar el
+  arranque del editor; el vídeo completo sigue disponible con controles.
 
 ### Estados de la escena
 

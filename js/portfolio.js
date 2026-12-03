@@ -29,6 +29,9 @@
   var aboutScroll = $('#about-scroll');
   var projectModal = $('#project-modal');
   var reelModal = $('#reel-modal');
+  var projectZoom = $('#project-zoom');
+  var zoomBusy = false;
+  var zoomTimer = 0;
   var moonSystem = $('#moon-system');
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,6 +43,7 @@
   var orbitPaused = false;
   var orbs = [];
   var orbCanvases = [];
+  var reflectionImages = {};
   var mainStars = [];
   var mainLinks = [];
   var introStars = [];
@@ -226,7 +230,9 @@
     var media = project.media;
     if (media && media.type === 'video' && media.src) {
       return '<span class="project-orb__media"><video muted loop playsinline preload="none" poster="' +
-        esc(media.poster || '') + '"><source src="' + esc(media.src) + '" type="video/mp4"></video></span>';
+        esc(media.poster || '') + '"' +
+        (media.previewStart ? ' data-preview-start="' + Number(media.previewStart) + '"' : '') +
+        '><source src="' + esc(media.previewSrc || media.src) + '" type="video/mp4"></video></span>';
     }
     if (media && media.type === 'image' && media.src) {
       return '<span class="project-orb__media"><img src="' + esc(media.src) + '" alt="" loading="lazy"></span>';
@@ -271,6 +277,20 @@
       node.addEventListener('click', function () { zoomProject(project, node); });
 
       host.appendChild(node);
+
+      var preview = node.querySelector('video[data-preview-start]');
+      if (preview) {
+        var previewStart = parseFloat(preview.getAttribute('data-preview-start')) || 0;
+        var seekPreview = function () {
+          if (!previewStart || preview.readyState < 1) return;
+          if (preview.currentTime < 1 && isFinite(preview.duration) && preview.duration > previewStart + 1) {
+            try { preview.currentTime = previewStart; } catch (e) {}
+          }
+        };
+        preview.addEventListener('loadedmetadata', seekPreview);
+        preview.addEventListener('play', seekPreview);
+        preview.addEventListener('timeupdate', seekPreview);
+      }
 
       var canvas = node.querySelector('canvas');
       if (canvas) {
@@ -507,6 +527,20 @@
     initStars();
   }
 
+  function reflectionSource(project) {
+    var media = project.media || {};
+    var src = media.poster || (media.type === 'image' ? media.src : '');
+    if (!src) return null;
+    var img = reflectionImages[project.id];
+    if (!img) {
+      img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      reflectionImages[project.id] = img;
+    }
+    return img.complete && img.naturalWidth ? img : null;
+  }
+
   function drawOcean(now) {
     if (!ocean || !oceanCanvas || !oceanCtx) return;
     var w = ocean.clientWidth;
@@ -528,46 +562,46 @@
     var tide = oceanTide;
     var time = reduceMotion ? 0 : now / 1000;
     var cycle = Math.sin(time * 0.42) * 0.6 + Math.sin(time * 0.17 + 1.7) * 0.4;
-    var swell = cycle * h * 0.018;
+    var swell = cycle * h * 0.026;
 
     var water = ctx.createLinearGradient(0, 0, 0, h);
-    water.addColorStop(0, '#0b334b');
-    water.addColorStop(0.28, '#071d31');
-    water.addColorStop(0.68, '#020b16');
+    water.addColorStop(0, '#0e3d59');
+    water.addColorStop(0.26, '#082338');
+    water.addColorStop(0.62, '#030e1b');
     water.addColorStop(1, '#01040a');
     ctx.fillStyle = water;
     ctx.fillRect(0, 0, w, h);
 
-    var haze = ctx.createLinearGradient(0, 0, 0, h * 0.28);
-    haze.addColorStop(0, 'rgba(125,211,252,' + (0.18 + 0.12 * tide) + ')');
+    var haze = ctx.createLinearGradient(0, 0, 0, h * 0.3);
+    haze.addColorStop(0, 'rgba(125,211,252,' + (0.22 + 0.15 * tide).toFixed(3) + ')');
     haze.addColorStop(1, 'rgba(56,189,248,0)');
     ctx.fillStyle = haze;
-    ctx.fillRect(0, 0, w, h * 0.28);
+    ctx.fillRect(0, 0, w, h * 0.3);
 
     ctx.globalCompositeOperation = 'lighter';
     var cone = ctx.createRadialGradient(w / 2, 0, 0, w / 2, 0, w * 0.25);
-    cone.addColorStop(0, 'rgba(186,230,253,' + (0.13 + 0.1 * tide) + ')');
-    cone.addColorStop(0.45, 'rgba(56,189,248,' + (0.07 + 0.04 * tide) + ')');
+    cone.addColorStop(0, 'rgba(186,230,253,' + (0.16 + 0.11 * tide).toFixed(3) + ')');
+    cone.addColorStop(0.45, 'rgba(56,189,248,' + (0.08 + 0.05 * tide).toFixed(3) + ')');
     cone.addColorStop(1, 'rgba(56,189,248,0)');
     ctx.fillStyle = cone;
     ctx.fillRect(w / 2 - w * 0.28, 0, w * 0.56, h * 0.94);
     ctx.globalCompositeOperation = 'source-over';
 
-    var layers = 8;
+    var layers = 9;
     for (var l = 0; l < layers; l++) {
       var depth = l / (layers - 1);
-      var baseY = h * (0.07 + depth * 0.83) + swell * (0.45 + depth * 0.55);
-      var amp = h * (0.006 + depth * 0.031) * (0.72 + tide * 0.42) *
-        (1 + 0.08 * Math.sin(time * 0.8 + l));
-      var wavelength = w * (0.46 - depth * 0.2);
+      var baseY = h * (0.06 + depth * 0.84) + swell * (0.45 + depth * 0.55);
+      var amp = h * (0.013 + depth * 0.052) * (0.72 + tide * 0.42) *
+        (1 + 0.12 * Math.sin(time * 0.85 + l));
+      var wavelength = w * (0.5 - depth * 0.24);
       var freq = (Math.PI * 2) / wavelength;
-      var phase = time * (0.3 + depth * 0.62) + l * 1.47;
+      var phase = time * (0.34 + depth * 0.7) + l * 1.47;
       var pts = [];
       var x;
       for (x = 0; x <= w + 12; x += 12) {
         var yy = baseY + Math.sin(x * freq + phase) * amp +
-          Math.sin(x * freq * 2.25 - phase * 1.35 + l) * amp * 0.34 +
-          Math.sin(x * 0.0024 - time * 0.36 + l * 0.6) * h * 0.014 * (0.35 + depth);
+          Math.sin(x * freq * 2.25 - phase * 1.35 + l) * amp * 0.38 +
+          Math.sin(x * 0.0024 - time * 0.36 + l * 0.6) * h * 0.026 * (0.35 + depth);
         pts.push({ x: x, y: yy });
       }
 
@@ -578,30 +612,135 @@
       ctx.lineTo(0, h);
       ctx.closePath();
       var fill = ctx.createLinearGradient(0, baseY - amp, 0, h);
-      var top = 0.18 + depth * 0.08;
-      fill.addColorStop(0, 'rgba(35,100,132,' + top.toFixed(3) + ')');
-      fill.addColorStop(0.34, 'rgba(10,47,72,' + (top * 0.65).toFixed(3) + ')');
-      fill.addColorStop(1, 'rgba(1,5,12,0.62)');
+      var top = 0.16 + depth * 0.11;
+      fill.addColorStop(0, 'rgba(38,108,142,' + top.toFixed(3) + ')');
+      fill.addColorStop(0.34, 'rgba(10,47,72,' + (top * 0.68).toFixed(3) + ')');
+      fill.addColorStop(1, 'rgba(1,5,12,0.66)');
       ctx.fillStyle = fill;
       ctx.fill();
 
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (x = 1; x < pts.length; x++) ctx.lineTo(pts[x].x, pts[x].y);
-      ctx.strokeStyle = 'rgba(125,211,252,' + (0.035 + depth * 0.075).toFixed(3) + ')';
-      ctx.lineWidth = 0.7;
+      ctx.strokeStyle = 'rgba(125,211,252,' + (0.06 + depth * 0.14).toFixed(3) + ')';
+      ctx.lineWidth = 0.6 + depth * 0.8;
       ctx.stroke();
 
-      // Destellos de cresta.
-      ctx.fillStyle = 'rgba(205,245,255,' + (0.07 + depth * 0.16).toFixed(3) + ')';
-      for (x = 0; x < w; x += 27) {
-        var sparkle = Math.sin(x * 0.117 + l * 4.1 + time * 0.62);
-        if (sparkle < 0.72) continue;
+      // Crestas de espuma blanca que viajan con la ola.
+      ctx.fillStyle = 'rgba(226,250,255,' + (0.11 + depth * 0.26).toFixed(3) + ')';
+      for (x = 9 + (l % 3) * 8; x < w; x += 25 + (l % 2) * 7) {
+        var crest = Math.sin(x * freq * 1.7 + phase * 1.25 + l * 2.3) * 0.5 + 0.5;
+        if (crest < 0.54) continue;
         var ptn = pts[Math.min(pts.length - 1, Math.round(x / 12))];
         if (!ptn) continue;
-        var sw = 1.2 + depth * 2.6 + sparkle * 1.2;
-        ctx.fillRect(x, ptn.y + 1, sw, 0.8 + depth * 0.5);
+        var fw = (2 + depth * 13) * (0.35 + crest * 0.9);
+        var fh = 0.6 + depth * 1.1 + crest * 0.65;
+        var fy = ptn.y + Math.sin(x * 0.7 + l) * 0.8;
+        ctx.fillRect(x - fw / 2, fy - fh * 0.45, fw, fh);
+        if (crest > 0.84 && depth > 0.3) {
+          ctx.fillRect(x - fw * 0.3, fy + fh * 0.6, fw * 0.6, 0.65);
+        }
       }
+    }
+
+    // Manchas de espuma que derivan hacia la orilla.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var b = 0; b < 3; b++) {
+      var by = h * (0.7 + b * 0.09) + Math.sin(time * 0.7 + b * 2.1) * h * 0.02;
+      var bx = ((time * (16 + b * 8) + b * w * 0.37) % (w + 220)) - 110;
+      var bg = ctx.createRadialGradient(bx, by, 0, bx, by, 72 + b * 22);
+      bg.addColorStop(0, 'rgba(224,248,255,' + (0.12 + 0.06 * tide).toFixed(3) + ')');
+      bg.addColorStop(1, 'rgba(125,211,252,0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 72 + b * 22, 5 + b * 2.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Reflejos de las esferas de proyecto en el agua.
+    if (stateIndex !== 3 && !projectModal.open && !reelModal.open) {
+      var oceanRect = ocean.getBoundingClientRect();
+      orbs.forEach(function (orb) {
+        var visible = stateIndex === 0 ||
+          (stateIndex === 1 && orb.project.group === 'juegos') ||
+          (stateIndex === 2 && orb.project.group === 'creaciones');
+        if (!visible) return;
+        var orbRect = orb.el.getBoundingClientRect();
+        var cx = orbRect.left + orbRect.width / 2 - oceanRect.left;
+        if (cx < -80 || cx > w + 80) return;
+        var accent = orb.project.award ? '#d9e2ec' : (orb.project.group === 'juegos' ? '#ff5a52' : '#38bdf8');
+        var near = orb.el.matches(':hover') || orb.el.classList.contains('is-near');
+        var boost = near ? 1.55 : 1;
+        var baseSize = clamp(orbRect.width * 0.95, 48, 88);
+        var reflH = clamp(h * 0.62, 52, 100);
+        var top = h * 0.035 + Math.sin(time * 0.7 + cx * 0.012) * 2.2;
+        var video = orb.el.querySelector('.project-orb__media video');
+        var cover = (near && video && video.readyState >= 2 && video.videoWidth) ? video : reflectionSource(orb.project);
+        var sourceW = cover ? (cover.videoWidth || cover.naturalWidth || cover.width) : 0;
+        var sourceH = cover ? (cover.videoHeight || cover.naturalHeight || cover.height) : 0;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = (0.12 + tide * 0.07) * boost;
+        var glow = ctx.createRadialGradient(cx, top + 3, 0, cx, top + 3, baseSize * 0.95);
+        glow.addColorStop(0, accent);
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.fillRect(cx - baseSize, top - 2, baseSize * 2, reflH * 0.9);
+        ctx.restore();
+
+        if (cover && sourceW && sourceH) {
+          var slices = 32;
+          ctx.save();
+          for (var s = 0; s < slices; s++) {
+            var t = s / slices;
+            var srcY = Math.max(0, sourceH * (1 - t) - sourceH / slices);
+            var dy = top + t * reflH;
+            var spread = 0.72 + t * 0.52;
+            var dw = baseSize * spread;
+            var dx = cx - dw / 2 + Math.sin(time * 1.6 + t * 6.5 + cx * 0.02) * (1.2 + t * 6);
+            ctx.globalAlpha = Math.pow(1 - t, 1.15) * (0.48 + tide * 0.14) * boost;
+            try {
+              ctx.drawImage(cover, 0, srcY, sourceW, Math.max(1, sourceH / slices),
+                dx, dy, dw, reflH / slices + 0.7);
+            } catch (e) {}
+          }
+          ctx.restore();
+
+          // Cortes de agua sobre el reflejo para que parezca líquido.
+          ctx.save();
+          ctx.fillStyle = 'rgba(3, 12, 24, 0.6)';
+          for (var ry = top + 3; ry < top + reflH; ry += 5) {
+            var rt = (ry - top) / reflH;
+            var rw = baseSize * (0.6 + rt * 0.36);
+            var off = Math.sin(ry * 0.21 + time * 2.2) * (2 + rt * 5);
+            ctx.globalAlpha = 0.16 + 0.13 * Math.sin(ry * 0.33 + time * 1.7);
+            ctx.fillRect(cx - rw + off, ry, rw * 2, 0.9);
+          }
+          ctx.restore();
+        } else {
+          var fallback = ctx.createLinearGradient(0, top, 0, top + reflH);
+          fallback.addColorStop(0, accent);
+          fallback.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.save();
+          ctx.globalAlpha = 0.24 * boost;
+          ctx.fillStyle = fallback;
+          ctx.fillRect(cx - baseSize * 0.42, top, baseSize * 0.84, reflH);
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = (0.3 + tide * 0.16) * (near ? 1.45 : 1);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(cx, top + 1.5, baseSize * 0.46 * (1 + Math.sin(time * 1.3 + cx) * 0.05), 2.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
     }
 
     // Línea de marea / espuma que respira con el ciclo lento.
@@ -612,8 +751,8 @@
       if (fx === 0) ctx.moveTo(fx, fy);
       else ctx.lineTo(fx, fy);
     }
-    ctx.strokeStyle = 'rgba(186,230,253,' + (0.14 + tide * 0.12).toFixed(3) + ')';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(186,230,253,' + (0.22 + tide * 0.18).toFixed(3) + ')';
+    ctx.lineWidth = 1.35;
     ctx.stroke();
 
     // Reflejo lunar: columna rota de destellos.
@@ -622,7 +761,7 @@
       var fade = Math.pow(1 - y / (h * 0.98), 1.32);
       var jitter = Math.sin(y * 0.12 + time * 2.05) * (1.8 + y * 0.018) + cycle * 3;
       var seg = 1 + (6 + tide * 8) * fade * (0.55 + 0.45 * Math.sin(y * 0.21 + time * 1.4));
-      var alpha = (0.045 + tide * 0.14) * fade;
+      var alpha = (0.06 + tide * 0.18) * fade;
       ctx.fillStyle = 'rgba(210,245,255,' + alpha.toFixed(3) + ')';
       ctx.fillRect(w / 2 + jitter - seg / 2, y, seg, 1.05);
       if (y % 9 < 1.5) {
@@ -798,8 +937,9 @@
   function projectMedia(project) {
     var media = project.media;
     if (media && media.type === 'video' && media.src) {
+      var startAt = Number(media.modalStart) > 0 ? '#t=' + Number(media.modalStart) : '';
       return '<video controls autoplay playsinline preload="metadata" poster="' + esc(media.poster || '') + '">' +
-        '<source src="' + esc(media.src) + '" type="video/mp4"></video>';
+        '<source src="' + esc(media.src + startAt) + '" type="video/mp4"></video>';
     }
     if (media && media.type === 'image' && media.src) {
       return '<img src="' + esc(media.src) + '" alt="' + esc(project.name) + '">';
@@ -816,6 +956,61 @@
     if (links.itch) out.push({ label: t('linkItch', 'Itch.io'), url: links.itch });
     return out;
   }
+  function cleanupZoom() {
+    if (!projectZoom) return;
+    projectZoom.classList.remove('is-on');
+    $$('.project-zoom__disc', projectZoom).forEach(function (el) { el.remove(); });
+    if (app) app.classList.remove('is-zooming');
+    orbitPaused = false;
+    zoomBusy = false;
+  }
+
+  function zoomProject(project, orbEl) {
+    if (!project) return;
+    if (!projectZoom || reduceMotion || !orbEl) { openProject(project); return; }
+    if (zoomBusy) return;
+    var source = orbEl.querySelector('.project-orb__disc');
+    if (!source) { openProject(project); return; }
+    zoomBusy = true;
+    orbitPaused = true;
+    if (app) app.classList.add('is-zooming');
+    var rect = source.getBoundingClientRect();
+    var clone = source.cloneNode(true);
+    clone.className = 'project-zoom__disc';
+    clone.style.left = rect.left + 'px';
+    clone.style.top = rect.top + 'px';
+    clone.style.width = rect.width + 'px';
+    clone.style.height = rect.height + 'px';
+    clone.style.borderRadius = '50%';
+    projectZoom.appendChild(clone);
+    projectZoom.classList.add('is-on');
+    clone.getBoundingClientRect();
+    var size = Math.min(window.innerWidth * 0.58, window.innerHeight * 0.58, 520);
+    clone.style.left = ((window.innerWidth - size) / 2) + 'px';
+    clone.style.top = ((window.innerHeight - size) / 2) + 'px';
+    clone.style.width = size + 'px';
+    clone.style.height = size + 'px';
+    var video = clone.querySelector('video');
+    if (video) {
+      var sourceVideo = source.querySelector('video');
+      var syncFrame = function () {
+        if (!sourceVideo) return;
+        try { video.currentTime = sourceVideo.currentTime; } catch (e) {}
+      };
+      if (sourceVideo && sourceVideo.currentTime > 0.1) {
+        if (video.readyState >= 1) syncFrame();
+        else video.addEventListener('loadedmetadata', syncFrame, { once: true });
+      }
+      video.muted = true;
+      video.play().catch(function () {});
+    }
+    window.clearTimeout(zoomTimer);
+    zoomTimer = window.setTimeout(function () {
+      openProject(project);
+      zoomTimer = window.setTimeout(cleanupZoom, 430);
+    }, 560);
+  }
+
   function openProject(project) {
     if (!project || !projectModal) return;
     closeMobileNav();
@@ -844,6 +1039,7 @@
           '<p class="kicker">' + esc(groupLabel(project)) + ' · ' + esc(project.year) + ' · ' + esc(status) + '</p>' +
           '<h2 class="project-modal__title">' + esc(project.name) + '</h2>' +
           '<p class="project-modal__engine">' + esc(project.engine) + '</p>' +
+          (project.award ? '<p class="project-modal__award">' + esc(project.award) + '</p>' : '') +
           '<p class="project-modal__desc">' + esc(description) + '</p>' +
           (patterns ? '<div class="project-modal__section"><h4>' + esc(t('patternsLabel', 'DECISIONES TÉCNICAS')) + '</h4><ul class="patterns">' + patterns + '</ul></div>' : '') +
           (bars ? '<div class="project-modal__section"><h4>' + esc(t('techLabel', 'TECNOLOGÍAS')) + '</h4><div class="bars">' + bars + '</div></div>' : '') +
@@ -853,6 +1049,16 @@
         '</div>' +
       '</div>';
     if (!projectModal.open) showModal(projectModal);
+    setOrbVideos(false);
+    var modalVideo = $('.project-modal__media video', projectModal);
+    var modalStart = project.media && Number(project.media.modalStart);
+    if (modalVideo && modalStart > 0) {
+      var seekModal = function () {
+        try { modalVideo.currentTime = modalStart; } catch (e) {}
+      };
+      if (modalVideo.readyState >= 1) seekModal();
+      else modalVideo.addEventListener('loadedmetadata', seekModal, { once: true });
+    }
     var close = $('[data-close]', projectModal);
     if (close) close.focus();
   }
@@ -876,6 +1082,7 @@
         (list ? '<div class="reel-list">' + list + '</div>' : '') +
       '</div>';
     if (!reelModal.open) showModal(reelModal);
+    setOrbVideos(false);
     renderReel();
     var close = $('[data-close]', reelModal);
     if (close) close.focus();
@@ -984,6 +1191,7 @@
     projectModal.addEventListener('close', function () {
       projectModal.innerHTML = '';
       orbitPaused = false;
+      if (phase === 'main' && !reelModal.open) setOrbVideos(true);
     });
     reelModal.addEventListener('click', function (event) {
       if (event.target === reelModal || (event.target.closest && event.target.closest('[data-close]'))) {
@@ -999,6 +1207,7 @@
     reelModal.addEventListener('close', function () {
       reelModal.innerHTML = '';
       orbitPaused = false;
+      if (phase === 'main' && !projectModal.open) setOrbVideos(true);
     });
 
     if (ocean) {

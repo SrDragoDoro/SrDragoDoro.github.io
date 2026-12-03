@@ -266,7 +266,9 @@ window.GD_DATA = {
       media: {
         type: 'video',
         src: 'video/doros-gameplay.mp4',
+        previewSrc: 'video/doros-preview.mp4',
         poster: 'img/doros-poster.webp',
+        modalStart: 20,
       },
       gallery: [
         'img/shots/doros-1.webp',
