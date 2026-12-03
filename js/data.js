@@ -98,8 +98,9 @@ window.GD_DATA = {
     },
     {
       title: 'DorosLaInvasión · Gameplay',
-      type: 'youtube',
-      youtubeId: '0bhb1rM0TEM',
+      type: 'file',
+      src: 'video/doros-gameplay.mp4',
+      poster: 'img/doros-poster.webp',
     },
     {
       title: 'Oops, me infectó · Game Jam',
@@ -263,8 +264,8 @@ window.GD_DATA = {
       ],
       tags: ['Unity 6', 'C#', 'URP 2D', 'Cinemachine', 'Input System', 'Audio'],
       media: {
-        type: 'image',
-        src: 'img/doros-poster.webp',
+        type: 'video',
+        src: 'video/doros-gameplay.mp4',
         poster: 'img/doros-poster.webp',
       },
       gallery: [
@@ -284,6 +285,7 @@ window.GD_DATA = {
       engine: 'Game Jam · Unity',
       year: '2026',
       status: 'GAME JAM',
+      award: '2° PUESTO · GAME JAM INTERNACIONAL 2026 · TECSUP × CANADORE',
       difficulty: 'harder',
       difficultyNote: 'Del concepto al build en el tiempo límite',
       accent: '#FF2D20',

@@ -106,14 +106,21 @@
   }
 
   /* ── Identidad compacta ─────────────────────────────────────────── */
+  function splitIdentityName() {
+    var title = $('.identity-card__title');
+    if (!title || title.getAttribute('data-split')) return;
+    var accent = 'SR.';
+    var name = 'DRAGODORO';
+    var index = 0;
+    title.innerHTML = accent.split('').map(function (letter) {
+      return '<span class="lev lev--accent" style="--i:' + (index++) + '">' + esc(letter) + '</span>';
+    }).join('') + ' ' + name.split('').map(function (letter) {
+      return '<span class="lev" style="--i:' + (index++) + '">' + esc(letter) + '</span>';
+    }).join('');
+    title.setAttribute('data-split', '1');
+  }
+
   function renderIdentity() {
-    var profile = DATA.profile || {};
-    var kicker = $('#identity-kicker');
-    if (kicker) kicker.textContent = t('identityKicker', 'PORTFOLIO • 2026 • ESPAÑA • REMOTO');
-    var role = $('#identity-role');
-    if (role) role.textContent = profile.role || 'Gameplay & Systems Programmer';
-    var lead = $('#identity-lead');
-    if (lead) lead.textContent = t('identityLine', 'Juegos, sistemas, shaders y las herramientas que los sostienen.');
     var ocean = $('#ocean');
     if (ocean) ocean.setAttribute('aria-label', t('heroOcean', 'Entrar al océano'));
   }
@@ -240,27 +247,28 @@
 
     ordered.forEach(function (project, index) {
       var isGame = project.group === 'juegos';
-      var groupItems = isGame ? games : tools;
-      var groupIndex = groupItems.indexOf(project);
-      var count = Math.max(1, groupItems.length);
-      var base = (groupIndex / count) * Math.PI * 2 + (isGame ? -0.3 : -0.4);
+      var base = (index / Math.max(1, ordered.length)) * Math.PI * 2 - Math.PI / 2;
       var node = document.createElement('button');
       node.type = 'button';
-      node.className = 'project-orb';
+      node.className = 'project-orb' + (project.award ? ' project-orb--award' : '');
       node.setAttribute('data-project', project.id);
       node.setAttribute('data-group', project.group);
-      node.setAttribute('aria-label', project.name + ' · ' + groupLabel(project));
-      node.style.setProperty('--accent', isGame ? '#ff5a52' : '#38bdf8');
+      node.setAttribute('aria-label', project.name + ' · ' + groupLabel(project) + (project.award ? ' · ' + project.award : ''));
+      node.style.setProperty('--accent', project.award ? '#d9e2ec' : (isGame ? '#ff5a52' : '#38bdf8'));
       node.innerHTML =
         '<span class="project-orb__disc">' + orbMediaHtml(project) + '</span>' +
         '<span class="project-orb__id">' + pad(index + 1) + '</span>' +
-        '<span class="project-orb__strip">' + esc(project.name) + '</span>';
+        (project.award ? '<span class="project-orb__award">2°</span>' : '') +
+        '<span class="project-orb__strip">' +
+          '<span class="project-orb__strip-name">' + esc(project.name) + '</span>' +
+          (project.award ? '<span class="project-orb__strip-award">' + esc(project.award) + '</span>' : '') +
+        '</span>';
 
       node.addEventListener('pointerenter', function () { orbitPaused = true; });
       node.addEventListener('pointerleave', function () { orbitPaused = false; });
       node.addEventListener('focus', function () { orbitPaused = true; });
       node.addEventListener('blur', function () { orbitPaused = false; });
-      node.addEventListener('click', function () { openProject(project); });
+      node.addEventListener('click', function () { zoomProject(project, node); });
 
       host.appendChild(node);
 
@@ -273,9 +281,9 @@
         el: node,
         project: project,
         angle: base,
-        speed: isGame ? 0.05 : -0.032,
-        rx: isGame ? 0.38 : 0.49,
-        ry: isGame ? 0.23 : 0.30
+        speed: 0.032,
+        rx: 0.39,
+        ry: 0.39
       });
     });
     updateOrbs(0);
@@ -295,6 +303,12 @@
       orb.el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) translate(-50%,-50%)';
       orb.el.style.setProperty('--orb-rot', (angle * 180 / Math.PI + 60).toFixed(2) + 'deg');
       orb.el.classList.toggle('is-left', x < 0);
+      var rect = orb.el.getBoundingClientRect();
+      var mx = mouse.active ? mouse.x * window.innerWidth : -9999;
+      var my = mouse.active ? mouse.y * window.innerHeight : -9999;
+      var near = Math.hypot(rect.left + rect.width / 2 - mx, rect.top + rect.height / 2 - my) <
+        Math.max(rect.width, rect.height) * 0.5 + 55;
+      orb.el.classList.toggle('is-near', near);
     });
   }
 
@@ -513,6 +527,8 @@
     oceanTide += (oceanTideTarget - oceanTide) * 0.055;
     var tide = oceanTide;
     var time = reduceMotion ? 0 : now / 1000;
+    var cycle = Math.sin(time * 0.42) * 0.6 + Math.sin(time * 0.17 + 1.7) * 0.4;
+    var swell = cycle * h * 0.018;
 
     var water = ctx.createLinearGradient(0, 0, 0, h);
     water.addColorStop(0, '#0b334b');
@@ -540,16 +556,18 @@
     var layers = 8;
     for (var l = 0; l < layers; l++) {
       var depth = l / (layers - 1);
-      var baseY = h * (0.07 + depth * 0.83);
-      var amp = h * (0.006 + depth * 0.031) * (0.72 + tide * 0.42);
+      var baseY = h * (0.07 + depth * 0.83) + swell * (0.45 + depth * 0.55);
+      var amp = h * (0.006 + depth * 0.031) * (0.72 + tide * 0.42) *
+        (1 + 0.08 * Math.sin(time * 0.8 + l));
       var wavelength = w * (0.46 - depth * 0.2);
       var freq = (Math.PI * 2) / wavelength;
-      var phase = time * (0.24 + depth * 0.52) + l * 1.47;
+      var phase = time * (0.3 + depth * 0.62) + l * 1.47;
       var pts = [];
       var x;
       for (x = 0; x <= w + 12; x += 12) {
         var yy = baseY + Math.sin(x * freq + phase) * amp +
-          Math.sin(x * freq * 2.25 - phase * 1.35 + l) * amp * 0.34;
+          Math.sin(x * freq * 2.25 - phase * 1.35 + l) * amp * 0.34 +
+          Math.sin(x * 0.0024 - time * 0.36 + l * 0.6) * h * 0.014 * (0.35 + depth);
         pts.push({ x: x, y: yy });
       }
 
@@ -579,18 +597,30 @@
       for (x = 0; x < w; x += 27) {
         var sparkle = Math.sin(x * 0.117 + l * 4.1 + time * 0.62);
         if (sparkle < 0.72) continue;
-        var sy = baseY + Math.sin(x * freq + phase) * amp +
-          Math.sin(x * freq * 2.25 - phase * 1.35 + l) * amp * 0.34;
+        var ptn = pts[Math.min(pts.length - 1, Math.round(x / 12))];
+        if (!ptn) continue;
         var sw = 1.2 + depth * 2.6 + sparkle * 1.2;
-        ctx.fillRect(x, sy + 1, sw, 0.8 + depth * 0.5);
+        ctx.fillRect(x, ptn.y + 1, sw, 0.8 + depth * 0.5);
       }
     }
+
+    // Línea de marea / espuma que respira con el ciclo lento.
+    var tideY = h * 0.012 + (Math.sin(time * 0.55) + 1) * h * 0.008 + tide * h * 0.012;
+    ctx.beginPath();
+    for (var fx = 0; fx <= w; fx += 10) {
+      var fy = tideY + Math.sin(fx * 0.012 + time * 0.8) * h * 0.006;
+      if (fx === 0) ctx.moveTo(fx, fy);
+      else ctx.lineTo(fx, fy);
+    }
+    ctx.strokeStyle = 'rgba(186,230,253,' + (0.14 + tide * 0.12).toFixed(3) + ')';
+    ctx.lineWidth = 1;
+    ctx.stroke();
 
     // Reflejo lunar: columna rota de destellos.
     ctx.globalCompositeOperation = 'lighter';
     for (var y = 0; y < h * 0.94; y += 3) {
       var fade = Math.pow(1 - y / (h * 0.98), 1.32);
-      var jitter = Math.sin(y * 0.12 + time * 2.05) * (1.8 + y * 0.018);
+      var jitter = Math.sin(y * 0.12 + time * 2.05) * (1.8 + y * 0.018) + cycle * 3;
       var seg = 1 + (6 + tide * 8) * fade * (0.55 + 0.45 * Math.sin(y * 0.21 + time * 1.4));
       var alpha = (0.045 + tide * 0.14) * fade;
       ctx.fillStyle = 'rgba(210,245,255,' + alpha.toFixed(3) + ')';
@@ -768,7 +798,7 @@
   function projectMedia(project) {
     var media = project.media;
     if (media && media.type === 'video' && media.src) {
-      return '<video controls playsinline preload="metadata" poster="' + esc(media.poster || '') + '">' +
+      return '<video controls autoplay playsinline preload="metadata" poster="' + esc(media.poster || '') + '">' +
         '<source src="' + esc(media.src) + '" type="video/mp4"></video>';
     }
     if (media && media.type === 'image' && media.src) {
@@ -1069,6 +1099,7 @@
     app.setAttribute('data-state', '0');
     applyStaticI18n();
     renderIdentity();
+    splitIdentityName();
     renderOrbs();
     renderAbout();
     updateLangButtons();
