@@ -1,658 +1,1084 @@
 /* =============================================================================
- * portfolio.js — Portafolio Sr. DragoDoro
- * Renderiza todo desde js/data.js. Sin dependencias externas.
- * · Hero con reel y CTA
- * · Capítulos (Videojuegos / Creaciones) y tarjetas
- * · Ficha de proyecto rica (modal)
- * · Sobre mí: perfil, stats, skills y contacto
- * · Nav fija con scroll-spy, reveals, player y utilidades
+ * portfolio.js — experiencia en dos fases:
+ *   1) Intro de constelaciones "BIENVENIDO"
+ *   2) Playa nocturna fija con proyectos en órbita y estados por scroll
  * ========================================================================== */
 (function () {
   'use strict';
 
   var DATA = window.GD_DATA || {};
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var I18N = window.I18N;
-  var lang = I18N ? I18N.getLang() : 'es';
-  var activeProject = null;
-  var lightboxIndex = 0;
+  var I18N = window.I18N || null;
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
-  function t(key, fallback) { return I18N ? I18N.ui(lang, key, fallback) : fallback; }
-  function pField(key, fallback) { return I18N ? I18N.profile(lang, key, fallback) : fallback; }
-  function cField(key, fallback) { return I18N ? I18N.contact(lang, key, fallback) : fallback; }
-  function projField(p, key, fallback) { return I18N ? I18N.field(lang, 'projects', p.id, key, fallback) : fallback; }
-  function skillField(s, key, fallback) { return I18N ? I18N.field(lang, 'skills', s.id, key, fallback) : fallback; }
-  function statLabel(i, fallback) { return I18N ? I18N.stat(lang, i, fallback) : fallback; }
-  function fmt(tpl, vars) {
-    return String(tpl || '').replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; });
+  var app = $('#app');
+  var sky = $('#sky');
+  var skyCtx = sky ? sky.getContext('2d') : null;
+  var intro = $('#intro');
+  var introCanvas = $('#intro-canvas');
+  var introCtx = introCanvas ? introCanvas.getContext('2d') : null;
+  var ocean = $('#ocean');
+  var oceanCanvas = $('#ocean-canvas');
+  var oceanCtx = oceanCanvas ? oceanCanvas.getContext('2d') : null;
+  var oceanTide = 0;
+  var oceanTideTarget = 0;
+  var oceanRipples = [];
+  var oceanLastMove = { x: 0, y: 0 };
+  var nav = $('#nav');
+  var about = $('#about');
+  var aboutScroll = $('#about-scroll');
+  var projectModal = $('#project-modal');
+  var reelModal = $('#reel-modal');
+  var moonSystem = $('#moon-system');
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lang = normalizeLang(I18N ? I18N.getLang() : 'es');
+  var phase = 'intro';
+  var stateIndex = 0;
+  var orbitTime = 0;
+  var orbitSpeed = 1;
+  var orbitPaused = false;
+  var orbs = [];
+  var orbCanvases = [];
+  var mainStars = [];
+  var mainLinks = [];
+  var introStars = [];
+  var introLinks = [];
+  var mouse = { x: 0.5, y: 0.5, active: false };
+  var wheelAccum = 0;
+  var wheelDir = 0;
+  var lastStep = 0;
+  var touchStartY = null;
+  var loopRaf = 0;
+  var loopLast = 0;
+  var toastTimer = 0;
+  var reelIndex = 0;
+  var selectedSkill = (DATA.skills && DATA.skills[1] && DATA.skills[1].id) || (DATA.skills && DATA.skills[0] && DATA.skills[0].id) || '';
+  var STEP_COOLDOWN = 650;
+  var STEP_THRESHOLD = 70;
+
+  function normalizeLang(value) { return value === 'en' ? 'en' : 'es'; }
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmt(template, vars) {
+    return String(template || '').replace(/\{(\w+)\}/g, function (_, key) {
+      return vars[key] != null ? vars[key] : '';
+    });
+  }
+  function t(key, fallback) { return I18N ? I18N.ui(lang, key, fallback) : fallback; }
+  function tp(project, key, fallback) { return I18N ? I18N.field(lang, 'projects', project.id, key, fallback) : fallback; }
+  function ts(skill, key, fallback) { return I18N ? I18N.field(lang, 'skills', skill.id, key, fallback) : fallback; }
+  function profileText(key, fallback) { return I18N ? I18N.profile(lang, key, fallback) : fallback; }
+  function contactText(key, fallback) { return I18N ? I18N.contact(lang, key, fallback) : fallback; }
+  function statText(index, fallback) { return I18N ? I18N.stat(lang, index, fallback) : fallback; }
+  function groupLabel(project) {
+    return t(project.group === 'juegos' ? 'navGames' : 'navCreations', project.group === 'juegos' ? 'VIDEOJUEGOS' : 'CREACIONES');
+  }
+  function isOverPanelScroll(target) {
+    return stateIndex === 3 && target && target.closest && target.closest('.about__scroll');
+  }
+  function closeMobileNav() {
+    if (!nav) return;
+    nav.classList.remove('is-open');
+    var toggle = $('#nav-menu');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  /* ── i18n estática ──────────────────────────────────────────────── */
   function applyStaticI18n() {
     $$('[data-i18n]').forEach(function (el) {
       el.textContent = t(el.getAttribute('data-i18n'), el.textContent);
     });
-    waveBienvenida();
+    var close = $('#about-close');
+    if (close) close.setAttribute('aria-label', t('playerClose', 'Cerrar'));
   }
-
-  /* ── Ola de letras en el título de bienvenida ────────────────────── */
-  function waveBienvenida() {
-    var el = $('.bienvenida__titulo');
-    if (!el) return;
-    var text = el.textContent.trim();
-    if (!text) return;
-    // solo envolver si aún no tiene letras envueltas
-    if (el.querySelector('.bienvenida__letra')) return;
-    el.innerHTML = text.split('').map(function (c, i) {
-      if (c === ' ') return c;
-      return '<span class="bienvenida__letra" style="--i:' + i + '">' + esc(c) + '</span>';
-    }).join('');
-  }
-
-  var SKILL_ICONS = {
-    csharp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8 4.6v9.6l-8 4.6-8-4.6V7.2z"/><path d="M9.4 8.6l-1.1 6.8M14.7 8.6l-1.1 6.8M7.8 11.2h7.6M7.4 13.9h7.6"/></svg>',
-    cpp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8 4.6v9.6l-8 4.6-8-4.6V7.2z"/><path d="M9 9.2v5.6M6.2 12h5.6M17 9.2v5.6M14.2 12h5.6"/></svg>',
-    unity: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2z"/><path d="M4.2 7.3L12 11.6l7.8-4.3M12 11.6v9.6"/></svg>',
-    unreal: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 6.8v5.4a4 4 0 008 0V6.8"/><path d="M8 17.2h8"/></svg>',
-    godot: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="7" width="15" height="11" rx="5"/><circle cx="9.4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.6" cy="12" r="1.2" fill="currentColor" stroke="none"/><path d="M8 18v2M16 18v2M12 7V4"/></svg>',
-    shader: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8.2 16H3.8z"/><path d="M12 3v16M7.2 12h9.6"/></svg>',
-    git: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="5" r="2.2"/><circle cx="7" cy="19" r="2.2"/><circle cx="17" cy="9" r="2.2"/><path d="M7 7.2v9.6M17 11.2v1.8c0 3-3 4.2-6 4.2"/></svg>',
-    physics: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.3"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="3.8" ry="9" transform="rotate(45 12 12)"/></svg>'
-  };
-
-  var ACTION_ICONS = {
-    cv: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8l4 4V21H6z"/><path d="M14 2.8V7h4M9 12h6M9 15.5h6"/></svg>',
-    github: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19.2c-4 1.2-4-2-5.6-2.5M15 21v-3.4c0-1 .1-1.4-.5-2 2.8-.3 5.6-1.4 5.6-6a4.8 4.8 0 00-1.3-3.3 4.5 4.5 0 00-.1-3.3s-1-.3-3.3 1.3a11.2 11.2 0 00-6 0C6.8 2.7 5.8 3 5.8 3a4.5 4.5 0 00-.1 3.3A4.8 4.8 0 004.4 9.6c0 4.6 2.8 5.7 5.6 6-.6.6-.6 1.2-.5 2V21"/></svg>',
-    linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5V20M5.5 5.5v.1M10 20v-6.2a3.2 3.2 0 016.4 0V20"/></svg>',
-    itch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16v9a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M8 8.5V6a4 4 0 018 0v2.5M8 13h.1M16 13h.1M9 16.5h6"/></svg>',
-    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 6.5l8 6 8-6"/></svg>',
-    link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 13.5l3-3M8.2 16.8l-1.4 1.4a3.5 3.5 0 01-5-5l2.8-2.8a3.5 3.5 0 015 0M15.8 7.2l1.4-1.4a3.5 3.5 0 015 5l-2.8 2.8a3.5 3.5 0 01-5 0"/></svg>',
-    release: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5a2 2 0 012-2h7l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg>',
-    play: '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor" stroke="none"/></svg>'
-  };
-
-  /* ── Utilidades ──────────────────────────────────────────────────── */
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-  function pad(n) { return String(n).padStart(2, '0'); }
-  function initials(name) { return String(name || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase(); }
-
-  /* Si una imagen falta, se oculta y queda el fondo/emblema de la escena. */
-  function cegarImagenes(root) {
-    $$('img[data-fallback]', root || document).forEach(function (img) {
-      if (img.dataset.cegado) return;
-      img.dataset.cegado = '1';
-      img.addEventListener('error', function () { img.style.display = 'none'; });
-      if (img.complete && img.naturalWidth === 0) img.style.display = 'none';
+  function updateLangButtons() {
+    $$('.lang-switch button').forEach(function (button) {
+      var active = button.getAttribute('data-lang') === lang;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   }
-  function mediaFor(project, kind) {
-    var m = project.media;
-    var name = esc(project.name);
-    if (m && m.type === 'video' && m.src) {
-      if (kind === 'card' && m.poster) return '<img src="' + esc(m.poster) + '" alt="Captura de ' + name + '" loading="lazy">';
-      return '<video muted loop playsinline preload="metadata" poster="' + esc(m.poster || '') + '" aria-label="Gameplay de ' + name + '"><source src="' + esc(m.src) + '" type="video/mp4"></video>';
+
+  /* ── Identidad compacta ─────────────────────────────────────────── */
+  function renderIdentity() {
+    var profile = DATA.profile || {};
+    var kicker = $('#identity-kicker');
+    if (kicker) kicker.textContent = t('identityKicker', 'PORTFOLIO • 2026 • ESPAÑA • REMOTO');
+    var role = $('#identity-role');
+    if (role) role.textContent = profile.role || 'Gameplay & Systems Programmer';
+    var lead = $('#identity-lead');
+    if (lead) lead.textContent = t('identityLine', 'Juegos, sistemas, shaders y las herramientas que los sostienen.');
+    var ocean = $('#ocean');
+    if (ocean) ocean.setAttribute('aria-label', t('heroOcean', 'Entrar al océano'));
+  }
+
+  /* ── Estados ────────────────────────────────────────────────────── */
+  function stateName(index) {
+    return [t('navInicio', 'INICIO'), t('navGames', 'VIDEOJUEGOS'), t('navCreations', 'CREACIONES'), t('navAbout', 'SOBRE MÍ')][index] || '';
+  }
+  function updateNav() {
+    $$('.nav__links [data-state]').forEach(function (button) {
+      var active = Number(button.getAttribute('data-state')) === stateIndex;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+  }
+  function updateOrbitMode() {
+    var mode = $('#orbit-mode');
+    if (mode) mode.textContent = t('orbitLabel', 'ÓRBITA') + ' · ' + stateName(stateIndex);
+  }
+  function setState(index, options) {
+    var next = clamp(Number(index) || 0, 0, 3);
+    var previous = stateIndex;
+    stateIndex = next;
+    app.setAttribute('data-state', String(next));
+    updateNav();
+    updateOrbitMode();
+    var open = next === 3;
+    about.inert = !open;
+    about.setAttribute('aria-hidden', open ? 'false' : 'true');
+    var identity = $('#identity-card');
+    if (identity) {
+      identity.inert = open;
+      identity.setAttribute('aria-hidden', open ? 'true' : 'false');
     }
-    if (m && m.type === 'image' && m.src) return '<img src="' + esc(m.src) + '" alt="Captura de ' + name + '" loading="lazy">';
-    return '<div class="' + (kind === 'card' ? 'pcard__ph' : 'mdetail__ph') + '"><b>' + esc(initials(project.name)) +
-      '</b><span>' + esc(t('pendingCapture', 'Gameplay · captura pendiente')) + '</span></div>';
-  }
-  function galleryHtml(project) {
-    var shots = project.gallery || [];
-    if (!shots.length) return '';
-    var name = esc(project.name);
-    return '<div class="mdetail__gallery">' +
-      '<p class="mdetail__gallery-title">' + esc(t('galleryTitle', 'GALERÍA')) + '</p>' +
-      '<div class="mdetail__gallery-grid">' +
-      shots.map(function (src, i) {
-        return '<button class="mdetail__shot" type="button" data-gallery="' + i + '" aria-label="' + esc(t('galleryOpen', 'Ampliar captura')) + '">' +
-          '<img src="' + esc(src) + '" alt="' + name + ' · ' + (i + 1) + '" loading="lazy">' +
-        '</button>';
-      }).join('') +
-      '</div></div>';
-  }
-  function toast(msg) {
-    var el = $('#toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('is-on');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.classList.remove('is-on'); }, 3200);
-  }
-
-  /* ── Hero ────────────────────────────────────────────────────────── */
-  function refreshHeroText() {
-    var p = DATA.profile || {};
-    var kicker = $('.hero__kicker');
-    if (kicker) kicker.textContent = 'PORTFOLIO · 2026 · ' + String(pField('location', p.location) || '').toUpperCase();
-    var lead = $('#hero-lead');
-    if (lead) lead.textContent = pField('tagline', p.tagline) || '';
-  }
-
-  function renderHero() {
-    refreshHeroText();
-
-    var reel = $('.hero__reel');
-    var videos = DATA.videos || [];
-    var file = null;
-    for (var i = 0; i < videos.length; i++) if (videos[i].type === 'file' && videos[i].src) { file = videos[i]; break; }
-    if (reel && file) {
-      reel.poster = file.poster || '';
-      if (!reel.querySelector('source')) {
-        var src = document.createElement('source');
-        src.src = file.src; src.type = 'video/mp4';
-        reel.appendChild(src);
+    var orbitsHost = $('#orbits');
+    if (orbitsHost) orbitsHost.inert = open;
+    if (open) {
+      if (previous !== 3 && aboutScroll) aboutScroll.scrollTop = 0;
+      if (!options || options.focus !== false) {
+        window.setTimeout(function () {
+          if (stateIndex !== 3) return;
+          var close = $('#about-close');
+          if (close && document.activeElement !== close) close.focus();
+        }, 220);
       }
-      reel.play().catch(function () {});
-    }
-    var reelBtn = $('#reel-btn');
-    if (reelBtn) {
-      if (file) {
-        if (!reelBtn.dataset.bound) {
-          reelBtn.dataset.bound = '1';
-          reelBtn.addEventListener('click', function () { openPlayer(file); });
-        }
-      } else reelBtn.style.display = 'none';
-    }
-    var reelObs = $('.hero__reel');
-    if (reelObs && 'IntersectionObserver' in window && !reelObs.dataset.observed) {
-      reelObs.dataset.observed = '1';
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { if (e.isIntersecting) reelObs.play().catch(function () {}); else reelObs.pause(); });
-      }, { threshold: 0.15 }).observe(reelObs);
+    } else if (document.activeElement && about.contains(document.activeElement)) {
+      document.activeElement.blur();
     }
   }
 
-  /* ── Proyectos: escenas a pantalla completa ──────────────────────── */
-  var SCENE_ICON = { rescatadoros: '🐾', bookworm: '📚', cloud2026: '☁️', doros: '🚀', oopsmeinfecto: '🦠', cursorrotator: '🖱️', portfolio: '🌐' };
-  var PROJECT_COLOR = { rescatadoros: '#5ce07a', bookworm: '#ff6b9d', cloud2026: '#8aa8ff', doros: '#ffc46b', oopsmeinfecto: '#7cf5c8', cursorrotator: '#c9a7ff', portfolio: '#ff8a5b' };
-
-  function sceneMedia(project) {
-    var m = project.media;
-    if (m && m.type === 'video' && m.src) {
-      return '<video class="escena__media" muted loop playsinline autoplay preload="metadata" poster="' + esc(m.poster || '') + '">' +
-        '<source src="' + esc(m.src) + '" type="video/mp4"></video>';
-    }
-    if (m && m.type === 'image' && m.src) {
-      return '<img class="escena__media" data-fallback src="' + esc(m.src) + '" alt="Captura de ' + esc(project.name) + '" loading="lazy">';
-    }
-    return '';
-  }
-
-  function sceneHtml(project, numero, siguiente) {
-    var accent = PROJECT_COLOR[project.id] || project.accent || '#e10600';
-    var links = project.links || {};
-    var repo = links.repo || '';
-    var repoLink = repo
-      ? '<a class="escena__principal" href="' + esc(repo) + '" target="_blank" rel="noopener noreferrer">' + esc(t('sceneRepo', 'Repositorio')) + '</a>'
-      : '';
-    var groupLabel = project.group === 'juegos' ? t('navGames', 'VIDEOJUEGOS') : t('navCreations', 'CREACIONES');
-    var status = projField(project, 'status', project.status);
-
-    return '<article class="escena" id="escena-' + esc(project.id) + '" style="--scene-accent:' + esc(accent) + '" aria-labelledby="titulo-' + esc(project.id) + '">' +
-      '<div class="escena__arte" aria-hidden="true"></div>' +
-      sceneMedia(project) +
-      '<div class="escena__velo" aria-hidden="true"></div>' +
-      '<span class="escena__numero" aria-hidden="true">' + pad(numero) + '</span>' +
-      '<span class="escena__emblema" aria-hidden="true">' + esc(SCENE_ICON[project.id] || initials(project.name)) + '</span>' +
-      '<div class="escena__contenido reveal">' +
-        '<p class="escena__kicker">' + esc(groupLabel) + ' · ' + esc(project.year) + ' · ' + esc(status) + '</p>' +
-        '<h2 class="escena__titulo" id="titulo-' + esc(project.id) + '">' + esc(project.name) + '</h2>' +
-        '<div class="escena__acciones">' +
-          '<button class="escena__ficha" type="button" data-project="' + esc(project.id) + '">' + esc(t('sceneDetails', 'Ver ficha')) + ' <span aria-hidden="true">→</span></button>' +
-          repoLink +
-        '</div>' +
-      '</div>' +
-      '<a class="escena__siguiente" href="#' + esc(siguiente) + '">' + esc(t('sceneNext', 'Siguiente')) + ' <span aria-hidden="true">↓</span></a>' +
-    '</article>';
-  }
-
-  function renderProjects() {
-    var hosts = { juegos: $('#juegos'), creaciones: $('#creaciones') };
-    var projects = DATA.projects || [];
-    if (!hosts.juegos || !hosts.creaciones) return;
-
-    // orden visual: videojuegos primero y luego creaciones
-    var ordered = projects.filter(function (p) { return p.group === 'juegos'; })
-      .concat(projects.filter(function (p) { return p.group === 'creaciones'; }));
-    var total = ordered.length;
-
-    Object.keys(hosts).forEach(function (group) { hosts[group].innerHTML = ''; });
-
-    ordered.forEach(function (p, i) {
-      var host = hosts[p.group] || hosts.juegos;
-      var siguiente = (i + 1 < total) ? 'escena-' + ordered[i + 1].id : 'sobre-mi';
-      host.insertAdjacentHTML('beforeend', sceneHtml(p, i + 1, siguiente));
+  /* ── Intro ↔ escena principal ───────────────────────────────────── */
+  function setOrbVideos(play) {
+    $$('.project-orb video').forEach(function (video) {
+      if (play) video.play().catch(function () {});
+      else { try { video.pause(); } catch (e) {} }
     });
-
-    Object.keys(hosts).forEach(function (group) { cegarImagenes(hosts[group]); });
-
-    // movimiento reducido: no reproducir vídeos de escena
-    if (reduceMotion) {
-      $$('.escena__media').forEach(function (m) {
-        if (m.tagName === 'VIDEO') { m.removeAttribute('autoplay'); try { m.pause(); } catch (e) {} }
-      });
-    } else if ('IntersectionObserver' in window) {
-      // pausar el vídeo de escena cuando no está en pantalla (ahorro de recursos)
-      var vio = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) en.target.play().catch(function () {});
-          else en.target.pause();
-        });
-      }, { threshold: 0.2 });
-      $$('.escena__media').forEach(function (m) { if (m.tagName === 'VIDEO') vio.observe(m); });
-    }
   }
-
-  /* ── Ficha de proyecto (modal) ───────────────────────────────────── */
-  function openProject(project) {
-    if (!project) return;
-    activeProject = project;
-    var modal = $('#modal');
-    var accent = PROJECT_COLOR[project.id] || project.accent || '#e10600';
-    var links = project.links || {};
-
-    var primary = links.live || links.itch || links.repo || '';
-    var extra = [];
-    if (links.repo && links.repo !== primary) extra.push({ label: t('linkCode', 'Código'), url: links.repo });
-    if (links.release) extra.push({ label: t('linkRelease', 'Release'), url: links.release });
-    if (links.itch && links.itch !== primary) extra.push({ label: t('linkItch', 'Itch.io'), url: links.itch });
-    if (links.live && links.live !== primary) extra.push({ label: t('linkLive', 'Ver en vivo'), url: links.live });
-
-    var status = projField(project, 'status', project.status);
-    var summary = projField(project, 'summary', project.summary);
-    var description = projField(project, 'description', project.description);
-
-    modal.innerHTML =
-      '<div class="modal__shell" style="--accent:' + esc(accent) + '">' +
-        '<button class="modal__close" type="button" data-close aria-label="' + esc(t('closeCard', 'Cerrar ficha')) + '">✕</button>' +
-        '<div class="mdetail__media">' +
-          mediaFor(project, 'modal') + '<span class="mdetail__engine">' + esc(project.engine) + '</span></div>' +
-        '<div class="mdetail__body">' +
-          '<div class="mdetail__head"><div><p class="mdetail__kicker">' + esc(project.year) + ' · ' + esc(status) + '</p>' +
-            '<h2 class="mdetail__title">' + esc(project.name) + '</h2></div></div>' +
-          '<p class="mdetail__summary">' + esc(summary) + '</p>' +
-          '<p class="mdetail__desc">' + esc(description) + '</p>' +
-          galleryHtml(project) +
-          (extra.length ? '<div class="mdetail__actions"><div class="mdetail__links">' + extra.map(function (l) {
-            return '<a class="mdetail__link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>';
-          }).join('') + '</div></div>' : '') +
-        '</div>' +
-      '</div>';
-
-    if (typeof modal.showModal === 'function') modal.showModal();
-    else modal.setAttribute('open', '');
-    cegarImagenes($('.mdetail__gallery', modal));
-    var close = $('[data-close]', modal);
-    if (close) close.focus();
+  function enterMain() {
+    if (phase === 'main') return;
+    phase = 'main';
+    app.classList.remove('intro-phase');
+    intro.classList.add('is-hidden');
+    intro.setAttribute('aria-hidden', 'true');
+    wheelAccum = 0;
+    touchStartY = null;
+    lastStep = performance.now();
+    setState(0, { focus: false });
+    closeMobileNav();
+    setOrbVideos(true);
   }
-
-  function closeModal() {
-    var modal = $('#modal');
-    if (!modal || !modal.open) return;
-    modal.close();
+  function showIntro() {
+    if (phase === 'intro') return;
+    phase = 'intro';
+    setState(0, { focus: false });
+    closeProject();
+    closeReel();
+    app.classList.add('intro-phase');
+    intro.classList.remove('is-hidden');
+    intro.setAttribute('aria-hidden', 'false');
+    orbitPaused = false;
+    wheelAccum = 0;
+    touchStartY = null;
+    lastStep = performance.now();
+    setOrbVideos(false);
   }
-
-  function bindModal() {
-    var modal = $('#modal');
-    if (!modal) return;
-    modal.addEventListener('click', function (e) {
-      if (e.target === modal || (e.target.closest && e.target.closest('[data-close]'))) { closeModal(); return; }
-      var shot = e.target.closest && e.target.closest('[data-gallery]');
-      if (shot) openLightbox(Number(shot.getAttribute('data-gallery')));
-    });
-    modal.addEventListener('cancel', function (e) { e.preventDefault(); closeModal(); });
-  }
-
-  /* ── Galería de capturas (lightbox) ──────────────────────────────── */
-  function lightboxShots() {
-    return (activeProject && activeProject.gallery) || [];
-  }
-  function renderLightbox() {
-    var lb = $('#lightbox');
-    if (!lb) return;
-    var shots = lightboxShots();
-    if (!shots.length) return;
-    lightboxIndex = (lightboxIndex + shots.length) % shots.length;
-    var img = $('.lightbox__img', lb);
-    if (img) {
-      img.src = shots[lightboxIndex];
-      img.alt = (activeProject.name || '') + ' · ' + (lightboxIndex + 1);
-    }
-    var count = $('.lightbox__count', lb);
-    if (count) count.textContent = (lightboxIndex + 1) + ' / ' + shots.length;
-    var prev = $('[data-lb-prev]', lb);
-    var next = $('[data-lb-next]', lb);
-    var single = shots.length < 2;
-    if (prev) prev.hidden = single;
-    if (next) next.hidden = single;
-  }
-  function openLightbox(index) {
-    var lb = $('#lightbox');
-    var shots = lightboxShots();
-    if (!lb || !shots.length) return;
-    lightboxIndex = index;
-    renderLightbox();
-    if (typeof lb.showModal === 'function') { if (!lb.open) lb.showModal(); }
-    else lb.setAttribute('open', '');
-    var close = $('[data-lb-close]', lb);
-    if (close) close.focus();
-  }
-  function closeLightbox() {
-    var lb = $('#lightbox');
-    if (!lb || !lb.open) return;
-    lb.close();
-  }
-  function stepLightbox(dir) {
-    if (!lightboxShots().length) return;
-    lightboxIndex += dir;
-    renderLightbox();
-  }
-  function bindLightbox() {
-    var lb = $('#lightbox');
-    if (!lb) return;
-    lb.setAttribute('aria-label', t('galleryTitle', 'GALERÍA'));
-    var prevBtn = $('[data-lb-prev]', lb);
-    var nextBtn = $('[data-lb-next]', lb);
-    var closeBtn = $('[data-lb-close]', lb);
-    if (prevBtn) prevBtn.setAttribute('aria-label', t('galleryPrev', 'Anterior'));
-    if (nextBtn) nextBtn.setAttribute('aria-label', t('galleryNext', 'Siguiente'));
-    if (closeBtn) closeBtn.setAttribute('aria-label', t('playerClose', 'Cerrar'));
-    lb.addEventListener('click', function (e) {
-      if (e.target === lb || (e.target.closest && e.target.closest('[data-lb-close]'))) closeLightbox();
-      else if (e.target.closest && e.target.closest('[data-lb-prev]')) stepLightbox(-1);
-      else if (e.target.closest && e.target.closest('[data-lb-next]')) stepLightbox(1);
-    });
-    lb.addEventListener('cancel', function (e) { e.preventDefault(); closeLightbox(); });
-  }
-
-  /* ── Player ──────────────────────────────────────────────────────── */
-  function openPlayer(video) {
-    var player = $('#player');
-    var v = $('.player__video', player);
-    if (!player || !v) return;
-    v.innerHTML = '';
-    var s = document.createElement('source'); s.src = video.src; s.type = 'video/mp4'; v.appendChild(s);
-    if (video.poster) v.poster = video.poster; else v.removeAttribute('poster');
-    player.hidden = false;
-    v.currentTime = 0; v.play().catch(function () {});
-    $('.player__close', player).focus();
-  }
-  function closePlayer() {
-    var player = $('#player');
-    var v = $('.player__video', player);
-    if (!player || player.hidden) return;
-    if (v) { v.pause(); v.innerHTML = ''; }
-    player.hidden = true;
-  }
-
-  /* ── Sobre mí: perfil, stats, skills ─────────────────────────────── */
-  function renderProfile() {
-    var p = DATA.profile || {};
-    var s = DATA.stats || {};
-    var avatar = $('#avatar-img');
-    if (avatar && p.avatar) { avatar.src = p.avatar; avatar.alt = 'Retrato de ' + (p.fullName || p.name); }
-    var name = $('#profile-name'); if (name) name.textContent = p.fullName || p.name || '';
-    var role = $('#profile-role'); if (role) role.textContent = p.role || '';
-    var avail = $('#profile-availability'); if (avail) avail.textContent = pField('availability', p.availability) || '';
-    var bio = $('#profile-bio'); if (bio) bio.textContent = pField('bio', s.bio) || '';
-    var note = $('#profile-note'); if (note) note.textContent = pField('note', s.note) || '';
-    var stats = $('#stats-grid');
-    if (stats) stats.innerHTML = (s.items || []).map(function (it, i) {
-      return '<div class="stat"><b>' + esc(it.value) + '</b><span>' + esc(statLabel(i, it.label)) + '</span></div>';
-    }).join('');
-  }
-
-  function renderSkills() {
-    var grid = $('#skills-grid');
-    if (!grid) return;
-    var skills = DATA.skills || [];
-    grid.innerHTML = skills.map(function (sk, i) {
-      return '<button class="skill-tile" type="button" data-skill="' + i + '" style="--skill-color:' + esc(sk.color) + '" aria-pressed="false">' +
-        (SKILL_ICONS[sk.icon] || SKILL_ICONS.unity) + '<span>' + esc(sk.name) + '</span></button>';
-    }).join('');
-    if (!grid.dataset.bound) {
-      grid.dataset.bound = '1';
-      grid.addEventListener('click', function (e) {
-        var tile = e.target.closest && e.target.closest('[data-skill]');
-        if (tile) selectSkill(Number(tile.getAttribute('data-skill')));
-      });
-    }
-    var def = 0;
-    skills.forEach(function (sk, i) { if (sk.id === 'unity') def = i; });
-    selectSkill(def);
-  }
-
-  function selectSkill(index) {
-    var skills = DATA.skills || [];
-    var sk = skills[index];
-    if (!sk) return;
-    $$('#skills-grid .skill-tile').forEach(function (t, i) {
-      t.classList.toggle('is-active', i === index);
-      t.setAttribute('aria-pressed', String(i === index));
-    });
-    var host = $('#skill-detail');
-    if (!host) return;
-    var levelLabel = skillField(sk, 'levelLabel', sk.levelLabel);
-    var text = skillField(sk, 'text', sk.text);
-    host.innerHTML =
-      '<div class="skill-detail__head"><h4>' + esc(sk.name) + '</h4><span class="skill-detail__level">' + esc(levelLabel) + ' · ' + sk.level + '%</span></div>' +
-      '<p class="skill-detail__text">' + esc(text) + '</p>' +
-      '<div class="bar" style="--bar-color:' + esc(sk.color) + ';--value:' + sk.level + '%">' +
-        '<div class="bar__track"><div class="bar__fill" style="width:' + sk.level + '%"></div></div></div>' +
-      '<ul class="skill-detail__systems">' + (sk.systems || []).map(function (x) { return '<li class="tag">' + esc(x) + '</li>'; }).join('') + '</ul>';
-  }
-
-  /* ── Contacto ────────────────────────────────────────────────────── */
-  var contactActionsList = [];
-
-  function renderContact() {
-    var links = DATA.links || {};
-    var lead = $('#contact-lead'); if (lead) lead.textContent = cField('lead', (DATA.contact || {}).lead);
-    var note = $('#contact-note'); if (note) note.textContent = cField('note', (DATA.contact || {}).note);
-    var title = $('#contact-title'); if (title) title.textContent = t('contactTitle', (DATA.contact || {}).title);
-
-    var actions = [];
-    if (links.cv) actions.push({ icon: 'cv', title: t('actionCv', 'Descargar CV'), sub: t('actionCvSub', 'PDF · 1 página'), href: links.cv, download: true });
-    if (links.github) actions.push({ icon: 'github', title: t('actionGithub', 'GitHub'), sub: t('actionGithubSub', '@SrDragoDoro'), href: links.github });
-    if (links.releases) actions.push({ icon: 'release', title: t('actionReleases', 'Releases'), sub: t('actionReleasesSub', 'Versiones públicas'), href: links.releases });
-    if (links.linkedin) actions.push({ icon: 'linkedin', title: t('actionLinkedin', 'LinkedIn'), sub: t('actionLinkedinSub', 'Perfil profesional'), href: links.linkedin });
-    if (links.itch) actions.push({ icon: 'itch', title: t('actionItch', 'Itch.io'), sub: t('actionItchSub', 'Juegos publicados'), href: links.itch });
-    if (links.email) actions.push({ icon: 'mail', title: t('actionEmail', 'Copiar email'), sub: links.email, copy: links.email });
-    if (links.site) actions.push({ icon: 'link', title: t('actionCopy', 'Copiar enlace'), sub: links.site.replace(/^https?:\/\//, ''), copy: links.site.replace(/^https?:\/\//, '') });
-
-    var host = $('#contact-actions');
-    if (!host) return;
-    contactActionsList = actions;
-    host.innerHTML = actions.map(function (a, i) {
-      var inner = '<span class="action__icon" aria-hidden="true">' + (ACTION_ICONS[a.icon] || ACTION_ICONS.link) + '</span>' +
-        '<span><b>' + esc(a.title) + '</b><small>' + esc(a.sub) + '</small></span>';
-      if (a.copy) return '<button class="action" type="button" data-copy="' + i + '">' + inner + '</button>';
-      return '<a class="action" href="' + esc(a.href) + '"' + (a.download ? ' download' : ' target="_blank" rel="noopener noreferrer"') + '>' + inner + '</a>';
-    }).join('');
-    if (!host.dataset.bound) {
-      host.dataset.bound = '1';
-      host.addEventListener('click', function (e) {
-        var btn = e.target.closest && e.target.closest('[data-copy]');
-        if (!btn) return;
-        var a = contactActionsList[Number(btn.getAttribute('data-copy'))];
-        if (a && a.copy) copyText(a.copy);
-      });
-    }
-  }
-
-  function copyText(text) {
-    var done = function () { toast(fmt(t('copied', 'Copiado: {text}'), { text: text })); };
-    var fail = function () { toast(t('copyFail', 'No se pudo copiar. Cópialo manualmente.')); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text) ? done() : fail(); });
-    } else { legacyCopy(text) ? done() : fail(); }
-  }
-  function legacyCopy(text) {
-    var ta = document.createElement('textarea');
-    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
-    document.body.appendChild(ta); ta.select();
-    var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    ta.remove(); return ok;
-  }
-
-  /* ── Nav / scroll-spy / reveals ──────────────────────────────────── */
-  function initNav() {
-    var nav = $('#nav');
-    var toggle = $('.nav__toggle');
-    if (toggle && nav) {
-      toggle.addEventListener('click', function () {
-        var open = nav.classList.toggle('is-open');
-        toggle.setAttribute('aria-expanded', String(open));
-      });
-      $$('.nav__links a', nav).forEach(function (a) {
-        a.addEventListener('click', function () { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); });
-      });
-    }
-    var onScroll = function () { if (nav) nav.classList.toggle('is-solid', window.scrollY > 40); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    var links = $$('.nav__links a[href^="#"]');
-    var sections = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
-    if ('IntersectionObserver' in window && sections.length) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          links.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + en.target.id); });
-        });
-      }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
-      sections.forEach(function (s) { io.observe(s); });
-    }
-  }
-
-  function initReveal() {
-    var els = $$('.reveal, .mask');
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      els.forEach(function (el) { el.classList.add('in'); });
+  function stepState(dir) {
+    if (phase === 'intro') {
+      if (dir > 0) enterMain();
       return;
     }
-    // solo ocultamos/animamos cuando el JS puede gestionarlo (evita contenido invisible si algo falla)
-    document.documentElement.classList.add('motion-ok');
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    els.forEach(function (el) { io.observe(el); });
-    // hero: reveal immediately on load
-    requestAnimationFrame(function () {
-      $$('.hero__content .mask, .hero__content .reveal').forEach(function (el) { el.classList.add('in'); });
-    });
-  }
-
-  function initCursor() {
-    if (reduceMotion) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    var dot = $('#fx-cursor');
-    if (!dot) return;
-    var tx = -100, ty = -100, x = -100, y = -100, visible = false;
-    window.addEventListener('mousemove', function (e) {
-      tx = e.clientX; ty = e.clientY;
-      if (!visible) { visible = true; dot.classList.add('is-on'); }
-      var hot = e.target.closest && e.target.closest('a, button, [data-project], [data-cursor]');
-      dot.classList.toggle('is-hot', !!hot);
-    });
-    window.addEventListener('mouseout', function (e) { if (!e.relatedTarget) { visible = false; dot.classList.remove('is-on'); } });
-    (function loop() {
-      x += (tx - x) * 0.22; y += (ty - y) * 0.22;
-      dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-      requestAnimationFrame(loop);
-    })();
-  }
-
-  /* ── Idioma ──────────────────────────────────────────────────────── */
-  function syncLangSelect() {
-    var sel = $('#lang-select');
-    if (sel) sel.value = lang;
-  }
-
-  function setLanguage(next) {
-    if (!I18N || !I18N.dict[next]) return;
-    lang = next;
-    I18N.setLang(lang);
-    document.documentElement.lang = lang;
-    applyStaticI18n();
-    refreshHeroText();
-    renderProfile();
-    renderProjects();
-    renderSkills();
-    renderContact();
-    if ($('#modal') && $('#modal').open) closeModal();
-    syncLangSelect();
-    initReveal();
-  }
-
-  function initLang() {
-    var sel = $('#lang-select');
-    if (!sel) return;
-    sel.value = lang;
-    sel.addEventListener('change', function () { setLanguage(sel.value); });
-  }
-
-  /* ── Arranque ────────────────────────────────────────────────────── */
-  function init() {
-    document.documentElement.classList.add('js');
-    if (!DATA || !DATA.projects) { console.warn('GD_DATA no disponible'); return; }
-
-    lang = I18N ? I18N.getLang() : 'es';
-    document.documentElement.lang = lang;
-    applyStaticI18n();
-
-    renderHero();
-    renderProjects();
-    renderProfile();
-    renderSkills();
-    renderContact();
-    initNav();
-    initReveal();
-    initCursor();
-    bindModal();
-    bindLightbox();
-    initLang();
-
-    document.addEventListener('click', function (e) {
-      var card = e.target.closest && e.target.closest('[data-project]');
-      if (!card) return;
-      var id = card.getAttribute('data-project');
-      var project = (DATA.projects || []).filter(function (p) { return p.id === id; })[0];
-      if (!project) return;
-      e.preventDefault();
-      openProject(project);
-    });
-
-    var player = $('#player');
-    if (player) {
-      $('.player__close', player).addEventListener('click', closePlayer);
-      player.addEventListener('click', function (e) { if (e.target === player) closePlayer(); });
+    if (dir > 0) {
+      if (stateIndex < 3) setState(stateIndex + 1);
+    } else if (stateIndex > 0) {
+      setState(stateIndex - 1);
+    } else {
+      showIntro();
     }
-    document.addEventListener('keydown', function (e) {
-      var lb = $('#lightbox');
-      if (lb && lb.open) {
-        if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); return; }
-        if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); return; }
+  }
+
+  /* ── Proyectos en órbita ────────────────────────────────────────── */
+  function orbMediaHtml(project) {
+    var media = project.media;
+    if (media && media.type === 'video' && media.src) {
+      return '<span class="project-orb__media"><video muted loop playsinline preload="none" poster="' +
+        esc(media.poster || '') + '"><source src="' + esc(media.src) + '" type="video/mp4"></video></span>';
+    }
+    if (media && media.type === 'image' && media.src) {
+      return '<span class="project-orb__media"><img src="' + esc(media.src) + '" alt="" loading="lazy"></span>';
+    }
+    return '<span class="project-orb__media"><canvas width="240" height="240"></canvas></span>';
+  }
+
+  function renderOrbs() {
+    var host = $('#orbits');
+    if (!host) return;
+    host.innerHTML = '';
+    orbs = [];
+    orbCanvases = [];
+    var projects = DATA.projects || [];
+    var games = projects.filter(function (p) { return p.group === 'juegos'; });
+    var tools = projects.filter(function (p) { return p.group === 'creaciones'; });
+    var ordered = games.concat(tools);
+
+    ordered.forEach(function (project, index) {
+      var isGame = project.group === 'juegos';
+      var groupItems = isGame ? games : tools;
+      var groupIndex = groupItems.indexOf(project);
+      var count = Math.max(1, groupItems.length);
+      var base = (groupIndex / count) * Math.PI * 2 + (isGame ? -0.3 : -0.4);
+      var node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'project-orb';
+      node.setAttribute('data-project', project.id);
+      node.setAttribute('data-group', project.group);
+      node.setAttribute('aria-label', project.name + ' · ' + groupLabel(project));
+      node.style.setProperty('--accent', isGame ? '#ff5a52' : '#38bdf8');
+      node.innerHTML =
+        '<span class="project-orb__disc">' + orbMediaHtml(project) + '</span>' +
+        '<span class="project-orb__id">' + pad(index + 1) + '</span>' +
+        '<span class="project-orb__strip">' + esc(project.name) + '</span>';
+
+      node.addEventListener('pointerenter', function () { orbitPaused = true; });
+      node.addEventListener('pointerleave', function () { orbitPaused = false; });
+      node.addEventListener('focus', function () { orbitPaused = true; });
+      node.addEventListener('blur', function () { orbitPaused = false; });
+      node.addEventListener('click', function () { openProject(project); });
+
+      host.appendChild(node);
+
+      var canvas = node.querySelector('canvas');
+      if (canvas) {
+        orbCanvases.push({ canvas: canvas, ctx: canvas.getContext('2d'), project: project, seed: Math.random() * 10 });
       }
-      if (e.key !== 'Escape') return;
-      if (player && !player.hidden) closePlayer();
+
+      orbs.push({
+        el: node,
+        project: project,
+        angle: base,
+        speed: isGame ? 0.05 : -0.032,
+        rx: isGame ? 0.38 : 0.49,
+        ry: isGame ? 0.23 : 0.30
+      });
     });
-
-    // Deep link: #proyecto-id or ?proyecto=id
-    var wanted = (new URLSearchParams(location.search).get('proyecto') || '').toLowerCase();
-    if (!wanted && location.hash && location.hash.indexOf('#proyecto-') === 0) wanted = location.hash.slice('#proyecto-'.length);
-    if (wanted) {
-      var proj = (DATA.projects || []).filter(function (p) { return p.id === wanted; })[0];
-      if (proj) setTimeout(function () { openProject(proj); }, 60);
-    }
-
-    var year = $('#footer-year');
-    if (year) year.textContent = String(new Date().getFullYear());
+    updateOrbs(0);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function updateOrbs(dt) {
+    if (!moonSystem) return;
+    var targetSpeed = (orbitPaused || stateIndex === 3 || projectModal.open || reelModal.open || reduceMotion) ? 0 : 1;
+    orbitSpeed += (targetSpeed - orbitSpeed) * Math.min(1, dt * 5);
+    orbitTime += dt * orbitSpeed;
+    var size = moonSystem.clientWidth;
+    if (!size) return;
+    orbs.forEach(function (orb) {
+      var angle = orb.angle + orbitTime * orb.speed;
+      var x = Math.cos(angle) * orb.rx * size;
+      var y = Math.sin(angle) * orb.ry * size;
+      orb.el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) translate(-50%,-50%)';
+      orb.el.style.setProperty('--orb-rot', (angle * 180 / Math.PI + 60).toFixed(2) + 'deg');
+      orb.el.classList.toggle('is-left', x < 0);
+    });
+  }
+
+  function drawOrbCanvases(now) {
+    orbCanvases.forEach(function (item) {
+      var ctx = item.ctx;
+      if (!ctx) return;
+      var w = item.canvas.width, h = item.canvas.height;
+      var time = now / 1000;
+      var accent = item.project.accent || '#38bdf8';
+      ctx.clearRect(0, 0, w, h);
+      var grad = ctx.createRadialGradient(w * 0.35, h * 0.3, 0, w * 0.5, h * 0.5, w * 0.8);
+      grad.addColorStop(0, 'rgba(22, 48, 76, 1)');
+      grad.addColorStop(1, 'rgba(2, 6, 15, 1)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(time * 0.18 + item.seed);
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = 0.32;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w * 0.28, h * 0.17, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w * 0.38, h * 0.23, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = accent;
+      for (var i = 0; i < 5; i++) {
+        var a = time * 0.5 + i * 1.256 + item.seed;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * w * 0.28, Math.sin(a) * h * 0.17, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.18)';
+      ctx.lineWidth = 1;
+      var scan = ((time * 24 + item.seed * 20) % h);
+      ctx.beginPath();
+      ctx.moveTo(0, scan);
+      ctx.lineTo(w, scan);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(240, 244, 248, 0.78)';
+      ctx.font = '700 15px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('</>', w / 2, h / 2 + 5);
+    });
+  }
+
+  /* ── Cielo: estrellas y constelaciones ──────────────────────────── */
+  function makeStars(count, yMax) {
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      list.push({
+        x: Math.random(),
+        y: Math.random() * yMax,
+        r: 0.5 + Math.random() * 1.4,
+        depth: 0.25 + Math.random() * 0.75,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.12 + Math.random() * 0.3,
+        cyan: Math.random() < 0.24
+      });
+    }
+    return list;
+  }
+  function makeLinks(list, maxDist, maxLinks) {
+    var links = [];
+    for (var a = 0; a < list.length && links.length < maxLinks; a++) {
+      for (var b = a + 1; b < list.length; b++) {
+        var dx = list[a].x - list[b].x;
+        var dy = (list[a].y - list[b].y) * 0.75;
+        if (dx * dx + dy * dy < maxDist) links.push([a, b]);
+        if (links.length >= maxLinks) break;
+      }
+    }
+    return links;
+  }
+  function initStars() {
+    var area = Math.max(1, window.innerWidth * window.innerHeight);
+    mainStars = makeStars(clamp(Math.round(area / 15000), 60, 170), 0.76);
+    mainLinks = makeLinks(mainStars, 0.011, 46);
+    introStars = makeStars(clamp(Math.round(area / 12500), 72, 190), 0.94);
+    introLinks = makeLinks(introStars, 0.014, 62);
+  }
+  function drawStarfield(ctx, w, h, list, links, time, isIntro) {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    var mx = mouse.x * w;
+    var my = mouse.y * h;
+    var points = [];
+    var i;
+
+    for (i = 0; i < list.length; i++) {
+      var s = list[i];
+      var px = (s.x + (mouse.x - 0.5) * s.depth * (isIntro ? 0.02 : 0.014)) * w;
+      var py = (s.y + (mouse.y - 0.5) * s.depth * (isIntro ? 0.015 : 0.01)) * h;
+      px = ((px % w) + w) % w;
+      var near = mouse.active && Math.hypot(px - mx, py - my) < (isIntro ? 280 : 240);
+      points.push({ x: px, y: py, s: s, near: near });
+    }
+
+    ctx.lineWidth = isIntro ? 0.7 : 0.5;
+    for (i = 0; i < links.length; i++) {
+      var la = points[links[i][0]];
+      var lb = points[links[i][1]];
+      if (!la || !lb) continue;
+      var activeLink = (la.near || lb.near) && mouse.active;
+      ctx.strokeStyle = activeLink
+        ? (isIntro ? 'rgba(56,189,248,.38)' : 'rgba(56,189,248,.2)')
+        : (isIntro ? 'rgba(180,215,245,.1)' : 'rgba(180,215,245,.055)');
+      ctx.beginPath();
+      ctx.moveTo(la.x, la.y);
+      ctx.lineTo(lb.x, lb.y);
+      ctx.stroke();
+    }
+
+    if (mouse.active) {
+      ctx.lineWidth = isIntro ? 0.8 : 0.6;
+      var radius = isIntro ? 280 : 240;
+      for (i = 0; i < points.length; i++) {
+        if (!points[i].near) continue;
+        var d = Math.hypot(points[i].x - mx, points[i].y - my);
+        var a = (1 - d / radius) * (isIntro ? 0.45 : 0.34);
+        ctx.strokeStyle = 'rgba(56,189,248,' + a.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(points[i].x, points[i].y);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+      }
+      for (i = 0; i < points.length; i++) {
+        if (!points[i].near) continue;
+        for (var j = i + 1; j < points.length; j++) {
+          if (!points[j].near) continue;
+          var dx = points[i].x - points[j].x;
+          var dy = points[i].y - points[j].y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist > 118) continue;
+          var alpha = (1 - dist / 118) * (isIntro ? 0.3 : 0.22);
+          ctx.strokeStyle = 'rgba(125,211,252,' + alpha.toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.moveTo(points[i].x, points[i].y);
+          ctx.lineTo(points[j].x, points[j].y);
+          ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = 'rgba(56,189,248,.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(mx, my, 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(mx - 8, my); ctx.lineTo(mx - 3, my);
+      ctx.moveTo(mx + 3, my); ctx.lineTo(mx + 8, my);
+      ctx.moveTo(mx, my - 8); ctx.lineTo(mx, my - 3);
+      ctx.moveTo(mx, my + 3); ctx.lineTo(mx, my + 8);
+      ctx.stroke();
+    }
+
+    for (i = 0; i < points.length; i++) {
+      var p = points[i];
+      var tw = 0.55 + 0.45 * Math.sin(time * p.s.speed + p.s.phase);
+      var opacity = tw * (p.s.cyan ? 0.8 : 0.62) * (isIntro ? 1.12 : 1);
+      ctx.beginPath();
+      ctx.fillStyle = p.s.cyan
+        ? 'rgba(125,211,252,' + opacity.toFixed(3) + ')'
+        : 'rgba(225,240,255,' + opacity.toFixed(3) + ')';
+      ctx.arc(p.x, p.y, p.s.r * (isIntro ? 1.18 : 1), 0, Math.PI * 2);
+      ctx.fill();
+      if (p.s.r > 1.45 && p.s.cyan) {
+        ctx.fillStyle = 'rgba(56,189,248,' + (opacity * 0.16).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.s.r * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function resizeCanvases() {
+    var w = Math.max(1, window.innerWidth);
+    var h = Math.max(1, window.innerHeight);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    [ [sky, skyCtx], [introCanvas, introCtx] ].forEach(function (pair) {
+      var canvas = pair[0], ctx = pair[1];
+      if (!canvas || !ctx) return;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+    initStars();
+  }
+
+  function drawOcean(now) {
+    if (!ocean || !oceanCanvas || !oceanCtx) return;
+    var w = ocean.clientWidth;
+    var h = ocean.clientHeight;
+    if (!w || !h) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var bw = Math.round(w * dpr);
+    var bh = Math.round(h * dpr);
+    if (oceanCanvas.width !== bw || oceanCanvas.height !== bh) {
+      oceanCanvas.width = bw;
+      oceanCanvas.height = bh;
+      oceanCanvas.style.width = w + 'px';
+      oceanCanvas.style.height = h + 'px';
+    }
+    var ctx = oceanCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    oceanTide += (oceanTideTarget - oceanTide) * 0.055;
+    var tide = oceanTide;
+    var time = reduceMotion ? 0 : now / 1000;
+
+    var water = ctx.createLinearGradient(0, 0, 0, h);
+    water.addColorStop(0, '#0b334b');
+    water.addColorStop(0.28, '#071d31');
+    water.addColorStop(0.68, '#020b16');
+    water.addColorStop(1, '#01040a');
+    ctx.fillStyle = water;
+    ctx.fillRect(0, 0, w, h);
+
+    var haze = ctx.createLinearGradient(0, 0, 0, h * 0.28);
+    haze.addColorStop(0, 'rgba(125,211,252,' + (0.18 + 0.12 * tide) + ')');
+    haze.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, w, h * 0.28);
+
+    ctx.globalCompositeOperation = 'lighter';
+    var cone = ctx.createRadialGradient(w / 2, 0, 0, w / 2, 0, w * 0.25);
+    cone.addColorStop(0, 'rgba(186,230,253,' + (0.13 + 0.1 * tide) + ')');
+    cone.addColorStop(0.45, 'rgba(56,189,248,' + (0.07 + 0.04 * tide) + ')');
+    cone.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = cone;
+    ctx.fillRect(w / 2 - w * 0.28, 0, w * 0.56, h * 0.94);
+    ctx.globalCompositeOperation = 'source-over';
+
+    var layers = 8;
+    for (var l = 0; l < layers; l++) {
+      var depth = l / (layers - 1);
+      var baseY = h * (0.07 + depth * 0.83);
+      var amp = h * (0.006 + depth * 0.031) * (0.72 + tide * 0.42);
+      var wavelength = w * (0.46 - depth * 0.2);
+      var freq = (Math.PI * 2) / wavelength;
+      var phase = time * (0.24 + depth * 0.52) + l * 1.47;
+      var pts = [];
+      var x;
+      for (x = 0; x <= w + 12; x += 12) {
+        var yy = baseY + Math.sin(x * freq + phase) * amp +
+          Math.sin(x * freq * 2.25 - phase * 1.35 + l) * amp * 0.34;
+        pts.push({ x: x, y: yy });
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (x = 1; x < pts.length; x++) ctx.lineTo(pts[x].x, pts[x].y);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      var fill = ctx.createLinearGradient(0, baseY - amp, 0, h);
+      var top = 0.18 + depth * 0.08;
+      fill.addColorStop(0, 'rgba(35,100,132,' + top.toFixed(3) + ')');
+      fill.addColorStop(0.34, 'rgba(10,47,72,' + (top * 0.65).toFixed(3) + ')');
+      fill.addColorStop(1, 'rgba(1,5,12,0.62)');
+      ctx.fillStyle = fill;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (x = 1; x < pts.length; x++) ctx.lineTo(pts[x].x, pts[x].y);
+      ctx.strokeStyle = 'rgba(125,211,252,' + (0.035 + depth * 0.075).toFixed(3) + ')';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+
+      // Destellos de cresta.
+      ctx.fillStyle = 'rgba(205,245,255,' + (0.07 + depth * 0.16).toFixed(3) + ')';
+      for (x = 0; x < w; x += 27) {
+        var sparkle = Math.sin(x * 0.117 + l * 4.1 + time * 0.62);
+        if (sparkle < 0.72) continue;
+        var sy = baseY + Math.sin(x * freq + phase) * amp +
+          Math.sin(x * freq * 2.25 - phase * 1.35 + l) * amp * 0.34;
+        var sw = 1.2 + depth * 2.6 + sparkle * 1.2;
+        ctx.fillRect(x, sy + 1, sw, 0.8 + depth * 0.5);
+      }
+    }
+
+    // Reflejo lunar: columna rota de destellos.
+    ctx.globalCompositeOperation = 'lighter';
+    for (var y = 0; y < h * 0.94; y += 3) {
+      var fade = Math.pow(1 - y / (h * 0.98), 1.32);
+      var jitter = Math.sin(y * 0.12 + time * 2.05) * (1.8 + y * 0.018);
+      var seg = 1 + (6 + tide * 8) * fade * (0.55 + 0.45 * Math.sin(y * 0.21 + time * 1.4));
+      var alpha = (0.045 + tide * 0.14) * fade;
+      ctx.fillStyle = 'rgba(210,245,255,' + alpha.toFixed(3) + ')';
+      ctx.fillRect(w / 2 + jitter - seg / 2, y, seg, 1.05);
+      if (y % 9 < 1.5) {
+        ctx.fillStyle = 'rgba(56,189,248,' + (alpha * 0.55).toFixed(3) + ')';
+        ctx.fillRect(w / 2 + jitter * 1.55 - seg * 0.75, y + 1, seg * 1.5, 0.8);
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Ondas concéntricas al mover el cursor sobre el agua.
+    for (var r = oceanRipples.length - 1; r >= 0; r--) {
+      var rip = oceanRipples[r];
+      var age = (now - rip.t) / 1000;
+      if (age > 1.15) { oceanRipples.splice(r, 1); continue; }
+      var radius = 4 + age * 34;
+      var op = Math.max(0, 0.32 - age * 0.3);
+      ctx.strokeStyle = 'rgba(125,211,252,' + op.toFixed(3) + ')';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.ellipse(rip.x, rip.y, radius, radius * 0.34, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Línea de espuma del horizonte.
+    var foam = ctx.createLinearGradient(0, 0, w, 0);
+    foam.addColorStop(0, 'rgba(125,211,252,0)');
+    foam.addColorStop(0.22, 'rgba(186,230,253,' + (0.12 + 0.08 * tide) + ')');
+    foam.addColorStop(0.5, 'rgba(240,248,255,' + (0.2 + 0.12 * tide) + ')');
+    foam.addColorStop(0.78, 'rgba(125,211,252,' + (0.12 + 0.08 * tide) + ')');
+    foam.addColorStop(1, 'rgba(125,211,252,0)');
+    ctx.fillStyle = foam;
+    ctx.fillRect(0, 0, w, 1.4);
+  }
+
+  function loop(now) {
+    if (!loopLast) loopLast = now;
+    var dt = Math.min(0.05, Math.max(0.001, (now - loopLast) / 1000));
+    loopLast = now;
+    var w = window.innerWidth, h = window.innerHeight;
+    updateOrbs(dt);
+    drawStarfield(skyCtx, w, h, mainStars, mainLinks, reduceMotion ? 0 : now / 1000, false);
+    drawStarfield(introCtx, w, h, introStars, introLinks, reduceMotion ? 0 : now / 1000, true);
+    drawOrbCanvases(now);
+    drawOcean(now);
+    loopRaf = requestAnimationFrame(loop);
+  }
+  function startLoop() {
+    if (loopRaf) cancelAnimationFrame(loopRaf);
+    loopLast = 0;
+    loopRaf = requestAnimationFrame(loop);
+  }
+
+  /* ── Panel SOBRE MÍ ─────────────────────────────────────────────── */
+  function renderAbout() {
+    var profile = DATA.profile || {};
+    var stats = DATA.stats || {};
+    var avatar = $('#profile-avatar');
+    if (avatar) {
+      avatar.src = profile.avatar || 'img/avatar.webp';
+      avatar.alt = profile.fullName || 'Sr. DragoDoro';
+    }
+    var name = $('#profile-name'); if (name) name.textContent = profile.fullName || 'Sr. DragoDoro';
+    var role = $('#profile-role'); if (role) role.textContent = profile.role || '';
+    var status = $('#profile-status'); if (status) status.textContent = profileText('availability', profile.availability);
+    var bio = $('#profile-bio'); if (bio) bio.textContent = profileText('bio', stats.bio);
+    var note = $('#profile-note'); if (note) note.textContent = profileText('note', stats.note);
+    var statsHost = $('#stats');
+    if (statsHost) {
+      statsHost.innerHTML = (stats.items || []).map(function (item, index) {
+        return '<div class="stat"><b>' + esc(item.value) + '</b><span>' + esc(statText(index, item.label)) + '</span></div>';
+      }).join('');
+    }
+    renderSkills();
+    selectSkill(selectedSkill);
+    renderContact();
+    var kicker = $('#about-kicker');
+    if (kicker) kicker.textContent = t('aboutKicker', 'FICHA DE JUGADOR');
+  }
+
+  function shortSkill(name) {
+    return String(name || '').replace(/[^A-Za-z0-9+#]/g, '').slice(0, 2).toUpperCase();
+  }
+  function renderSkills() {
+    var host = $('#skills');
+    if (!host) return;
+    host.innerHTML = (DATA.skills || []).map(function (skill) {
+      return '<button class="skill-btn' + (skill.id === selectedSkill ? ' is-active' : '') + '"' +
+        ' type="button" data-skill="' + esc(skill.id) + '" style="--skill-color:' + esc(skill.color) + '">' +
+        '<i aria-hidden="true"></i><span>' + esc(skill.name) + '</span></button>';
+    }).join('');
+  }
+  function selectSkill(id) {
+    var skill = (DATA.skills || []).filter(function (s) { return s.id === id; })[0] || (DATA.skills || [])[0];
+    if (!skill) return;
+    selectedSkill = skill.id;
+    $$('.skill-btn').forEach(function (button) {
+      button.classList.toggle('is-active', button.getAttribute('data-skill') === skill.id);
+    });
+    var badge = $('#skill-level-badge');
+    if (badge) badge.textContent = skill.level + '%';
+    var detail = $('#skill-detail');
+    if (!detail) return;
+    detail.style.setProperty('--skill-color', skill.color);
+    var level = ts(skill, 'levelLabel', skill.levelLabel);
+    var text = ts(skill, 'text', skill.text);
+    detail.innerHTML =
+      '<div class="skill-detail__top"><h4>' + esc(skill.name) + '</h4><span class="skill-level">' +
+        esc(level) + ' · ' + skill.level + '%</span></div>' +
+      '<div class="skill-bar"><i style="width:' + skill.level + '%"></i></div>' +
+      '<p class="skill-detail__text">' + esc(text) + '</p>' +
+      '<div class="skill-tags">' + (skill.systems || []).map(function (item) {
+        return '<span>' + esc(item) + '</span>';
+      }).join('') + '</div>';
+  }
+  function renderContact() {
+    var links = DATA.links || {};
+    var host = $('#contact-actions');
+    if (!host) return;
+    var lead = $('#contact-lead'); if (lead) lead.textContent = contactText('lead', DATA.contact && DATA.contact.lead);
+    var note = $('#contact-note'); if (note) note.textContent = contactText('note', DATA.contact && DATA.contact.note);
+    var actions = [
+      { href: links.cv, download: true, label: t('actionCv', 'Descargar CV'), sub: t('actionCvSub', 'PDF · 1 página') },
+      { href: links.github, target: '_blank', label: t('actionGithub', 'GitHub'), sub: t('actionGithubSub', '@SrDragoDoro') },
+      { href: links.releases, target: '_blank', label: t('actionReleases', 'Releases'), sub: t('actionReleasesSub', 'Versiones públicas') },
+      { action: 'copy', label: t('actionCopy', 'Copiar enlace'), sub: 'srdragodoro.github.io' }
+    ];
+    host.innerHTML = actions.map(function (action) {
+      if (action.action === 'copy') {
+        return '<button class="contact-btn" type="button" data-copy><b>' + esc(action.label) + '</b><span>' + esc(action.sub) + '</span></button>';
+      }
+      if (!action.href) return '';
+      return '<a class="contact-btn" href="' + esc(action.href) + '"' +
+        (action.download ? ' download' : '') +
+        (action.target ? ' target="' + action.target + '" rel="noopener noreferrer"' : '') + '>' +
+        '<b>' + esc(action.label) + '</b><span>' + esc(action.sub) + '</span></a>';
+    }).join('');
+  }
+
+  /* ── Copiar enlace ──────────────────────────────────────────────── */
+  function showToast(message) {
+    var el = $('#toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('is-on');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { el.classList.remove('is-on'); }, 3000);
+  }
+  function copyLink() {
+    var url = (DATA.links && DATA.links.site) || 'https://srdragodoro.github.io';
+    var done = function () { showToast(fmt(t('copied', 'Copiado: {text}'), { text: url })); };
+    var fail = function () { showToast(t('copyFail', 'No se pudo copiar. Cópialo manualmente.')); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(done).catch(function () { legacyCopy(url, done, fail); });
+    } else {
+      legacyCopy(url, done, fail);
+    }
+  }
+  function legacyCopy(text, done, fail) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) done(); else fail();
+  }
+
+  /* ── Modal de proyecto ──────────────────────────────────────────── */
+  function projectMedia(project) {
+    var media = project.media;
+    if (media && media.type === 'video' && media.src) {
+      return '<video controls playsinline preload="metadata" poster="' + esc(media.poster || '') + '">' +
+        '<source src="' + esc(media.src) + '" type="video/mp4"></video>';
+    }
+    if (media && media.type === 'image' && media.src) {
+      return '<img src="' + esc(media.src) + '" alt="' + esc(project.name) + '">';
+    }
+    return '<div class="media-ph"><b>' + esc(shortSkill(project.name)) + '</b><span>' +
+      esc(t('pendingCapture', 'Gameplay · captura pendiente')) + '</span></div>';
+  }
+  function projectLinks(project) {
+    var links = project.links || {};
+    var out = [];
+    if (links.repo) out.push({ label: t('sceneRepo', 'Repositorio'), url: links.repo });
+    if (links.release) out.push({ label: t('linkRelease', 'Release'), url: links.release });
+    if (links.live) out.push({ label: t('linkLive', 'Ver en vivo'), url: links.live });
+    if (links.itch) out.push({ label: t('linkItch', 'Itch.io'), url: links.itch });
+    return out;
+  }
+  function openProject(project) {
+    if (!project || !projectModal) return;
+    closeMobileNav();
+    closeReel();
+    var status = tp(project, 'status', project.status);
+    var description = tp(project, 'description', project.description);
+    var patterns = (project.patterns || []).map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('');
+    var bars = (project.bars || []).map(function (bar) {
+      return '<div class="bar-row"><b>' + esc(bar.label) + '</b><span>' + bar.value + '%</span>' +
+        '<div class="bar-track"><i style="width:' + bar.value + '%"></i></div></div>';
+    }).join('');
+    var tags = (project.tags || []).map(function (item) { return '<span>' + esc(item) + '</span>'; }).join('');
+    var links = projectLinks(project).map(function (link) {
+      return '<a href="' + esc(link.url) + '" target="_blank" rel="noopener noreferrer">' + esc(link.label) + '</a>';
+    }).join('');
+    var gallery = (project.gallery || []).slice(0, 8).map(function (src) {
+      return '<a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(src) +
+        '" alt="' + esc(project.name) + '"></a>';
+    }).join('');
+
+    projectModal.innerHTML =
+      '<div class="modal__card">' +
+        '<button class="modal__close" type="button" data-close aria-label="' + esc(t('playerClose', 'Cerrar')) + '">×</button>' +
+        '<div class="project-modal__media">' + projectMedia(project) + '</div>' +
+        '<div class="project-modal__body">' +
+          '<p class="kicker">' + esc(groupLabel(project)) + ' · ' + esc(project.year) + ' · ' + esc(status) + '</p>' +
+          '<h2 class="project-modal__title">' + esc(project.name) + '</h2>' +
+          '<p class="project-modal__engine">' + esc(project.engine) + '</p>' +
+          '<p class="project-modal__desc">' + esc(description) + '</p>' +
+          (patterns ? '<div class="project-modal__section"><h4>' + esc(t('patternsLabel', 'DECISIONES TÉCNICAS')) + '</h4><ul class="patterns">' + patterns + '</ul></div>' : '') +
+          (bars ? '<div class="project-modal__section"><h4>' + esc(t('techLabel', 'TECNOLOGÍAS')) + '</h4><div class="bars">' + bars + '</div></div>' : '') +
+          (tags ? '<div class="project-modal__section"><div class="tags">' + tags + '</div></div>' : '') +
+          (gallery ? '<div class="project-modal__gallery">' + gallery + '</div>' : '') +
+          (links ? '<div class="project-modal__links">' + links + '</div>' : '') +
+        '</div>' +
+      '</div>';
+    if (!projectModal.open) showModal(projectModal);
+    var close = $('[data-close]', projectModal);
+    if (close) close.focus();
+  }
+  function closeProject() { if (projectModal && projectModal.open) projectModal.close(); }
+
+  /* ── Modal de reel ──────────────────────────────────────────────── */
+  function openReel() {
+    if (!reelModal) return;
+    closeMobileNav();
+    closeProject();
+    reelIndex = 0;
+    var videos = DATA.videos || [];
+    var list = videos.map(function (video, index) {
+      return '<button type="button" data-reel-index="' + index + '">' + esc(video.title) + '</button>';
+    }).join('');
+    reelModal.innerHTML =
+      '<div class="modal__card">' +
+        '<button class="modal__close" type="button" data-close aria-label="' + esc(t('playerClose', 'Cerrar')) + '">×</button>' +
+        '<div class="reel-modal__head"><h2 class="reel-modal__title">' + esc(t('reelTitle', 'REEL · GAMEPLAY')) + '</h2></div>' +
+        '<div class="reel-player" id="reel-player"></div>' +
+        (list ? '<div class="reel-list">' + list + '</div>' : '') +
+      '</div>';
+    if (!reelModal.open) showModal(reelModal);
+    renderReel();
+    var close = $('[data-close]', reelModal);
+    if (close) close.focus();
+  }
+  function renderReel() {
+    var player = $('#reel-player');
+    if (!player) return;
+    var videos = DATA.videos || [];
+    var video = videos[reelIndex];
+    if (!video) { player.innerHTML = '<div class="reel-empty">NO REEL</div>'; return; }
+    if (video.type === 'youtube' && video.youtubeId) {
+      player.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(video.youtubeId) +
+        '?autoplay=1&rel=0" title="' + esc(video.title) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    } else if (video.type === 'file' && video.src) {
+      player.innerHTML = '<video controls autoplay playsinline poster="' + esc(video.poster || '') + '">' +
+        '<source src="' + esc(video.src) + '" type="video/mp4"></video>';
+    } else {
+      player.innerHTML = '<div class="reel-empty">NO REEL</div>';
+    }
+    $$('[data-reel-index]', reelModal).forEach(function (button) {
+      button.classList.toggle('is-active', Number(button.getAttribute('data-reel-index')) === reelIndex);
+    });
+  }
+  function closeReel() { if (reelModal && reelModal.open) reelModal.close(); }
+  function showModal(dialog) {
+    if (!dialog || dialog.open) return;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  /* ── Eventos ────────────────────────────────────────────────────── */
+  function bindEvents() {
+    intro.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('#intro-enter')) {
+        e.preventDefault();
+      }
+      if (phase === 'intro') enterMain();
+    });
+
+    $$('[data-state]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (phase === 'intro') enterMain();
+        setState(button.getAttribute('data-state'));
+        closeMobileNav();
+      });
+    });
+    $$('[data-state-link]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        if (phase === 'intro') enterMain();
+        setState(link.getAttribute('data-state-link'));
+        closeMobileNav();
+      });
+    });
+
+    var menu = $('#nav-menu');
+    if (menu) {
+      menu.addEventListener('click', function () {
+        var open = nav.classList.toggle('is-open');
+        menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    $$('.lang-switch button').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var next = button.getAttribute('data-lang');
+        if (!next || next === lang) return;
+        lang = normalizeLang(next);
+        if (I18N) I18N.setLang(lang);
+        document.documentElement.lang = lang;
+        closeProject();
+        closeReel();
+        applyStaticI18n();
+        renderIdentity();
+        renderAbout();
+        updateLangButtons();
+        updateNav();
+        updateOrbitMode();
+        $$('.project-orb').forEach(function (orb) {
+          var project = (DATA.projects || []).filter(function (p) { return p.id === orb.getAttribute('data-project'); })[0];
+          if (project) orb.setAttribute('aria-label', project.name + ' · ' + groupLabel(project));
+        });
+      });
+    });
+
+    var reelButton = $('#btn-reel');
+    if (reelButton) reelButton.addEventListener('click', openReel);
+    var aboutClose = $('#about-close');
+    if (aboutClose) aboutClose.addEventListener('click', function () { setState(0); });
+    var aboutScrollEl = $('#about-scroll');
+    if (aboutScrollEl) aboutScrollEl.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    var skillsHost = $('#skills');
+    if (skillsHost) skillsHost.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-skill]');
+      if (button) selectSkill(button.getAttribute('data-skill'));
+    });
+    var contactHost = $('#contact-actions');
+    if (contactHost) contactHost.addEventListener('click', function (event) {
+      if (event.target.closest('[data-copy]')) copyLink();
+    });
+
+    projectModal.addEventListener('click', function (event) {
+      if (event.target === projectModal || (event.target.closest && event.target.closest('[data-close]'))) closeProject();
+    });
+    projectModal.addEventListener('close', function () {
+      projectModal.innerHTML = '';
+      orbitPaused = false;
+    });
+    reelModal.addEventListener('click', function (event) {
+      if (event.target === reelModal || (event.target.closest && event.target.closest('[data-close]'))) {
+        closeReel();
+        return;
+      }
+      var button = event.target.closest('[data-reel-index]');
+      if (button) {
+        reelIndex = Number(button.getAttribute('data-reel-index')) || 0;
+        renderReel();
+      }
+    });
+    reelModal.addEventListener('close', function () {
+      reelModal.innerHTML = '';
+      orbitPaused = false;
+    });
+
+    if (ocean) {
+      ocean.addEventListener('pointerenter', function () { oceanTideTarget = 1; });
+      ocean.addEventListener('pointerleave', function () { oceanTideTarget = 0; });
+      ocean.addEventListener('pointermove', function (event) {
+        var rect = ocean.getBoundingClientRect();
+        var x = event.clientX - rect.left;
+        var y = event.clientY - rect.top;
+        if (Math.hypot(x - oceanLastMove.x, y - oceanLastMove.y) < 18) return;
+        oceanLastMove.x = x;
+        oceanLastMove.y = y;
+        oceanRipples.push({ x: x, y: y, t: performance.now() });
+        if (oceanRipples.length > 18) oceanRipples.shift();
+      }, { passive: true });
+    }
+
+    window.addEventListener('pointermove', function (event) {
+      mouse.x = event.clientX / Math.max(1, window.innerWidth);
+      mouse.y = event.clientY / Math.max(1, window.innerHeight);
+      mouse.active = true;
+    }, { passive: true });
+    window.addEventListener('pointerleave', function () { mouse.active = false; }, { passive: true });
+    window.addEventListener('resize', resizeCanvases, { passive: true });
+    window.addEventListener('orientationchange', resizeCanvases);
+
+    window.addEventListener('wheel', function (event) {
+      if (projectModal.open || reelModal.open) return;
+      if (event.ctrlKey) return;
+      if (isOverPanelScroll(event.target)) return;
+      if (event.cancelable) event.preventDefault();
+      var now = performance.now();
+      if (now - lastStep < STEP_COOLDOWN) { wheelAccum = 0; return; }
+      var dir = event.deltaY > 0 ? 1 : event.deltaY < 0 ? -1 : 0;
+      if (!dir) return;
+      if (wheelDir !== dir) { wheelAccum = 0; wheelDir = dir; }
+      wheelAccum += event.deltaY;
+      if (Math.abs(wheelAccum) < STEP_THRESHOLD) return;
+      wheelAccum = 0;
+      lastStep = now;
+      stepState(dir);
+    }, { passive: false });
+
+    window.addEventListener('touchstart', function (event) {
+      if (projectModal.open || reelModal.open) { touchStartY = null; return; }
+      if (isOverPanelScroll(event.target)) { touchStartY = null; return; }
+      if (event.touches.length !== 1) { touchStartY = null; return; }
+      touchStartY = event.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', function (event) {
+      if (projectModal.open || reelModal.open || touchStartY == null) return;
+      if (isOverPanelScroll(event.target)) return;
+      if (event.touches.length !== 1) return;
+      if (event.cancelable) event.preventDefault();
+      var dy = touchStartY - event.touches[0].clientY;
+      if (Math.abs(dy) < 60) return;
+      var now = performance.now();
+      if (now - lastStep < STEP_COOLDOWN) { touchStartY = event.touches[0].clientY; return; }
+      touchStartY = event.touches[0].clientY;
+      lastStep = now;
+      stepState(dy > 0 ? 1 : -1);
+    }, { passive: false });
+
+    document.addEventListener('keydown', function (event) {
+      if (projectModal.open || reelModal.open) return;
+      if (event.key === 'Escape') {
+        if (stateIndex === 3) setState(0);
+        closeMobileNav();
+        return;
+      }
+      if (/^(input|textarea|select)$/i.test((event.target && event.target.tagName) || '')) return;
+      if (event.key === 'ArrowDown' && phase === 'main') { event.preventDefault(); if (stateIndex < 3) setState(stateIndex + 1); }
+      else if (event.key === 'ArrowUp' && phase === 'main') {
+        event.preventDefault();
+        if (stateIndex > 0) setState(stateIndex - 1); else showIntro();
+      }
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!nav || !nav.classList.contains('is-open')) return;
+      if (event.target.closest && event.target.closest('.nav')) return;
+      closeMobileNav();
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { cancelAnimationFrame(loopRaf); loopRaf = 0; }
+      else startLoop();
+    });
+  }
+
+  /* ── Arranque ───────────────────────────────────────────────────── */
+  function init() {
+    if (I18N) I18N.setLang(lang);
+    document.documentElement.lang = lang;
+    about.inert = true;
+    about.setAttribute('aria-hidden', 'true');
+    app.setAttribute('data-state', '0');
+    applyStaticI18n();
+    renderIdentity();
+    renderOrbs();
+    renderAbout();
+    updateLangButtons();
+    updateNav();
+    updateOrbitMode();
+    resizeCanvases();
+    bindEvents();
+    requestAnimationFrame(function () { app.classList.add('is-ready'); });
+    startLoop();
+  }
+
+  init();
 })();

@@ -9,10 +9,10 @@
 (function () {
   'use strict';
 
-  var ORDER = ['bookworm', 'cloud2026', 'doros', 'oopsmeinfecto', 'cursorrotator', 'portfolio'];
-  var ICONS = { bookworm: '📚', cloud2026: '☁️', doros: '🚀', oopsmeinfecto: '🦠', cursorrotator: '🖱️', portfolio: '🌐' };
+  var ORDER = ['bookworm', 'rescatadoros', 'doros', 'oopsmeinfecto', 'cursorrotator', 'portfolio'];
+  var ICONS = { bookworm: '📚', rescatadoros: '🐾', doros: '🚀', oopsmeinfecto: '🦠', cursorrotator: '🖱️', portfolio: '🌐' };
   // Identidad de color por proyecto (coincide con las escenas del portafolio).
-  var PROJECT_COLOR = { bookworm: '#ff6b9d', cloud2026: '#8aa8ff', doros: '#ffc46b', oopsmeinfecto: '#7cf5c8', cursorrotator: '#c9a7ff', portfolio: '#ff8a5b' };
+  var PROJECT_COLOR = { bookworm: '#ff6b9d', rescatadoros: '#5ce07a', doros: '#ffc46b', oopsmeinfecto: '#7cf5c8', cursorrotator: '#c9a7ff', portfolio: '#ff8a5b' };
 
   var I18N = window.I18N;
   var lang = I18N ? I18N.getLang() : 'es';

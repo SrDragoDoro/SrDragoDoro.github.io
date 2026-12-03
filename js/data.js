@@ -202,37 +202,6 @@ window.GD_DATA = {
       },
     },
     {
-      id: 'cloud2026',
-      group: 'juegos',
-      name: 'Cloud2026',
-      engine: 'Unity 6 · Unity Gaming Services',
-      year: '2026',
-      status: 'CURSO · 16 SEMANAS',
-      difficulty: 'demon',
-      difficultyNote: 'Cliente sin autoridad + economía en servidor',
-      accent: '#FF3B30',
-      summary:
-        'Juego con todo su estado en la nube: autenticación, guardado, economía, rankings y configuración remota.',
-      description:
-        'La regla del proyecto: el cliente nunca es la autoridad. Ningún saldo, precio o progreso se calcula en C#. El cliente solicita una acción, Cloud Code la valida contra el estado real del servidor y su propio reloj, y devuelve el resultado. La presentación reacciona sin poder alterar la economía.',
-      patterns: [
-        'Server Authoritative: el servidor decide, el cliente muestra',
-        'Cloud Code como única fuente de verdad de la economía',
-        'Remote Config para balancear sin publicar build',
-        'Cloud Save y Leaderboards con validación del servidor',
-        'Separación estricta entre presentación y estado remoto',
-      ],
-      bars: [
-        { label: 'Arquitectura & Sistemas', value: 92 },
-        { label: 'Gameplay & Pulido', value: 58 },
-      ],
-      tags: ['Unity 6', 'C#', 'Cloud Code', 'Economy', 'Remote Config', 'UGS'],
-      media: null,
-      links: {
-        repo: 'https://github.com/SrDragoDoro/Cloud2026',
-      },
-    },
-    {
       id: 'cursorrotator',
       group: 'creaciones',
       name: 'CursorRotator',
@@ -484,7 +453,7 @@ window.GD_DATA = {
     bio:
       'Empecé por los juegos y acabé escribiendo también las herramientas que uso para hacerlos. Me interesa el proyecto completo: la lógica que se ejecuta, la interfaz que se entiende a la primera y el código que otra persona puede continuar.',
     items: [
-      { value: '9', label: 'Repos públicos' },
+      { value: '8', label: 'Repos públicos' },
       { value: '2+', label: 'Años programando' },
       { value: '2', label: 'Releases' },
       { value: '3', label: 'Idiomas' },

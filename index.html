@@ -2,179 +2,147 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sr. DragoDoro · Gameplay &amp; Systems Programmer</title>
-<meta name="description" content="Portafolio de Sr. DragoDoro, Gameplay &amp; Systems Programmer. Juegos en Unity 6, herramientas en C#/.NET y shaders. Explora los proyectos y entra al océano 3D.">
-<meta name="theme-color" content="#0b0607">
+<meta name="description" content="Portafolio interactivo de Sr. DragoDoro: proyectos en órbita sobre un océano nocturno, HUD de videojuego y experiencia de dos fases.">
+<meta name="theme-color" content="#040711">
 <meta property="og:title" content="Sr. DragoDoro · Gameplay &amp; Systems Programmer">
-<meta property="og:description" content="Juegos, herramientas y sistemas. Portafolio interactivo con un océano 3D como vista alternativa.">
-<meta property="og:image" content="https://srdragodoro.github.io/img/og.png">
+<meta property="og:description" content="Una experiencia nocturna: constelaciones, luna, proyectos en órbita y océano.">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/ba2-gameplay-poster.webp">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/portfolio.css">
-<noscript><style>#intro-overlay { display: none !important; }</style></noscript>
-<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js','intro-activa');</script>
 </head>
 <body>
+<div class="app intro-phase" id="app" data-state="0">
 
-<a class="skip" href="#top">Saltar al contenido</a>
-
-<!-- ── BIENVENIDA · Overlay fijo a pantalla completa (hoja aparte) ──── -->
-<section id="intro-overlay" aria-label="Bienvenida">
-  <canvas class="bienvenida__canvas" id="lienzo-neuronal" aria-hidden="true"></canvas>
-  <div class="bienvenida__centro">
-    <p class="bienvenida__titulo" data-i18n="welcomeTitle">BIENVENIDO</p>
-  </div>
-  <a class="bienvenida__continuar" id="intro-continuar" href="#top" data-i18n="welcomeContinue">CONTINUAR</a>
-</section>
-
-<!-- Cortina de transición: sube hasta cubrir y luego baja revelando el portafolio -->
-<div id="transicion-cuadro" aria-hidden="true"></div>
-
-<div class="fx-grain" aria-hidden="true"></div>
-<div class="fx-vignette" aria-hidden="true"></div>
-<div class="fx-cursor" id="fx-cursor" aria-hidden="true"></div>
-
-<header class="nav" id="nav">
-  <a class="nav__brand" href="#top" aria-label="Sr. DragoDoro, inicio">
-    <img src="img/icono.png" alt="" width="34" height="34">
-    <span>SR.<b>DRAGODORO</b></span>
-  </a>
-  <nav class="nav__links" id="nav-links" aria-label="Secciones">
-    <a href="#juegos" data-i18n="navGames">VIDEOJUEGOS</a>
-    <a href="#creaciones" data-i18n="navCreations">CREACIONES</a>
-    <a href="#sobre-mi" data-i18n="navAbout">SOBRE MÍ</a>
-  </nav>
-  <div class="nav__tools">
-    <select class="lang-select" id="lang-select" aria-label="Idioma / Language">
-      <option value="es">ES</option>
-      <option value="en">EN</option>
-      <option value="ja">日本語</option>
-    </select>
-    <a class="nav__ocean" href="oceano.html" aria-label="Entrar al océano 3D"><span aria-hidden="true">🌊</span> <span class="o-text" data-i18n="navOcean">EL OCÉANO</span></a>
-    <a class="nav__cv" href="cv/DragoDoro-CV.pdf" download data-i18n="navCv">CV</a>
-    <button class="nav__toggle" type="button" aria-label="Abrir menú" aria-controls="nav-links" aria-expanded="false"><span aria-hidden="true"></span></button>
-  </div>
-</header>
-
-<main id="main">
-
-  <!-- ── HERO ─────────────────────────────────────────────────────── -->
-  <section class="hero" id="top" aria-label="Presentación">
-    <video class="hero__reel" autoplay muted loop playsinline preload="auto" poster="img/ba2-gameplay-poster.webp" aria-label="Reel de gameplay"></video>
-    <div class="hero__shade" aria-hidden="true"></div>
-    <div class="hero__content">
-      <p class="kicker hero__kicker">PORTFOLIO · 2026</p>
-      <h1 class="hero__title">
-        <span class="mask"><span class="l1">SR.</span></span>
-        <span class="mask"><span class="l2">DRAGODORO</span></span>
-      </h1>
-      <p class="hero__sub"><span class="mask"><span>GAMEPLAY <i>&amp;</i> SYSTEMS PROGRAMMER</span></span></p>
-      <p class="hero__lead reveal" id="hero-lead"></p>
-      <ul class="hero__chips reveal" aria-label="Tecnologías principales">
-        <li>UNITY 6</li><li>C#</li><li>C++</li><li>SHADERS</li>
-      </ul>
-      <div class="hero__cta reveal">
-        <a class="btn btn--solid" href="#juegos"><span class="btn__in"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg> <span data-i18n="heroProjects">Ver proyectos</span></span></a>
-        <button class="btn btn--ghost" id="reel-btn" type="button"><span class="btn__in" data-i18n="heroReel">Ver reel</span></button>
-        <a class="btn btn--ocean" href="oceano.html"><span class="btn__in"><span aria-hidden="true">🌊</span> <span data-i18n="heroOcean">Entrar al océano</span></span></a>
-      </div>
+  <!-- FASE 1 · BIENVENIDO -->
+  <section class="intro" id="intro" aria-label="Bienvenida">
+    <canvas class="intro__canvas" id="intro-canvas" aria-hidden="true"></canvas>
+    <div class="intro__content">
+      <p class="intro__kicker">SR. DRAGODORO · PORTFOLIO</p>
+      <h1 class="intro__title" data-i18n="welcomeTitle">BIENVENIDO</h1>
+      <p class="intro__sub">GAMEPLAY &amp; SYSTEMS PROGRAMMER</p>
     </div>
-    <a class="scroll-cue" href="#juegos" aria-label="Bajar a proyectos"><span data-i18n="heroScroll">SCROLL</span><i aria-hidden="true"></i></a>
+    <button class="intro__enter" id="intro-enter" type="button">
+      <span data-i18n="introScroll">DESLIZA PARA ENTRAR</span>
+      <i aria-hidden="true">↓</i>
+    </button>
   </section>
 
-  <!-- ── CAPÍTULO 01 · VIDEOJUEGOS (escenas a pantalla completa) ───── -->
-  <section class="secuencia" id="juegos" aria-label="Proyectos de videojuegos"></section>
+  <!-- FASE 2 · ESCENA FIJA -->
+  <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+  <div class="atmosphere" aria-hidden="true"></div>
 
-  <!-- ── CAPÍTULO 02 · CREACIONES (escenas a pantalla completa) ────── -->
-  <section class="secuencia" id="creaciones" aria-label="Proyectos y herramientas"></section>
+  <div class="moon-system" id="moon-system" aria-label="Proyectos en órbita">
+    <div class="orbit orbit--games" aria-hidden="true"></div>
+    <div class="orbit orbit--tools" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true">
+      <div class="moon__surface">
+        <span class="moon__crater moon__crater--a"></span>
+        <span class="moon__crater moon__crater--b"></span>
+        <span class="moon__crater moon__crater--c"></span>
+        <span class="moon__crater moon__crater--d"></span>
+        <span class="moon__crater moon__crater--e"></span>
+        <span class="moon__crater moon__crater--f"></span>
+      </div>
+    </div>
+    <div class="orbits" id="orbits"></div>
+    <div class="orbit-hud" aria-hidden="true">
+      <span class="orbit-hud__line"></span>
+      <span id="orbit-mode">ÓRBITA · INICIO</span>
+    </div>
+  </div>
 
-  <!-- ── CAPÍTULO 03 · SOBRE MÍ ───────────────────────────────────── -->
-  <section class="chapter chapter--about" id="sobre-mi" style="--accent:#14a9c4" aria-labelledby="title-sobre-mi">
-    <header class="chapter__head">
-      <p class="chapter__num reveal" data-i18n="chapter3">CAPÍTULO 03</p>
-      <h2 class="chapter__title reveal" id="title-sobre-mi" data-i18n="aboutTitle">SOBRE MÍ</h2>
-      <p class="chapter__lead reveal" data-i18n="aboutLead">Ficha de jugador, stack técnico y canales directos. Descarga el CV, revisa el código o entra al océano.</p>
-    </header>
+  <a class="ocean" id="ocean" href="oceano.html" aria-label="Entrar al océano">
+    <canvas class="ocean__canvas" id="ocean-canvas" aria-hidden="true"></canvas>
+    <span class="ocean__glow" aria-hidden="true"></span>
+    <span class="ocean__cta" data-i18n="heroOcean">Entrar al océano</span>
+    <span class="ocean__meta" aria-hidden="true">OCEAN ACCESS · 0.0 M</span>
+  </a>
 
-    <div class="about">
-      <article class="profile reveal">
-        <div class="profile__top">
-          <div class="avatar">
-            <img id="avatar-img" src="img/avatar.webp" alt="Retrato de Sr. DragoDoro" width="320" height="320">
-          </div>
-          <div class="profile__id">
-            <p class="kicker" style="margin-bottom:6px" data-i18n="profileKicker">PLAYER PROFILE</p>
+  <header class="nav" id="nav">
+    <a class="brand" href="#inicio" data-state-link="0" aria-label="Sr. DragoDoro, inicio">
+      <img src="img/icono.png" alt="" width="30" height="30">
+      <span>SR.<b>DRAGODORO</b></span>
+    </a>
+    <nav class="nav__links" id="nav-links" aria-label="Secciones">
+      <button type="button" data-state="0" data-i18n="navInicio">INICIO</button>
+      <button type="button" data-state="1" data-i18n="navGames">VIDEOJUEGOS</button>
+      <button type="button" data-state="2" data-i18n="navCreations">CREACIONES</button>
+      <button type="button" data-state="3" data-i18n="navAbout">SOBRE MÍ</button>
+    </nav>
+    <div class="nav__tools">
+      <div class="lang-switch" role="group" aria-label="ES / EN">
+        <button type="button" data-lang="es">ES</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <a class="nav__ocean" href="oceano.html"><span aria-hidden="true">◈</span> <span data-i18n="navOcean">EL OCÉANO</span></a>
+      <a class="nav__cv" href="cv/DragoDoro-CV.pdf" download data-i18n="navCv">CV</a>
+      <button class="nav__menu" id="nav-menu" type="button" aria-label="Abrir menú" aria-controls="nav-links" aria-expanded="false"><span></span></button>
+    </div>
+  </header>
+
+  <!-- Tarjeta compacta de identidad -->
+  <aside class="identity-card" id="identity-card" aria-label="Sr. DragoDoro">
+    <h1 class="identity-card__title"><span>SR.</span> DRAGODORO</h1>
+  </aside>
+
+  <!-- Panel SOBRE MÍ sobre el cielo, sin tapar el mar -->
+  <aside class="about" id="about" aria-hidden="true" aria-labelledby="about-title" inert>
+    <div class="about__head">
+      <div>
+        <p class="kicker" id="about-kicker" data-i18n="aboutKicker">FICHA DE JUGADOR</p>
+        <h2 class="about__title" id="about-title" data-i18n="aboutTitle">SOBRE MÍ</h2>
+      </div>
+      <button class="about__close" id="about-close" type="button" aria-label="Cerrar">×</button>
+    </div>
+
+    <div class="about__scroll" id="about-scroll">
+      <section class="module profile-module" aria-labelledby="profile-heading">
+        <p class="panel__kicker" id="profile-heading" data-i18n="profileKicker">PLAYER PROFILE</p>
+        <div class="profile-module__top">
+          <img id="profile-avatar" src="img/avatar.webp" alt="" width="76" height="76">
+          <div>
             <h3 id="profile-name">Sr. DragoDoro</h3>
-            <p class="profile__role" id="profile-role">Gameplay &amp; Systems Programmer</p>
-            <span class="status-pill"><span aria-hidden="true"></span> <span id="profile-availability">Abierto a nuevas oportunidades</span></span>
+            <p id="profile-role"></p>
+            <span class="status-pill"><i aria-hidden="true"></i><span id="profile-status"></span></span>
           </div>
         </div>
-        <p class="profile__bio" id="profile-bio"></p>
-        <p class="profile__note" id="profile-note"></p>
-        <div class="stats" id="stats-grid"></div>
-      </article>
+        <p class="profile-module__bio" id="profile-bio"></p>
+        <p class="profile-module__note" id="profile-note"></p>
+        <div class="stats" id="stats"></div>
 
-      <aside class="skills reveal">
-        <div class="skills__head"><h3 data-i18n="stackTitle">STACK TÉCNICO</h3><span data-i18n="stackSub">EQUIPA UNA SKIN</span></div>
-        <div class="skills__grid" id="skills-grid" role="group" aria-label="Tecnologías"></div>
+        <div class="contact-block">
+          <p class="panel__kicker" data-i18n="channelsKicker">CANALES</p>
+          <h4 class="contact-block__title" data-i18n="contactTitle">HABLEMOS</h4>
+          <p class="contact-block__lead" id="contact-lead"></p>
+          <div class="contact-actions" id="contact-actions"></div>
+          <p class="contact-block__note" id="contact-note"></p>
+        </div>
+      </section>
+
+      <section class="module stack-module" aria-labelledby="stack-heading">
+        <div class="module__head">
+          <div>
+            <p class="panel__kicker" data-i18n="stackSub">EQUIPA UNA SKIN</p>
+            <h3 id="stack-heading" data-i18n="stackTitle">STACK TÉCNICO</h3>
+          </div>
+          <span class="module__badge" id="skill-level-badge">90%</span>
+        </div>
+        <div class="skills" id="skills" role="group" aria-label="Stack técnico"></div>
         <div class="skill-detail" id="skill-detail"></div>
-      </aside>
+      </section>
     </div>
+  </aside>
 
-    <div class="contact reveal">
-      <div class="contact__head">
-        <p class="kicker" style="margin-bottom:8px" data-i18n="channelsKicker">CANALES</p>
-        <h3 id="contact-title" data-i18n="contactTitle">HABLEMOS</h3>
-        <p class="contact__lead" id="contact-lead"></p>
-      </div>
-      <div class="contact__actions" id="contact-actions"></div>
-      <p class="contact__note" id="contact-note"></p>
-    </div>
-  </section>
-</main>
-
-<footer class="footer">
-  <div class="footer__brand"><img src="img/icono.png" alt="" width="32" height="32"><span>SR.<b>DRAGODORO</b></span></div>
-  <p class="footer__line" data-i18n="footerLine">Gameplay &amp; Systems Programmer · Unity 6 · C# · herramientas y shaders.</p>
-  <ul class="footer__links">
-    <li><a href="https://github.com/SrDragoDoro" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-    <li><a href="oceano.html" data-i18n="footerOcean">EL OCÉANO</a></li>
-    <li><a href="cv/DragoDoro-CV.pdf" download data-i18n="footerCv">Descargar CV</a></li>
-    <li><a href="#top" data-i18n="footerTop">Volver arriba</a></li>
-  </ul>
-  <p class="footer__fine">© <span id="footer-year">2026</span> <span data-i18n="footerFine">Sr. DragoDoro · Hecho a mano con HTML, CSS y JavaScript.</span></p>
-</footer>
-
-<!-- Player de vídeo -->
-<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Reproductor de vídeo" hidden>
-  <video class="player__video" playsinline controls></video>
-  <button class="player__close" type="button"><span data-i18n="playerClose">Cerrar</span> ✕</button>
+  <dialog class="modal" id="project-modal"></dialog>
+  <dialog class="modal reel-modal" id="reel-modal"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<!-- Ficha de proyecto -->
-<dialog class="modal" id="modal" aria-label="Ficha de proyecto"></dialog>
-
-<!-- Galería de capturas -->
-<dialog class="lightbox" id="lightbox" aria-label="Galería de capturas">
-  <div class="lightbox__shell">
-    <img class="lightbox__img" src="" alt="">
-    <button class="lightbox__close" type="button" data-lb-close aria-label="Cerrar">✕</button>
-    <button class="lightbox__nav lightbox__nav--prev" type="button" data-lb-prev aria-label="Anterior">‹</button>
-    <button class="lightbox__nav lightbox__nav--next" type="button" data-lb-next aria-label="Siguiente">›</button>
-    <p class="lightbox__count" aria-live="polite"></p>
-  </div>
-</dialog>
-
-<!-- Notificación -->
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script src="js/neural-welcome.js" onerror="var o=document.getElementById('intro-overlay');if(o)o.style.display='none';document.documentElement.classList.remove('intro-activa')"></script>
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/portfolio.js"></script>

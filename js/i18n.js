@@ -12,11 +12,17 @@ window.I18N = (function () {
     /* ── Español (interfaz base) ───────────────────────────────────── */
     es: {
       ui: {
-        navGames: 'VIDEOJUEGOS', navCreations: 'CREACIONES', navAbout: 'SOBRE MÍ',
+        navInicio: 'INICIO', navGames: 'VIDEOJUEGOS', navCreations: 'CREACIONES', navAbout: 'SOBRE MÍ',
         navOcean: 'EL OCÉANO', navCv: 'CV',
+        orbitLabel: 'ÓRBITA', orbitAll: 'TODOS', orbitHint: 'SELECCIONA UN PROYECTO',
+        aboutKicker: 'FICHA DE JUGADOR', techLabel: 'TECNOLOGÍAS', levelLabel: 'Nivel',
+        patternsLabel: 'DECISIONES TÉCNICAS', introScroll: 'DESLIZA PARA ENTRAR',
+        identityKicker: 'PORTFOLIO • 2026 • ESPAÑA • REMOTO',
+        identityLine: 'Juegos, sistemas, shaders y las herramientas que los sostienen.',
+        projectOpen: 'Abrir ficha', reelTitle: 'REEL · GAMEPLAY',
         heroProjects: 'Ver proyectos', heroReel: 'Ver reel', heroOcean: 'Entrar al océano', heroScroll: 'SCROLL',
         chapter1: 'CAPÍTULO 01', chapter2: 'CAPÍTULO 02', chapter3: 'CAPÍTULO 03',
-        gamesTitle: 'VIDEOJUEGOS', gamesLead: 'Juegos hechos en Unity y Unreal: del remake data-driven al nivel 3D de rescate y al proyecto con la economía en el servidor.',
+        gamesTitle: 'VIDEOJUEGOS', gamesLead: 'Juegos hechos en Unity y Unreal: del remake data-driven al nivel 3D de rescate y al juego de la game jam.',
         creationsTitle: 'CREACIONES', creationsLead: 'Herramientas y sitios que también son proyectos: software de Windows y esta misma web, sin frameworks.',
         aboutTitle: 'SOBRE MÍ', aboutLead: 'Ficha de jugador, stack técnico y canales directos. Descarga el CV, revisa el código o entra al océano.',
         profileKicker: 'PLAYER PROFILE', stackTitle: 'STACK TÉCNICO', stackSub: 'EQUIPA UNA SKIN',
@@ -65,11 +71,17 @@ window.I18N = (function () {
     /* ── English ──────────────────────────────────────────────────── */
     en: {
       ui: {
-        navGames: 'GAMES', navCreations: 'CREATIONS', navAbout: 'ABOUT ME',
+        navInicio: 'HOME', navGames: 'GAMES', navCreations: 'CREATIONS', navAbout: 'ABOUT ME',
         navOcean: 'THE OCEAN', navCv: 'CV',
+        orbitLabel: 'ORBIT', orbitAll: 'ALL', orbitHint: 'SELECT A PROJECT',
+        aboutKicker: 'PLAYER FILE', techLabel: 'TECHNOLOGIES', levelLabel: 'Level',
+        patternsLabel: 'TECHNICAL DECISIONS', introScroll: 'SCROLL TO ENTER',
+        identityKicker: 'PORTFOLIO • 2026 • SPAIN • REMOTE',
+        identityLine: 'Games, systems, shaders and the tools behind them.',
+        projectOpen: 'Open details', reelTitle: 'REEL · GAMEPLAY',
         heroProjects: 'View projects', heroReel: 'Watch reel', heroOcean: 'Enter the ocean', heroScroll: 'SCROLL',
         chapter1: 'CHAPTER 01', chapter2: 'CHAPTER 02', chapter3: 'CHAPTER 03',
-        gamesTitle: 'GAMES', gamesLead: 'Games made in Unity and Unreal: from a data-driven remake to a 3D rescue level and a project with a server-side economy.',
+        gamesTitle: 'GAMES', gamesLead: 'Games made in Unity and Unreal: from a data-driven remake to a 3D rescue level and a game-jam game.',
         creationsTitle: 'CREATIONS', creationsLead: 'Tools and sites that are also projects: Windows software and this very site, with no frameworks.',
         aboutTitle: 'ABOUT ME', aboutLead: 'Player card, tech stack and direct channels. Download the CV, check the code or enter the ocean.',
         profileKicker: 'PLAYER PROFILE', stackTitle: 'TECH STACK', stackSub: 'EQUIP A SKIN',
@@ -112,11 +124,6 @@ window.I18N = (function () {
           status: 'IN DEVELOPMENT',
           summary: 'A playable Spanish remake of the 2007 classic: menu, map, tutorial and word battles on a letter-board.',
           description: 'A full rebuild of the Bookworm Adventures loop: pick letters, form words, and each word attacks or heals based on the battle state. All text, dialogue and readable books are translated into Spanish and centralised in a word file.'
-        },
-        cloud2026: {
-          status: 'COURSE · 16 WEEKS',
-          summary: 'A game whose entire state lives in the cloud: auth, saves, economy, leaderboards and remote config.',
-          description: 'The project rule: the client is never the authority. No balance, price or progress is computed in C#. The client requests an action; Cloud Code validates it against the real server state and its own clock, then returns the result. The presentation reacts without being able to alter the economy.'
         },
         doros: {
           status: 'FINAL COURSE PROJECT',
@@ -177,11 +184,17 @@ window.I18N = (function () {
     /* ── 日本語 ───────────────────────────────────────────────────── */
     ja: {
       ui: {
-        navGames: 'ゲーム', navCreations: '作品', navAbout: '自己紹介',
+        navInicio: 'ホーム', navGames: 'ゲーム', navCreations: '作品', navAbout: '自己紹介',
         navOcean: '海', navCv: 'CV',
+        orbitLabel: '軌道', orbitAll: 'すべて', orbitHint: 'プロジェクトを選択',
+        aboutKicker: 'プレイヤーファイル', techLabel: '技術', levelLabel: 'レベル',
+        patternsLabel: '技術的な決定', introScroll: 'スクロールして入る',
+        identityKicker: 'ポートフォリオ • 2026 • スペイン • リモート',
+        identityLine: 'ゲーム、システム、シェーダー、そしてそれを支えるツール。',
+        projectOpen: '詳細を開く', reelTitle: 'リール · ゲームプレイ',
         heroProjects: 'プロジェクトを見る', heroReel: 'リールを見る', heroOcean: '海へ入る', heroScroll: 'スクロール',
         chapter1: '第01章', chapter2: '第02章', chapter3: '第03章',
-        gamesTitle: 'ゲーム', gamesLead: 'UnityとUnrealで制作したゲーム。データ駆動のリメイクから3Dレスキューレベル、サーバー側の経済を持つプロジェクトまで。',
+        gamesTitle: 'ゲーム', gamesLead: 'UnityとUnrealで制作したゲーム。データ駆動のリメイクから3Dレスキューレベル、ゲームジャム作品まで。',
         creationsTitle: '作品', creationsLead: 'ツールやサイトもプロジェクト。Windowsソフトと、このサイト自体をフレームワークなしで制作しています。',
         aboutTitle: '自己紹介', aboutLead: 'プレイヤー情報、技術スタック、連絡先。CVをダウンロードし、コードを見るか、海へ入りましょう。',
         profileKicker: 'プレイヤープロフィール', stackTitle: '技術スタック', stackSub: 'スキンを装備',
@@ -224,11 +237,6 @@ window.I18N = (function () {
           status: '開発中',
           summary: '2007年の名作をスペイン語で遊べるリメイク。メニュー、マップ、チュートリアル、文字盤を使った単語バトルを収録。',
           description: 'Bookworm Adventuresのループを一から再構築。文字盤から文字を選び、単語を作ると、戦闘状態に応じて攻撃または回復します。テキスト、会話、読める本はすべてスペイン語に翻訳され、単語ファイルに集約されています。'
-        },
-        cloud2026: {
-          status: 'コース · 16週間',
-          summary: '認証、セーブ、経済、ランキング、リモート設定など、状態のすべてをクラウドに置くゲーム。',
-          description: 'プロジェクトの原則は「クライアントは決して権威ではない」こと。残高、価格、進行度はC#では計算しません。クライアントがアクションを要求し、Cloud Codeがサーバーの実際の状態と自身の時計で検証して結果を返します。表示側は反応するだけで、経済を改変できません。'
         },
         doros: {
           status: 'コース最終課題',
