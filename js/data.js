@@ -4,7 +4,8 @@
  * Todo lo que se ve en la web sale de este archivo. Para cambiar textos,
  * proyectos, skills o enlaces no hace falta tocar index.html, main.js ni CSS.
  *
- * Los proyectos salen de los repositorios públicos de github.com/SrDragoDoro.
+ * Los proyectos salen de repositorios públicos propios: github.com/SrDragoDoro
+ * y la cuenta institucional github.com/andersonestrada-rgb.
  * ========================================================================== */
 
 window.GD_DATA = {
@@ -114,8 +115,50 @@ window.GD_DATA = {
    * bars:       las dos barras de progreso de la tarjeta.
    * patterns:   patrones de diseño / decisiones técnicas que se muestran en el modal.
    * media:      { type:'video'|'image'|null, src, poster } — null = placeholder.
+   * gallery:    capturas opcionales que se muestran en la ficha del proyecto.
    */
   projects: [
+    {
+      id: 'rescatadoros',
+      group: 'juegos',
+      name: 'Rescatadoros',
+      engine: 'Unreal Engine 5.8 · C++',
+      year: '2026',
+      status: 'PROYECTO FINAL · UNREAL',
+      difficulty: 'insane',
+      difficultyNote: 'Nivel 3D completo + herramientas de editor',
+      accent: '#5CE07A',
+      summary:
+        'Aventura 3D de rescate: recorre un templo selvático, encuentra a los Doros escondidos y devuélvelos a casa.',
+      description:
+        'Proyecto final en Unreal Engine 5.8. Un nivel 3D con iluminación dinámica, vegetación, personajes animados y coleccionables repartidos por el escenario. El HUD lleva la cuenta de los Doros encontrados (0/12) y la pantalla de resultados resume tiempo, intentos, logros y rescates. El repositorio incluye módulos de C++ propios y dos herramientas de editor: AnimGraphInspector y LevelAudioTool.',
+      patterns: [
+        'Nivel 3D con iluminación dinámica y post-proceso',
+        'Gameplay StateTree para exploración y rescate',
+        'HUD y pantalla de resultados con UMG',
+        'Coleccionables, contador 0/12 y condición de nivel completado',
+        'Módulos C++ propios y plugins de editor a medida',
+      ],
+      bars: [
+        { label: 'Arquitectura & Sistemas', value: 82 },
+        { label: 'Gameplay & Pulido', value: 76 },
+      ],
+      tags: ['Unreal Engine 5.8', 'C++', 'Blueprints', 'StateTree', 'UMG', 'Editor tooling'],
+      media: {
+        type: 'video',
+        src: 'video/rescatadoros-gameplay.mp4',
+        poster: 'img/rescatadoros-poster.webp',
+      },
+      gallery: [
+        'img/shots/rescatadoros-1.webp',
+        'img/shots/rescatadoros-2.webp',
+        'img/shots/rescatadoros-3.webp',
+        'img/shots/rescatadoros-4.webp',
+      ],
+      links: {
+        repo: 'https://github.com/andersonestrada-rgb/Rescatadoros',
+      },
+    },
     {
       id: 'bookworm',
       group: 'juegos',
@@ -144,9 +187,16 @@ window.GD_DATA = {
       tags: ['Unity 6', 'C#', 'URP 2D', 'Input System', 'Tilemap', 'HLSL'],
       media: {
         type: 'video',
-        src: 'video/ba2-gameplay.mp4',
-        poster: 'img/ba2-gameplay-poster.webp',
+        src: 'video/ba2-full-gameplay.mp4',
+        poster: 'img/ba2-full-poster.webp',
       },
+      gallery: [
+        'img/shots/bookworm-1.webp',
+        'img/shots/bookworm-2.webp',
+        'img/shots/bookworm-3.webp',
+        'img/shots/bookworm-4.webp',
+        'img/shots/bookworm-5.webp',
+      ],
       links: {
         repo: 'https://github.com/SrDragoDoro/Bookworm-Adventure-2',
       },
@@ -243,7 +293,17 @@ window.GD_DATA = {
         { label: 'Gameplay & Pulido', value: 64 },
       ],
       tags: ['Unity 6', 'C#', 'URP 2D', 'Cinemachine', 'Input System', 'Audio'],
-      media: null,
+      media: {
+        type: 'image',
+        src: 'img/doros-poster.webp',
+        poster: 'img/doros-poster.webp',
+      },
+      gallery: [
+        'img/shots/doros-1.webp',
+        'img/shots/doros-2.webp',
+        'img/shots/doros-3.webp',
+        'img/shots/doros-4.webp',
+      ],
       links: {
         repo: 'https://github.com/SrDragoDoro/DorosLaInvasion',
       },
@@ -273,7 +333,17 @@ window.GD_DATA = {
         { label: 'Gameplay & Pulido', value: 72 },
       ],
       tags: ['Unity', 'C#', 'Game Jam', 'Equipo'],
-      media: null,
+      media: {
+        type: 'video',
+        src: 'video/oops-gameplay.mp4',
+        poster: 'img/oops-poster.webp',
+      },
+      gallery: [
+        'img/shots/oops-1.webp',
+        'img/shots/oops-2.webp',
+        'img/shots/oops-3.webp',
+        'img/shots/oops-4.webp',
+      ],
       links: {
         repo: 'https://github.com/Alysaurio/Oopsmeinfecto',
       },
@@ -414,7 +484,7 @@ window.GD_DATA = {
     bio:
       'Empecé por los juegos y acabé escribiendo también las herramientas que uso para hacerlos. Me interesa el proyecto completo: la lógica que se ejecuta, la interfaz que se entiende a la primera y el código que otra persona puede continuar.',
     items: [
-      { value: '8', label: 'Repos públicos' },
+      { value: '9', label: 'Repos públicos' },
       { value: '2+', label: 'Años programando' },
       { value: '2', label: 'Releases' },
       { value: '3', label: 'Idiomas' },

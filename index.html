@@ -160,6 +160,17 @@
 <!-- Ficha de proyecto -->
 <dialog class="modal" id="modal" aria-label="Ficha de proyecto"></dialog>
 
+<!-- Galería de capturas -->
+<dialog class="lightbox" id="lightbox" aria-label="Galería de capturas">
+  <div class="lightbox__shell">
+    <img class="lightbox__img" src="" alt="">
+    <button class="lightbox__close" type="button" data-lb-close aria-label="Cerrar">✕</button>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" data-lb-prev aria-label="Anterior">‹</button>
+    <button class="lightbox__nav lightbox__nav--next" type="button" data-lb-next aria-label="Siguiente">›</button>
+    <p class="lightbox__count" aria-live="polite"></p>
+  </div>
+</dialog>
+
 <!-- Notificación -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

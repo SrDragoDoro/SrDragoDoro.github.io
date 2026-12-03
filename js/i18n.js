@@ -16,7 +16,7 @@ window.I18N = (function () {
         navOcean: 'EL OCÉANO', navCv: 'CV',
         heroProjects: 'Ver proyectos', heroReel: 'Ver reel', heroOcean: 'Entrar al océano', heroScroll: 'SCROLL',
         chapter1: 'CAPÍTULO 01', chapter2: 'CAPÍTULO 02', chapter3: 'CAPÍTULO 03',
-        gamesTitle: 'VIDEOJUEGOS', gamesLead: 'Juegos hechos en Unity: del remake data-driven al proyecto con la economía en el servidor.',
+        gamesTitle: 'VIDEOJUEGOS', gamesLead: 'Juegos hechos en Unity y Unreal: del remake data-driven al nivel 3D de rescate y al proyecto con la economía en el servidor.',
         creationsTitle: 'CREACIONES', creationsLead: 'Herramientas y sitios que también son proyectos: software de Windows y esta misma web, sin frameworks.',
         aboutTitle: 'SOBRE MÍ', aboutLead: 'Ficha de jugador, stack técnico y canales directos. Descarga el CV, revisa el código o entra al océano.',
         profileKicker: 'PLAYER PROFILE', stackTitle: 'STACK TÉCNICO', stackSub: 'EQUIPA UNA SKIN',
@@ -33,6 +33,7 @@ window.I18N = (function () {
         footerOcean: 'EL OCÉANO', footerCv: 'Descargar CV', footerTop: 'Volver arriba',
         footerFine: 'Sr. DragoDoro · Hecho a mano con HTML, CSS y JavaScript.',
         playerClose: 'Cerrar', pendingCapture: 'Gameplay · captura pendiente', closeCard: 'Cerrar ficha',
+        galleryTitle: 'GALERÍA', galleryOpen: 'Ampliar captura', galleryPrev: 'Anterior', galleryNext: 'Siguiente',
         copied: 'Copiado: {text}', copyFail: 'No se pudo copiar. Cópialo manualmente.',
         welcomeTitle: 'BIENVENIDO', welcomeContinue: 'CONTINUAR'
       },
@@ -63,15 +64,12 @@ window.I18N = (function () {
 
     /* ── English ──────────────────────────────────────────────────── */
     en: {
-
-    /* ── English ──────────────────────────────────────────────────── */
-    en: {
       ui: {
         navGames: 'GAMES', navCreations: 'CREATIONS', navAbout: 'ABOUT ME',
         navOcean: 'THE OCEAN', navCv: 'CV',
         heroProjects: 'View projects', heroReel: 'Watch reel', heroOcean: 'Enter the ocean', heroScroll: 'SCROLL',
         chapter1: 'CHAPTER 01', chapter2: 'CHAPTER 02', chapter3: 'CHAPTER 03',
-        gamesTitle: 'GAMES', gamesLead: 'Games made in Unity: from a data-driven remake to a project with a server-side economy.',
+        gamesTitle: 'GAMES', gamesLead: 'Games made in Unity and Unreal: from a data-driven remake to a 3D rescue level and a project with a server-side economy.',
         creationsTitle: 'CREATIONS', creationsLead: 'Tools and sites that are also projects: Windows software and this very site, with no frameworks.',
         aboutTitle: 'ABOUT ME', aboutLead: 'Player card, tech stack and direct channels. Download the CV, check the code or enter the ocean.',
         profileKicker: 'PLAYER PROFILE', stackTitle: 'TECH STACK', stackSub: 'EQUIP A SKIN',
@@ -88,6 +86,7 @@ window.I18N = (function () {
         footerOcean: 'THE OCEAN', footerCv: 'Download CV', footerTop: 'Back to top',
         footerFine: 'Sr. DragoDoro · Handmade with HTML, CSS and JavaScript.',
         playerClose: 'Close', pendingCapture: 'Gameplay · capture pending', closeCard: 'Close card',
+        galleryTitle: 'GALLERY', galleryOpen: 'Open screenshot', galleryPrev: 'Previous', galleryNext: 'Next',
         copied: 'Copied: {text}', copyFail: 'Could not copy. Copy it manually.',
         welcomeTitle: 'WELCOME', welcomeContinue: 'CONTINUE'
       },
@@ -104,6 +103,11 @@ window.I18N = (function () {
         note: 'I usually reply within 48 h.'
       },
       projects: {
+        rescatadoros: {
+          status: 'FINAL PROJECT · UNREAL',
+          summary: 'A 3D rescue adventure: explore a jungle temple, find the hidden Doros and bring them home.',
+          description: 'Final project in Unreal Engine 5.8. A 3D level with dynamic lighting, vegetation, animated characters and collectibles spread across the map. The HUD tracks the Doros found (0/12) and the results screen sums up time, attempts, achievements and rescues. The repository includes custom C++ modules and two editor tools: AnimGraphInspector and LevelAudioTool.'
+        },
         bookworm: {
           status: 'IN DEVELOPMENT',
           summary: 'A playable Spanish remake of the 2007 classic: menu, map, tutorial and word battles on a letter-board.',
@@ -177,7 +181,7 @@ window.I18N = (function () {
         navOcean: '海', navCv: 'CV',
         heroProjects: 'プロジェクトを見る', heroReel: 'リールを見る', heroOcean: '海へ入る', heroScroll: 'スクロール',
         chapter1: '第01章', chapter2: '第02章', chapter3: '第03章',
-        gamesTitle: 'ゲーム', gamesLead: 'Unityで制作したゲーム。データ駆動のリメイクから、サーバー側の経済を持つプロジェクトまで。',
+        gamesTitle: 'ゲーム', gamesLead: 'UnityとUnrealで制作したゲーム。データ駆動のリメイクから3Dレスキューレベル、サーバー側の経済を持つプロジェクトまで。',
         creationsTitle: '作品', creationsLead: 'ツールやサイトもプロジェクト。Windowsソフトと、このサイト自体をフレームワークなしで制作しています。',
         aboutTitle: '自己紹介', aboutLead: 'プレイヤー情報、技術スタック、連絡先。CVをダウンロードし、コードを見るか、海へ入りましょう。',
         profileKicker: 'プレイヤープロフィール', stackTitle: '技術スタック', stackSub: 'スキンを装備',
@@ -194,6 +198,7 @@ window.I18N = (function () {
         footerOcean: '海', footerCv: 'CVをダウンロード', footerTop: 'トップへ',
         footerFine: 'Sr. DragoDoro · HTML、CSS、JavaScriptで手作り。',
         playerClose: '閉じる', pendingCapture: 'ゲームプレイ · キャプチャ準備中', closeCard: 'カードを閉じる',
+        galleryTitle: 'ギャラリー', galleryOpen: 'スクリーンショットを拡大', galleryPrev: '前へ', galleryNext: '次へ',
         copied: 'コピーしました: {text}', copyFail: 'コピーできませんでした。手動でコピーしてください。',
         welcomeTitle: 'ようこそ', welcomeContinue: '続ける'
       },
@@ -210,6 +215,11 @@ window.I18N = (function () {
         note: '通常48時間以内に返信します。'
       },
       projects: {
+        rescatadoros: {
+          status: '最終プロジェクト · Unreal',
+          summary: 'ジャングルの神殿を探索し、隠れたドロスを見つけて家に帰す3Dレスキューアドベンチャー。',
+          description: 'Unreal Engine 5.8での最終プロジェクト。動的照明、植生、アニメーションするキャラクター、マップに散らばるコレクティブルを備えた3Dレベル。HUDが見つけたドロス数（0/12）を表示し、リザルト画面で時間、挑戦回数、実績、救助数をまとめます。リポジトリには独自のC++モジュールと、AnimGraphInspectorとLevelAudioToolという2つのエディタツールも含まれています。'
+        },
         bookworm: {
           status: '開発中',
           summary: '2007年の名作をスペイン語で遊べるリメイク。メニュー、マップ、チュートリアル、文字盤を使った単語バトルを収録。',

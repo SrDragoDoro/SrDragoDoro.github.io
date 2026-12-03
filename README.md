@@ -21,8 +21,9 @@ js/audio.js           SFX sintetizados con Web Audio API (sin archivos).
 js/main.js            Navegación, carrusel, skills, modales y teclado.
 cv.html               CV imprimible (fuente del PDF, una página A4).
 cv/DragoDoro-CV.pdf   CV listo para descargar desde la sección Sobre mi.
-img/                  Ícono del cubo (icono.png), avatar, capturas y póster.
-video/                Gameplay en bucle para la ficha de Bookworm Adventure 2.
+img/                  Ícono del cubo (icono.png), avatar, pósteres y capturas.
+img/shots/            Capturas de los proyectos para las galerías de las fichas.
+video/                Gameplays en bucle de Bookworm, Rescatadoros y Oops.
 games/                Juego independiente Collector 3D.
 serve.ps1             Servidor local de desarrollo (Windows, sin dependencias).
 ```
@@ -97,6 +98,7 @@ Copia un objeto de `projects` y ajusta:
 | `bars`           | `[{ label, value }]` para las dos barras de progreso.                  |
 | `tags`           | Chips de tecnologías.                                                  |
 | `media`          | `{ type:'video'\|'image', src, poster }` o `null` para placeholder.    |
+| `gallery`        | Lista de capturas (`img/shots/...`) que se abren en la galería.        |
 | `links`          | `repo`, `release`, `itch`, `live`; los que falten no se muestran.       |
 
 ### Activar LinkedIn, Itch.io o email
