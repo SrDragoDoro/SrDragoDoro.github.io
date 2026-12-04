@@ -75,6 +75,36 @@
   var orbs = [];
   var orbCanvases = [];
   var reflectionImages = {};
+  var reflectionCanvases = {};
+  var moonSize = 0;
+  var moonCenterX = 0;
+  var moonCenterY = 0;
+  var orbBaseSize = 0;
+  var oceanW = 0;
+  var oceanH = 0;
+  var oceanLeft = 0;
+  var lastRingW = 0;
+  var lastRingH = 0;
+  var oceanStaticDirty = true;
+  var oceanStaticDrawn = false;
+  var moonLeft = 0;
+  var moonTop = 0;
+  var moonW = 0;
+  var moonH = 0;
+  var moonVisualRect = null;
+  var uiRects = { nav: null, back: null, audio: null, ocean: null };
+  var previewEl = null;
+  var previewProject = null;
+  var previewOrbEl = null;
+  var previewVideo = null;
+  var previewOpen = false;
+  var previewHovered = false;
+  var hoveredOrb = null;
+  var previewToken = 0;
+  var previewOpenTimer = 0;
+  var previewCloseTimer = 0;
+  var previewHideTimer = 0;
+  var isTouch = window.matchMedia('(hover: none)').matches;
   var mainStars = [];
   var mainLinks = [];
   var introStars = [];
@@ -444,6 +474,13 @@
       var awardEl = orb.querySelector('.project-orb__strip-award');
       if (awardEl) awardEl.textContent = award || '';
     });
+    closeOrbPreview(true);
+    if (previewEl) {
+      var previewOpenBtn = previewEl.querySelector('.orbit-preview__open');
+      if (previewOpenBtn) previewOpenBtn.textContent = t('projectOpen', 'DETALLES');
+    }
+    measureLayout();
+    positionCategoryButtons();
   }
 
   /* ── i18n estática ──────────────────────────────────────────────── */
@@ -488,8 +525,17 @@
       categoryTarget = 0;
     }
     app.setAttribute('data-state', String(next));
+    oceanStaticDirty = true;
+    closeOrbPreview(true);
+    hoveredOrb = null;
+    orbitPaused = false;
+    measureLayout();
     updateOrbitMode();
     syncEmptyCategory();
+    if (next === 0) {
+      window.setTimeout(positionCategoryButtons, 0);
+      window.setTimeout(positionCategoryButtons, 800);
+    }
     var open = next === 3;
     about.inert = !open;
     about.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -510,12 +556,6 @@
   }
 
   /* ── Intro ↔ escena principal ───────────────────────────────────── */
-  function setOrbVideos(play) {
-    $$('.project-orb video').forEach(function (video) {
-      if (play) video.play().catch(function () {});
-      else { try { video.pause(); } catch (e) {} }
-    });
-  }
   function enterMain() {
     if (phase === 'main') return;
     if (gateOpen || confirmOpen) return;
@@ -531,7 +571,6 @@
     touchStartY = null;
     lastStep = performance.now();
     setState(0, { focus: false });
-    setOrbVideos(true);
     if (window.GDAudio) {
       window.GDAudio.mountPlayer('index');
       window.GDAudio.showPlayer();
@@ -554,7 +593,6 @@
     wheelAccum = 0;
     touchStartY = null;
     lastStep = performance.now();
-    setOrbVideos(false);
     if (window.GDAudio) {
       window.GDAudio.hidePlayer();
       window.GDAudio.stopPlaylist(1.5);
@@ -577,16 +615,15 @@
   }
 
   /* ── Proyectos en órbita ────────────────────────────────────────── */
+  function orbImageSrc(project) {
+    var media = (project && project.media) || {};
+    return project.logo || media.logo || media.poster || (media.type === 'image' ? media.src : '');
+  }
+
   function orbMediaHtml(project) {
-    var media = project.media;
-    if (media && media.type === 'video' && media.src) {
-      return '<span class="project-orb__media"><video muted loop playsinline preload="none" poster="' +
-        esc(media.poster || '') + '"' +
-        (media.previewStart ? ' data-preview-start="' + Number(media.previewStart) + '"' : '') +
-        '><source src="' + esc(media.previewSrc || media.src) + '" type="video/mp4"></video></span>';
-    }
-    if (media && media.type === 'image' && media.src) {
-      return '<span class="project-orb__media"><img src="' + esc(media.src) + '" alt="" loading="lazy"></span>';
+    var src = orbImageSrc(project);
+    if (src) {
+      return '<span class="project-orb__media"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></span>';
     }
     return '<span class="project-orb__media"><canvas width="240" height="240"></canvas></span>';
   }
@@ -594,20 +631,23 @@
   function renderOrbs() {
     var host = $('#orbits');
     if (!host) return;
+    closeOrbPreview(true);
     host.innerHTML = '';
     orbs = [];
     orbCanvases = [];
+    ensureOrbPreview();
     var projects = DATA.projects || [];
     var ordered = projects.slice();
 
-    ordered.forEach(function (project) {
+    ordered.forEach(function (project, projectIndex) {
       var award = tp(project, 'award', project.award);
       var node = document.createElement('button');
       node.type = 'button';
       node.className = 'project-orb' + (award ? ' project-orb--award' : '');
       node.setAttribute('data-project', project.id);
       node.setAttribute('data-category', project.category || 'games');
-      node.setAttribute('data-sfx', 'orbit');
+      node.setAttribute('data-sfx', 'main');
+      node.__projectIndex = projectIndex;
       node.setAttribute('aria-label', project.name + ' · ' + categoryLabel(project) + (award ? ' · ' + award : ''));
       node.innerHTML =
         '<span class="project-orb__disc">' + orbMediaHtml(project) + '</span>' +
@@ -617,27 +657,13 @@
           (award ? '<span class="project-orb__strip-award">' + esc(award) + '</span>' : '') +
         '</span>';
 
-      node.addEventListener('pointerenter', function () { orbitPaused = true; });
-      node.addEventListener('pointerleave', function () { orbitPaused = false; });
-      node.addEventListener('focus', function () { orbitPaused = true; });
-      node.addEventListener('blur', function () { orbitPaused = false; });
-      node.addEventListener('click', function () { zoomProject(project, node); });
+      node.addEventListener('pointerenter', function () { orbPointerEnter(project, node); });
+      node.addEventListener('pointerleave', function () { orbPointerLeave(project, node); });
+      node.addEventListener('focus', function () { orbFocus(project, node); });
+      node.addEventListener('blur', function () { orbBlur(project, node); });
+      node.addEventListener('click', function (event) { orbActivate(project, node, event); });
 
       host.appendChild(node);
-
-      var preview = node.querySelector('video[data-preview-start]');
-      if (preview) {
-        var previewStart = parseFloat(preview.getAttribute('data-preview-start')) || 0;
-        var seekPreview = function () {
-          if (!previewStart || preview.readyState < 1) return;
-          if (preview.currentTime < 1 && isFinite(preview.duration) && preview.duration > previewStart + 1) {
-            try { preview.currentTime = previewStart; } catch (e) {}
-          }
-        };
-        preview.addEventListener('loadedmetadata', seekPreview);
-        preview.addEventListener('play', seekPreview);
-        preview.addEventListener('timeupdate', seekPreview);
-      }
 
       var canvas = node.querySelector('canvas');
       if (canvas) {
@@ -647,6 +673,7 @@
       orbs.push({
         el: node,
         project: project,
+        index: projectIndex,
         category: project.category || 'games'
       });
     });
@@ -671,6 +698,428 @@
     });
   }
 
+  /* ── Vista previa en hover ────────────────────────────────────────── */
+  function previewMedia(project) {
+    var m = (project && project.media) || {};
+    if (m.type !== 'video' || !m.src) return null;
+    var preview = m.previewSrc || project.previewSrc;
+    if (!preview) return null;
+    return {
+      preview: preview,
+      poster: orbImageSrc(project) || m.poster || ''
+    };
+  }
+
+  function ensureOrbPreview() {
+    if (previewEl || !moonSystem) return previewEl;
+    var el = document.createElement('div');
+    el.className = 'orbit-preview';
+    el.hidden = true;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', 'Vista previa del proyecto');
+    el.innerHTML =
+      '<div class="orbit-preview__frame">' +
+        '<div class="orbit-preview__media">' +
+          '<img class="orbit-preview__poster" alt="" decoding="async">' +
+        '</div>' +
+        '<div class="orbit-preview__bar">' +
+          '<span class="orbit-preview__num"></span>' +
+          '<span class="orbit-preview__name"></span>' +
+          '<button class="orbit-preview__open" type="button" data-sfx="main">' + esc(t('projectOpen', 'DETALLES')) + '</button>' +
+        '</div>' +
+      '</div>';
+    moonSystem.appendChild(el);
+    previewEl = el;
+    el.addEventListener('pointerenter', function () {
+      previewHovered = true;
+      cancelPreviewClose();
+      orbitPaused = true;
+    });
+    el.addEventListener('pointerleave', function () {
+      previewHovered = false;
+      schedulePreviewClose(120);
+    });
+    el.addEventListener('focusin', function () {
+      previewHovered = true;
+      cancelPreviewClose();
+      orbitPaused = true;
+    });
+    el.addEventListener('focusout', function (event) {
+      if (previewEl.contains(event.relatedTarget)) return;
+      previewHovered = false;
+      schedulePreviewClose(120);
+    });
+    el.querySelector('.orbit-preview__open').addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      var project = previewProject;
+      var orbEl = previewOrbEl;
+      closeOrbPreview(true);
+      if (project && orbEl) zoomProject(project, orbEl);
+    });
+    return el;
+  }
+
+  function previewSizeFor(orb) {
+    var width = clamp(window.innerWidth * 0.38, 216, 280);
+    width = Math.min(width, window.innerWidth - 32);
+    var height = Math.round(width * 9 / 16);
+    var maxHeight = Math.max(110, window.innerHeight - 48);
+    if (height > maxHeight) {
+      height = maxHeight;
+      width = Math.round(height * 16 / 9);
+    }
+    return { w: Math.round(width), h: height };
+  }
+
+  function padPreviewRect(r, pad) {
+    if (!r) return null;
+    pad = pad || 0;
+    return { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 };
+  }
+
+  function previewOverlap(a, b) {
+    if (!a || !b) return 0;
+    var x = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+    var y = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    return x * y;
+  }
+
+  function previewOutsideArea(r, vw, vh, margin) {
+    var outside = 0;
+    if (r.x < margin) outside += (margin - r.x) * r.h;
+    if (r.y < margin) outside += (margin - r.y) * r.w;
+    if (r.x + r.w > vw - margin) outside += (r.x + r.w - (vw - margin)) * r.h;
+    if (r.y + r.h > vh - margin) outside += (r.y + r.h - (vh - margin)) * r.w;
+    return outside;
+  }
+
+  function previewObstacles(ownOrb) {
+    var list = [];
+    orbs.forEach(function (orb) {
+      if (orb === ownOrb || orb.screenX == null || orb.reveal == null || orb.reveal <= 0.01) return;
+      var half = (orb.baseSize || 0) / 2;
+      if (!half) return;
+      list.push(padPreviewRect({ x: orb.screenX - half, y: orb.screenY - half, w: half * 2, h: half * 2 }, 4));
+    });
+    if (moonVisualRect) list.push(padPreviewRect(moonVisualRect, 12));
+    [uiRects.nav, uiRects.back, uiRects.audio].forEach(function (rect) {
+      if (rect) list.push(padPreviewRect(rect, 8));
+    });
+    if (uiRects.ocean) list.push(padPreviewRect(uiRects.ocean, 2));
+    return list;
+  }
+
+  function orbStateFor(el) {
+    if (!el) return null;
+    if (el.el) return el;
+    for (var i = 0; i < orbs.length; i++) if (orbs[i].el === el) return orbs[i];
+    return null;
+  }
+
+  function placeOrbPreview(orbInput) {
+    var orb = orbStateFor(orbInput) || orbInput;
+    if (!previewEl || !orb || orb.screenX == null || orb.screenY == null) return;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var margin = 16;
+    var size = previewSizeFor(orb);
+    var w = size.w;
+    var h = size.h;
+    var half = (orb.baseSize || orbBaseSize || 64) / 2;
+    var cx = orb.screenX;
+    var cy = orb.screenY;
+    var gap = 12;
+    var orbRect = { x: cx - half, y: cy - half, w: half * 2, h: half * 2 };
+    var obstacles = previewObstacles(orb);
+    var dirX = cx - moonCenterX;
+    var dirY = cy - moonCenterY;
+    var dirLen = Math.hypot(dirX, dirY) || 1;
+
+    function buildCandidates(w, h) {
+      var sides = [
+        { side: 'right', dx: 1, dy: 0, x: orbRect.x + orbRect.w + gap, y: cy - h / 2 },
+        { side: 'left', dx: -1, dy: 0, x: orbRect.x - gap - w, y: cy - h / 2 },
+        { side: 'top', dx: 0, dy: -1, x: cx - w / 2, y: orbRect.y - gap - h },
+        { side: 'bottom', dx: 0, dy: 1, x: cx - w / 2, y: orbRect.y + orbRect.h + gap }
+      ];
+      var shifts = [0, -0.55, 0.55, -0.95, 0.95, -1.4, 1.4];
+      var list = [];
+      sides.forEach(function (s) {
+        shifts.forEach(function (k) {
+          var x = s.x;
+          var y = s.y;
+          if (s.side === 'right' || s.side === 'left') y += k * h;
+          else x += k * w;
+          list.push({ side: s.side, dx: s.dx, dy: s.dy, x: x, y: y, shift: Math.abs(k) });
+        });
+      });
+      return list;
+    }
+
+    function evaluateSize(w, h) {
+      var free = null;
+      var freeScore = -Infinity;
+      var fallback = null;
+      var fallbackPenalty = Infinity;
+      buildCandidates(w, h).forEach(function (c) {
+        var r = { x: c.x, y: c.y, w: w, h: h };
+        var outside = previewOutsideArea(r, vw, vh, margin);
+        var overlap = 0;
+        for (var i = 0; i < obstacles.length; i++) overlap += previewOverlap(r, obstacles[i]);
+        if (!outside && !overlap) {
+          var score = (c.dx * dirX + c.dy * dirY) / dirLen - c.shift * 0.12;
+          if (score > freeScore) {
+            freeScore = score;
+            free = { side: c.side, r: r, free: true };
+          }
+          return;
+        }
+        var penalty = outside * 8 + overlap + c.shift * 40;
+        if (penalty < fallbackPenalty) {
+          fallbackPenalty = penalty;
+          fallback = { side: c.side, r: r, free: false };
+        }
+      });
+      return { w: w, h: h, free: free, fallback: fallback, penalty: fallbackPenalty };
+    }
+
+    var sizes = [size.w];
+    if (size.w > 208) sizes.push(208);
+    if (size.w > 184) sizes.push(184);
+    if (size.w > 156) sizes.push(156);
+    if (size.w > 140) sizes.push(140);
+    var chosen = null;
+    var fallbackResult = null;
+    sizes.forEach(function (sw) {
+      var sh = Math.round(sw * 9 / 16);
+      var result = evaluateSize(sw, sh);
+      if (result.free && !chosen) chosen = result;
+      if (!fallbackResult || result.penalty < fallbackResult.penalty) fallbackResult = result;
+    });
+    if (!chosen) chosen = fallbackResult;
+    if (!chosen || !(chosen.free || chosen.fallback)) return;
+    var w = chosen.w;
+    var h = chosen.h;
+    var best = chosen.free || chosen.fallback;
+
+    if (!best) return;
+    var final = best.r;
+    final.x = clamp(final.x, margin, Math.max(margin, vw - w - margin));
+    final.y = clamp(final.y, margin, Math.max(margin, vh - h - margin));
+    var minTop = margin;
+    if (uiRects.nav) minTop = Math.max(minTop, uiRects.nav.bottom + 8);
+    var maxBottom = vh - margin;
+    if (uiRects.ocean) maxBottom = Math.min(maxBottom, uiRects.ocean.y - 8);
+    var maxTop = maxBottom - h;
+    if (maxTop < minTop) maxTop = maxBottom - h;
+    final.y = clamp(final.y, Math.min(minTop, maxTop), Math.max(Math.min(minTop, maxTop), maxTop));
+    var finalFree = previewOutsideArea(final, vw, vh, margin) === 0;
+    if (finalFree) {
+      for (var fi = 0; fi < obstacles.length; fi++) {
+        if (previewOverlap(final, obstacles[fi]) > 0) { finalFree = false; break; }
+      }
+    }
+    if (finalFree) best.free = true;
+
+    previewEl.style.width = w + 'px';
+    previewEl.style.height = h + 'px';
+    previewEl.style.left = (final.x - moonLeft).toFixed(1) + 'px';
+    previewEl.style.top = (final.y - moonTop).toFixed(1) + 'px';
+    previewEl.setAttribute('data-side', best.side);
+    previewEl.classList.toggle('is-overlap', !best.free);
+    var origins = {
+      right: '0% 50%',
+      left: '100% 50%',
+      top: '50% 100%',
+      bottom: '50% 0%'
+    };
+    previewEl.style.transformOrigin = origins[best.side] || '0% 50%';
+  }
+
+  function destroyPreviewVideo() {
+    if (!previewVideo) return;
+    var video = previewVideo;
+    previewVideo = null;
+    try { video.pause(); } catch (e) {}
+    try { video.removeAttribute('src'); } catch (e) {}
+    try { video.load(); } catch (e) {}
+    if (video.parentNode) video.parentNode.removeChild(video);
+  }
+
+  function openOrbPreview(project, orbEl) {
+    var assets = previewMedia(project);
+    if (!assets) return;
+    if (!previewEl) ensureOrbPreview();
+    if (!previewEl) return;
+    measureLayout();
+    if (previewOpen && previewProject === project && previewOrbEl === orbEl) {
+      placeOrbPreview(orbEl);
+      return;
+    }
+    closeOrbPreview(true);
+    var token = ++previewToken;
+    previewOpen = true;
+    previewProject = project;
+    previewOrbEl = orbEl;
+    previewHovered = false;
+    hoveredOrb = orbEl;
+    if (orbEl) orbEl.classList.add('is-previewing');
+    var poster = previewEl.querySelector('.orbit-preview__poster');
+    var mediaBox = previewEl.querySelector('.orbit-preview__media');
+    var num = previewEl.querySelector('.orbit-preview__num');
+    var name = previewEl.querySelector('.orbit-preview__name');
+    if (poster) poster.src = assets.poster;
+    if (num) num.textContent = String((orbEl && orbEl.__projectIndex != null ? orbEl.__projectIndex : 0) + 1).padStart(2, '0');
+    if (name) name.textContent = project.name || '';
+    previewEl.classList.remove('is-open', 'is-playing', 'is-overlap');
+    previewEl.hidden = false;
+    previewEl.setAttribute('aria-hidden', 'false');
+    placeOrbPreview(orbEl);
+
+    var video = document.createElement('video');
+    video.className = 'orbit-preview__video';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('loop', '');
+    video.setAttribute('aria-hidden', 'true');
+    video.tabIndex = -1;
+    video.addEventListener('playing', function () {
+      if (token === previewToken && previewVideo === video) previewEl.classList.add('is-playing');
+    });
+    video.addEventListener('error', function () {
+      if (token === previewToken && previewVideo === video) destroyPreviewVideo();
+    });
+    video.src = assets.preview;
+    mediaBox.appendChild(video);
+    previewVideo = video;
+    try { video.load(); } catch (e) {}
+    var promise = video.play();
+    if (promise && promise.catch) promise.catch(function () {});
+    orbitPaused = true;
+    orbitSpeed = 0;
+    requestAnimationFrame(function () {
+      if (token !== previewToken || !previewOpen) return;
+      previewEl.classList.add('is-open');
+    });
+  }
+
+  function closeOrbPreview(immediate) {
+    ++previewToken;
+    clearTimeout(previewOpenTimer);
+    clearTimeout(previewCloseTimer);
+    clearTimeout(previewHideTimer);
+    previewOpen = false;
+    previewHovered = false;
+    hoveredOrb = null;
+    destroyPreviewVideo();
+    if (previewOrbEl) previewOrbEl.classList.remove('is-previewing');
+    previewOrbEl = null;
+    previewProject = null;
+    if (!previewEl) return;
+    previewEl.classList.remove('is-open', 'is-playing', 'is-overlap');
+    previewEl.setAttribute('aria-hidden', 'true');
+    if (immediate) {
+      previewEl.hidden = true;
+    } else {
+      previewHideTimer = setTimeout(function () {
+        if (!previewOpen && previewEl) previewEl.hidden = true;
+      }, 230);
+    }
+  }
+
+  function cancelPreviewClose() {
+    clearTimeout(previewCloseTimer);
+    clearTimeout(previewHideTimer);
+  }
+
+  function schedulePreviewOpen(project, orbEl, delay) {
+    clearTimeout(previewOpenTimer);
+    previewOpenTimer = setTimeout(function () {
+      if (isTouch) return;
+      if (hoveredOrb !== orbEl && document.activeElement !== orbEl) return;
+      openOrbPreview(project, orbEl);
+    }, delay == null ? 150 : delay);
+  }
+
+  function schedulePreviewClose(delay) {
+    clearTimeout(previewCloseTimer);
+    previewCloseTimer = setTimeout(function () {
+      if (previewHovered) return;
+      if (hoveredOrb && hoveredOrb.matches(':hover')) return;
+      if (previewEl && previewEl.contains(document.activeElement)) return;
+      if (previewOrbEl && previewOrbEl === document.activeElement) return;
+      closeOrbPreview(false);
+      if (!projectModal.open && !reelModal.open && !hoveredOrb && stateIndex !== 3) {
+        orbitPaused = false;
+      }
+    }, delay == null ? 120 : delay);
+  }
+
+  function orbPointerEnter(project, orbEl) {
+    if (isTouch || !previewMedia(project)) {
+      if (!isTouch) {
+        hoveredOrb = orbEl;
+        cancelPreviewClose();
+        orbitPaused = true;
+        orbitSpeed = 0;
+      }
+      return;
+    }
+    hoveredOrb = orbEl;
+    cancelPreviewClose();
+    orbitPaused = true;
+    orbitSpeed = 0;
+    if (previewOpen && previewProject === project && previewOrbEl === orbEl) return;
+    schedulePreviewOpen(project, orbEl, 150);
+  }
+
+  function orbPointerLeave(project, orbEl) {
+    if (isTouch) return;
+    if (hoveredOrb === orbEl) hoveredOrb = null;
+    clearTimeout(previewOpenTimer);
+    schedulePreviewClose(120);
+  }
+
+  function orbFocus(project, orbEl) {
+    if (!orbEl.matches(':focus-visible')) return;
+    hoveredOrb = orbEl;
+    cancelPreviewClose();
+    orbitPaused = true;
+    orbitSpeed = 0;
+    if (!previewMedia(project)) return;
+    schedulePreviewOpen(project, orbEl, 120);
+  }
+
+  function orbBlur(project, orbEl) {
+    if (previewEl && previewEl.contains(document.activeElement)) return;
+    if (hoveredOrb === orbEl) hoveredOrb = null;
+    clearTimeout(previewOpenTimer);
+    schedulePreviewClose(120);
+  }
+
+  function orbActivate(project, orbEl, event) {
+    var hasPreview = !!previewMedia(project);
+    if (isTouch && hasPreview) {
+      if (previewOpen && previewProject === project) {
+        closeOrbPreview(true);
+        zoomProject(project, orbEl);
+      } else {
+        clearTimeout(previewOpenTimer);
+        clearTimeout(previewCloseTimer);
+        openOrbPreview(project, orbEl);
+      }
+      return;
+    }
+    closeOrbPreview(true);
+    zoomProject(project, orbEl);
+  }
+
   function updateOrbs(dt) {
     if (!moonSystem) return;
     var canOrbit = (stateIndex === 1 || stateIndex === 2) && activeCategory &&
@@ -685,36 +1134,44 @@
       activeCategory = null;
     }
 
-    var size = moonSystem.clientWidth;
+    var size = moonSize;
+    if (!size) { measureLayout(); size = moonSize; }
     if (!size) return;
     var rx = size * 0.46;
     var ry = size * 0.19;
+    var ringW = (rx * 2).toFixed(1) + 'px';
+    var ringH = (ry * 2).toFixed(1) + 'px';
+    if (ringW !== lastRingW || ringH !== lastRingH) {
+      moonSystem.style.setProperty('--ring-w', ringW);
+      moonSystem.style.setProperty('--ring-h', ringH);
+      lastRingW = ringW;
+      lastRingH = ringH;
+    }
     var tilt = -0.10472; /* -6deg */
     var ct = Math.cos(tilt), st = Math.sin(tilt);
-    moonSystem.style.setProperty('--ring-w', (rx * 2).toFixed(1) + 'px');
-    moonSystem.style.setProperty('--ring-h', (ry * 2).toFixed(1) + 'px');
 
     var visible = activeCategory ? orbs.filter(function (orb) { return orb.category === activeCategory; }) : [];
     var reveal = easeOutCubic(categoryProgress);
+    var mx = mouse.active ? mouse.x * window.innerWidth : -9999;
+    var my = mouse.active ? mouse.y * window.innerHeight : -9999;
 
     orbs.forEach(function (orb) {
       var index = visible.indexOf(orb);
       if (index === -1 || reveal <= 0.001) {
-        orb.el.style.transform = 'translate3d(0,0,0) translate(-50%,-50%) scale(0.2)';
-        orb.el.style.opacity = '0';
-        orb.el.style.zIndex = '1';
-        orb.el.style.pointerEvents = 'none';
+        orb.el.classList.add('is-hidden');
         orb.el.classList.remove('is-near', 'is-left');
-        orb.el.style.filter = 'blur(1px)';
         orb.reveal = 0;
         orb.opacity = 0;
         orb.front = 0;
         orb.scale = 0.2;
         orb.screenX = null;
         orb.screenY = null;
+        orb.baseSize = 0;
+        orb.near = false;
         return;
       }
 
+      orb.el.classList.remove('is-hidden');
       var base = (index / Math.max(1, visible.length)) * TAU - Math.PI / 2;
       var angle = base + orbitTime * 0.1;
       var front = (Math.sin(angle) + 1) / 2;
@@ -726,30 +1183,28 @@
       var opacity = 0.32 + front * 0.68;
       var z = reveal < 0.5 ? 1 : (front >= 0.5 ? 20 + Math.round(front * 6) : 1 + Math.round((1 - front) * 6));
       var shownScale = 0.2 + (scale - 0.2) * reveal;
-
-      orb.el.style.transform = 'translate3d(' + (xr * reveal).toFixed(2) + 'px,' + (yr * reveal).toFixed(2) + 'px,0) translate(-50%,-50%) scale(' + shownScale.toFixed(3) + ')';
-      orb.el.style.opacity = (opacity * reveal).toFixed(3);
-      orb.el.style.zIndex = String(z);
-      orb.el.style.pointerEvents = 'auto';
-      orb.el.style.filter = front < 0.5 ? 'brightness(' + (0.72 + front * 0.5).toFixed(2) + ') blur(' + ((0.5 - front) * 0.9).toFixed(2) + 'px)' : 'none';
-      orb.el.style.setProperty('--orb-rot', (angle * 180 / Math.PI + 60).toFixed(2) + 'deg');
+      var transform = 'translate3d(' + (xr * reveal).toFixed(2) + 'px,' + (yr * reveal).toFixed(2) + 'px,0) translate(-50%,-50%) scale(' + shownScale.toFixed(3) + ')';
+      var opacityValue = (opacity * reveal).toFixed(3);
+      var zValue = String(z);
+      if (orb.lastTransform !== transform) { orb.el.style.transform = transform; orb.lastTransform = transform; }
+      if (orb.lastOpacity !== opacityValue) { orb.el.style.opacity = opacityValue; orb.lastOpacity = opacityValue; }
+      if (orb.lastZ !== zValue) { orb.el.style.zIndex = zValue; orb.lastZ = zValue; }
       orb.el.classList.toggle('is-left', xr < 0);
 
-      var rect = orb.el.getBoundingClientRect();
-      var mx = mouse.active ? mouse.x * window.innerWidth : -9999;
-      var my = mouse.active ? mouse.y * window.innerHeight : -9999;
-      var near = Math.hypot(rect.left + rect.width / 2 - mx, rect.top + rect.height / 2 - my) <
-        Math.max(rect.width, rect.height) * 0.5 + 55;
+      var centerX = moonCenterX + xr * reveal;
+      var centerY = moonCenterY + yr * reveal;
+      var baseSize = orbBaseSize * shownScale;
+      var near = Math.hypot(centerX - mx, centerY - my) < baseSize * 0.5 + 55;
       orb.el.classList.toggle('is-near', near);
       orb.reveal = reveal;
       orb.opacity = opacity * reveal;
       orb.front = front;
       orb.scale = shownScale;
-      orb.screenX = rect.left + rect.width / 2;
-      orb.screenY = rect.top + rect.height / 2;
+      orb.screenX = centerX;
+      orb.screenY = centerY;
+      orb.baseSize = baseSize;
+      orb.near = near;
     });
-
-    if (stateIndex === 0) positionCategoryButtons();
   }
 
   function drawOrbCanvases(now) {
@@ -931,6 +1386,41 @@
     }
   }
 
+  function cachedRect(el) {
+    if (!el) return null;
+    var cs = window.getComputedStyle(el);
+    if (el.hidden || cs.display === 'none' || cs.visibility === 'hidden') return null;
+    var r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    return { x: r.left, y: r.top, w: r.width, h: r.height, right: r.right, bottom: r.bottom };
+  }
+
+  function measureLayout() {
+    if (moonSystem) {
+      var mr = moonSystem.getBoundingClientRect();
+      moonSize = mr.width;
+      moonCenterX = mr.left + mr.width / 2;
+      moonCenterY = mr.top + mr.height / 2;
+      moonLeft = mr.left;
+      moonTop = mr.top;
+      moonW = mr.width;
+      moonH = mr.height;
+    }
+    moonVisualRect = cachedRect(moonEl);
+    uiRects.nav = cachedRect($('#nav'));
+    uiRects.back = cachedRect(orbitBack);
+    uiRects.audio = cachedRect($('.audio-player'));
+    uiRects.ocean = cachedRect(ocean);
+    var cs = window.getComputedStyle(document.documentElement);
+    orbBaseSize = parseFloat(cs.getPropertyValue('--orb')) || 100;
+    if (ocean) {
+      oceanW = ocean.clientWidth;
+      oceanH = ocean.clientHeight;
+      oceanLeft = ocean.getBoundingClientRect().left;
+    }
+    oceanStaticDirty = true;
+  }
+
   function resizeCanvases() {
     var w = Math.max(1, window.innerWidth);
     var h = Math.max(1, window.innerHeight);
@@ -945,11 +1435,16 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     });
     initStars();
+    measureLayout();
+    positionCategoryButtons();
+    if (previewOpen && previewOrbEl) {
+      updateOrbs(0);
+      placeOrbPreview(previewOrbEl);
+    }
   }
 
   function reflectionSource(project) {
-    var media = project.media || {};
-    var src = media.poster || (media.type === 'image' ? media.src : '');
+    var src = orbImageSrc(project);
     if (!src) return null;
     var img = reflectionImages[project.id];
     if (!img) {
@@ -961,12 +1456,50 @@
     return img.complete && img.naturalWidth ? img : null;
   }
 
+  function reflectionCanvasFor(project) {
+    var cached = reflectionCanvases[project.id];
+    if (cached) return cached;
+    var img = reflectionSource(project);
+    if (!img) return null;
+    var W = 192, H = 256;
+    var canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var sourceW = img.naturalWidth, sourceH = img.naturalHeight;
+    var slices = 18;
+    ctx.filter = 'sepia(0.58) saturate(0.42) contrast(0.95) brightness(0.9)';
+    for (var s = 0; s < slices; s++) {
+      var t = s / slices;
+      var srcY = Math.max(0, sourceH * (1 - t) - sourceH / slices);
+      var dy = t * H;
+      var dw = W * (0.82 + t * 0.16);
+      var dx = (W - dw) / 2 + Math.sin(t * 6.5 + project.id.length) * (1 + t * 5);
+      ctx.globalAlpha = Math.pow(1 - t, 1.15) * 0.9;
+      ctx.drawImage(img, 0, srcY, sourceW, Math.max(1, sourceH / slices), dx, dy, dw, H / slices + 0.6);
+    }
+    // Difumina los bordes laterales del reflejo para que no se vea el rectángulo.
+    ctx.filter = 'none';
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'destination-in';
+    var edge = ctx.createLinearGradient(0, 0, W, 0);
+    edge.addColorStop(0, 'rgba(0,0,0,0)');
+    edge.addColorStop(0.18, 'rgba(0,0,0,1)');
+    edge.addColorStop(0.82, 'rgba(0,0,0,1)');
+    edge.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = edge;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+    reflectionCanvases[project.id] = canvas;
+    return canvas;
+  }
+
   function drawOcean(now) {
     if (!ocean || !oceanCanvas || !oceanCtx) return;
-    var w = ocean.clientWidth;
-    var h = ocean.clientHeight;
+    var w = oceanW || ocean.clientWidth;
+    var h = oceanH || ocean.clientHeight;
     if (!w || !h) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = Math.min(1.5, window.devicePixelRatio || 1);
     var bw = Math.round(w * dpr);
     var bh = Math.round(h * dpr);
     if (oceanCanvas.width !== bw || oceanCanvas.height !== bh) {
@@ -1079,87 +1612,28 @@
     }
     ctx.restore();
 
-    // Reflejos de las esferas de proyecto: solo con categoría activa.
+    // Reflejos de las esferas: un único drawImage por orbe usando un canvas
+    // de reflejo pre-horneado (espejado, sepia y ondulación ya aplicados).
     if (activeCategory && categoryProgress > 0.01 &&
         stateIndex !== 3 && !projectModal.open && !reelModal.open) {
-      var oceanRect = ocean.getBoundingClientRect();
       orbs.forEach(function (orb) {
         if (orb.category !== activeCategory) return;
         if (orb.reveal == null || orb.reveal <= 0.001 || orb.screenX == null) return;
         var fade = clamp(orb.opacity || 0, 0, 1);
         if (fade <= 0.001) return;
-        var cx = orb.screenX - oceanRect.left;
+        var cx = orb.screenX - oceanLeft;
         if (cx < -110 || cx > w + 110) return;
-        var accent = PAL.line;
-        var near = orb.el.matches(':hover') || orb.el.classList.contains('is-near');
+        var refl = reflectionCanvasFor(orb.project);
+        if (!refl) return;
+        var near = orb.near === true;
         var boost = near ? 1.35 : 1;
-        var baseSize = clamp(orb.el.getBoundingClientRect().width * 0.95, 44, 96);
+        var baseSize = clamp((orb.baseSize || 0) * 0.95, 44, 96);
         var reflH = clamp(baseSize * 0.95 + h * 0.06, 44, h * 0.92);
         var top = h * 0.035 + Math.sin(time * 0.7 + cx * 0.012) * 2.2;
-        var video = orb.el.querySelector('.project-orb__media video');
-        var cover = (near && video && video.readyState >= 2 && video.videoWidth) ? video : reflectionSource(orb.project);
-        var sourceW = cover ? (cover.videoWidth || cover.naturalWidth || cover.width) : 0;
-        var sourceH = cover ? (cover.videoHeight || cover.naturalHeight || cover.height) : 0;
-
+        var dw = baseSize * 1.4;
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = (0.12 + tide * 0.07) * boost * fade;
-        var glow = ctx.createRadialGradient(cx, top + 3, 0, cx, top + 3, baseSize * 0.95);
-        glow.addColorStop(0, accent);
-        glow.addColorStop(1, 'transparent');
-        ctx.fillStyle = glow;
-        ctx.fillRect(cx - baseSize, top - 2, baseSize * 2, reflH * 0.9);
-        ctx.restore();
-
-        if (cover && sourceW && sourceH) {
-          var slices = 32;
-          ctx.save();
-          ctx.filter = 'sepia(0.58) saturate(0.42) contrast(0.95) brightness(0.9)';
-          for (var s = 0; s < slices; s++) {
-            var t = s / slices;
-            var srcY = Math.max(0, sourceH * (1 - t) - sourceH / slices);
-            var dy = top + t * reflH;
-            var spread = 0.72 + t * 0.52;
-            var dw = baseSize * spread;
-            var dx = cx - dw / 2 + Math.sin(time * 1.6 + t * 6.5 + cx * 0.02) * (1.2 + t * 6);
-            ctx.globalAlpha = Math.pow(1 - t, 1.15) * (0.48 + tide * 0.14) * boost * fade;
-            try {
-              ctx.drawImage(cover, 0, srcY, sourceW, Math.max(1, sourceH / slices),
-                dx, dy, dw, reflH / slices + 0.7);
-            } catch (e) {}
-          }
-          ctx.restore();
-
-          // Cortes de agua sobre el reflejo para que parezca líquido.
-          ctx.save();
-          ctx.fillStyle = rgba(PAL.inkDeep, 0.6);
-          for (var ry = top + 3; ry < top + reflH; ry += 5) {
-            var rt = (ry - top) / reflH;
-            var rw = baseSize * (0.6 + rt * 0.36);
-            var off = Math.sin(ry * 0.21 + time * 2.2) * (2 + rt * 5);
-            ctx.globalAlpha = (0.16 + 0.13 * Math.sin(ry * 0.33 + time * 1.7)) * fade;
-            ctx.fillRect(cx - rw + off, ry, rw * 2, 0.9);
-          }
-          ctx.restore();
-        } else {
-          var fallback = ctx.createLinearGradient(0, top, 0, top + reflH);
-          fallback.addColorStop(0, accent);
-          fallback.addColorStop(1, rgba(PAL.inkDeep, 0));
-          ctx.save();
-          ctx.globalAlpha = 0.24 * boost * fade;
-          ctx.fillStyle = fallback;
-          ctx.fillRect(cx - baseSize * 0.42, top, baseSize * 0.84, reflH);
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = (0.3 + tide * 0.16) * (near ? 1.35 : 1) * fade;
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.ellipse(cx, top + 1.5, baseSize * 0.46 * (1 + Math.sin(time * 1.3 + cx) * 0.05), 2.2, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.globalAlpha = (0.38 + tide * 0.12) * boost * fade;
+        ctx.drawImage(refl, cx - dw / 2, top, dw, reflH);
         ctx.restore();
       });
     }
@@ -1218,15 +1692,31 @@
   }
 
   function loop(now) {
+    if (document.hidden) {
+      loopRaf = requestAnimationFrame(loop);
+      return;
+    }
     if (!loopLast) loopLast = now;
     var dt = Math.min(0.05, Math.max(0.001, (now - loopLast) / 1000));
     loopLast = now;
     var w = window.innerWidth, h = window.innerHeight;
-    updateOrbs(dt);
+    var orbsActive = !!activeCategory && stateIndex !== 3 &&
+      !projectModal.open && !reelModal.open;
+    if (orbsActive) {
+      updateOrbs(dt);
+      drawOcean(now);
+      oceanStaticDrawn = true;
+    } else if (!oceanStaticDrawn || oceanStaticDirty) {
+      // Un único frame estático del mar cuando no hay orbes visibles.
+      drawOcean(now);
+      oceanStaticDrawn = true;
+      oceanStaticDirty = false;
+    }
     drawStarfield(skyCtx, w, h, mainStars, mainLinks, reduceMotion ? 0 : now / 1000, false);
-    drawStarfield(introCtx, w, h, introStars, introLinks, reduceMotion ? 0 : now / 1000, true);
-    drawOrbCanvases(now);
-    drawOcean(now);
+    if (phase === 'intro') {
+      drawStarfield(introCtx, w, h, introStars, introLinks, reduceMotion ? 0 : now / 1000, true);
+    }
+    if (orbCanvases.length) drawOrbCanvases(now);
     loopRaf = requestAnimationFrame(loop);
   }
   function startLoop() {
@@ -1355,7 +1845,7 @@
     var list = [];
     var media = project.media;
     if (media && media.type === 'video' && media.src) {
-      list.push({ type: 'video', src: media.src, poster: media.poster || '', label: project.name });
+      list.push({ type: 'video', src: media.src, poster: media.posterLarge || media.poster || '', label: project.name });
     } else if (media && media.type === 'image' && media.src) {
       list.push({ type: 'image', src: media.src, poster: media.poster || media.src, label: project.name });
     }
@@ -1367,7 +1857,7 @@
 
   function slideMediaHtml(slide, index) {
     if (slide.type === 'video') {
-      return '<video class="nier-carousel__video" controls playsinline preload="metadata" poster="' + esc(slide.poster) + '">' +
+      return '<video class="nier-carousel__video" controls playsinline preload="none" poster="' + esc(slide.poster) + '">' +
         '<source src="' + esc(slide.src) + '" type="video/mp4"></video>';
     }
     return '<img src="' + esc(slide.src) + '" alt="' + esc(slide.label) + '" loading="' + (index ? 'lazy' : 'eager') + '">';
@@ -1545,6 +2035,7 @@
 
   function zoomProject(project, orbEl) {
     if (!project) return;
+    closeOrbPreview(true);
     if (!projectZoom || reduceMotion || !orbEl) { openProject(project); return; }
     if (zoomBusy) return;
     var source = orbEl.querySelector('.project-orb__disc');
@@ -1568,20 +2059,6 @@
     clone.style.top = ((window.innerHeight - size) / 2) + 'px';
     clone.style.width = size + 'px';
     clone.style.height = size + 'px';
-    var video = clone.querySelector('video');
-    if (video) {
-      var sourceVideo = source.querySelector('video');
-      var syncFrame = function () {
-        if (!sourceVideo) return;
-        try { video.currentTime = sourceVideo.currentTime; } catch (e) {}
-      };
-      if (sourceVideo && sourceVideo.currentTime > 0.1) {
-        if (video.readyState >= 1) syncFrame();
-        else video.addEventListener('loadedmetadata', syncFrame, { once: true });
-      }
-      video.muted = true;
-      video.play().catch(function () {});
-    }
     window.clearTimeout(zoomTimer);
     zoomTimer = window.setTimeout(function () {
       openProject(project);
@@ -1597,7 +2074,6 @@
       onClose: function () { closeProject(); }
     });
     if (!projectModal.open) showModal(projectModal);
-    setOrbVideos(false);
   }
   function closeProject() { if (projectModal && projectModal.open) projectModal.close(); }
 
@@ -1618,7 +2094,6 @@
         (list ? '<div class="reel-list">' + list + '</div>' : '') +
       '</div>';
     if (!reelModal.open) showModal(reelModal);
-    setOrbVideos(false);
     renderReel();
     var close = $('[data-close]', reelModal);
     if (close) close.focus();
@@ -1659,7 +2134,7 @@
       if (phase === 'intro') continueFromWelcome();
     });
 
-    $$('[data-state]').forEach(function (button) {
+    $$('[data-state]').filter(function (el) { return el !== app; }).forEach(function (button) {
       button.addEventListener('click', function () {
         if (gateOpen || confirmOpen) return;
         if (phase === 'intro') enterMain();
@@ -1764,7 +2239,6 @@
       if (window.NierPanel) window.NierPanel.destroy(projectModal);
       else projectModal.innerHTML = '';
       orbitPaused = false;
-      if (phase === 'main' && !reelModal.open) setOrbVideos(true);
     });
     reelModal.addEventListener('click', function (event) {
       if (event.target === reelModal || (event.target.closest && event.target.closest('[data-close]'))) {
@@ -1780,7 +2254,6 @@
     reelModal.addEventListener('close', function () {
       reelModal.innerHTML = '';
       orbitPaused = false;
-      if (phase === 'main' && !projectModal.open) setOrbVideos(true);
     });
 
     if (ocean) {
@@ -1868,6 +2341,11 @@
       if (projectModal.open || reelModal.open) return;
       if (gateOpen || confirmOpen) return;
       if (event.key === 'Escape') {
+        if (previewOpen) {
+          closeOrbPreview(true);
+          orbitPaused = false;
+          return;
+        }
         if (stateIndex === 3) setState(0);
         return;
       }
@@ -1908,6 +2386,19 @@
     updateOrbitMode();
     syncEmptyCategory();
     resizeCanvases();
+    window.addEventListener('load', function () {
+      measureLayout();
+      if (previewOpen && previewOrbEl) placeOrbPreview(previewOrbEl);
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(measureLayout).catch(function () {});
+    }
+    if (window.ResizeObserver && ocean) {
+      new ResizeObserver(function () {
+        measureLayout();
+        oceanStaticDirty = true;
+      }).observe(ocean);
+    }
     bindEvents();
     setupLanguageGate();
     setupEntry();

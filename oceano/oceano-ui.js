@@ -118,6 +118,7 @@
   var lastProjectIndex = -1;
   var selectedIndex = -1;
   var markerNear = [];
+  var markerVideoIndex = -1;
   var travelUntil = 0;
   var wheelAccum = 0;
   var lastWheelAt = 0;
@@ -190,13 +191,15 @@
   /* ── Marcador único de proyecto ──────────────────────────────────── */
   function mediaForPanel(p) {
     var m = p && p.media;
+    var poster = m && (m.poster || (m.type === 'image' ? m.src : ''));
+    var image = poster
+      ? '<img class="ocean-panel__poster" src="' + esc(poster) + '" alt="" loading="lazy" decoding="async">'
+      : '<div class="ocean-panel__ph"><b>' + esc(initials(p ? p.name : '')) + '</b><span>preview</span></div>';
     if (m && m.type === 'video' && m.src) {
-      return '<video muted loop playsinline autoplay preload="metadata" poster="' + esc(m.poster || '') + '"><source src="' + esc(m.src) + '" type="video/mp4"></video>';
+      return image + '<video class="ocean-panel__video" muted loop playsinline preload="none" poster="' +
+        esc(m.poster || '') + '" data-src="' + esc(m.src) + '"></video>';
     }
-    if (m && m.type === 'image' && m.src) {
-      return '<img src="' + esc(m.src) + '" alt="" loading="lazy">';
-    }
-    return '<div class="ocean-panel__ph"><b>' + esc(initials(p ? p.name : '')) + '</b><span>preview</span></div>';
+    return image;
   }
 
   ORDER.forEach(function (id, i) {
@@ -393,7 +396,41 @@
     return best;
   }
 
+  function releaseMarkerVideo(index) {
+    var marker = markers[index];
+    if (!marker) return;
+    var video = marker.el.querySelector('.ocean-panel__video');
+    if (!video) return;
+    try { video.pause(); } catch (e) {}
+    try { video.removeAttribute('src'); video.load(); } catch (e) {}
+    marker.el.classList.remove('is-video-active');
+  }
+  function setMarkerVideo(index) {
+    if (index !== markerVideoIndex && markerVideoIndex >= 0) releaseMarkerVideo(markerVideoIndex);
+    var marker = index >= 0 ? markers[index] : null;
+    var video = marker ? marker.el.querySelector('.ocean-panel__video') : null;
+    if (!video) {
+      if (markerVideoIndex >= 0) releaseMarkerVideo(markerVideoIndex);
+      markerVideoIndex = -1;
+      return;
+    }
+    markerVideoIndex = index;
+    marker.el.classList.add('is-video-active');
+    if (!video.getAttribute('src')) {
+      var src = video.getAttribute('data-src');
+      if (src) {
+        video.src = src;
+        try { video.load(); } catch (e) {}
+      }
+    }
+    if (video.paused) {
+      var promise = video.play();
+      if (promise && promise.catch) promise.catch(function () {});
+    }
+  }
+
   function hideAll() {
+    setMarkerVideo(-1);
     panelsEl.style.display = 'none';
     if (compassEl) compassEl.style.display = 'none';
     cross.style.display = 'none';
@@ -448,6 +485,15 @@
 
     infos.sort(function (a, b) { return a.distance - b.distance; });
     var total = infos.length;
+    var activeVideo = -1;
+    for (var vi = 0; vi < infos.length; vi++) {
+      var vm = markers[infos[vi].index];
+      if (infos[vi].near && vm && vm.el.querySelector('.ocean-panel__video')) {
+        activeVideo = infos[vi].index;
+        break;
+      }
+    }
+    setMarkerVideo(activeVideo);
 
     infos.forEach(function (info, rank) {
       var marker = markers[info.index];
@@ -628,17 +674,6 @@
   }
 
   /* ── Ficha de proyecto estilo NieR ───────────────────────────────── */
-  function mediaHtml(p) {
-    var m = p.media;
-    if (m && m.type === 'video' && m.src) {
-      return '<video autoplay muted loop playsinline preload="metadata" poster="' + esc(m.poster || '') + '"><source src="' + esc(m.src) + '" type="video/mp4"></video>';
-    }
-    if (m && m.type === 'image' && m.src) {
-      return '<img src="' + esc(m.src) + '" alt="Captura de ' + esc(p.name) + '" loading="lazy">';
-    }
-    return '<div class="ocean-card__ph"><b>' + esc(initials(p.name)) + '</b><span>Gameplay · captura pendiente</span></div>';
-  }
-
   function buildCard(p, index) {
     lastProject = p;
     lastProjectIndex = index;

@@ -22,7 +22,7 @@
     var slides = [];
     var media = project.media;
     if (media && media.type === 'video' && media.src) {
-      slides.push({ type: 'video', src: media.src, poster: media.poster || '', label: project.name });
+      slides.push({ type: 'video', src: media.src, poster: media.posterLarge || media.poster || '', label: project.name });
     } else if (media && media.type === 'image' && media.src) {
       slides.push({ type: 'image', src: media.src, poster: media.poster || media.src, label: project.name });
     }
@@ -34,7 +34,7 @@
 
   function slideHtml(slide, index) {
     if (slide.type === 'video') {
-      return '<video controls playsinline preload="metadata" poster="' + esc(slide.poster) + '">' +
+      return '<video controls playsinline preload="none" poster="' + esc(slide.poster) + '">' +
         '<source src="' + esc(slide.src) + '" type="video/mp4"></video>';
     }
     return '<img src="' + esc(slide.src) + '" alt="' + esc(slide.label) + '" loading="' + (index ? 'lazy' : 'eager') + '">';

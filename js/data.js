@@ -115,7 +115,9 @@ window.GD_DATA = {
       media: {
         type: 'video',
         src: 'video/rescatadoros-gameplay.mp4',
-        poster: 'img/rescatadoros-poster.webp',
+        previewSrc: 'video/previews/rescatadoros-preview.mp4',
+        poster: 'img/orb/rescatadoros.webp',
+        posterLarge: 'img/rescatadoros-poster.webp',
       },
       gallery: [
         'img/shots/rescatadoros-1.webp',
@@ -157,7 +159,9 @@ window.GD_DATA = {
       media: {
         type: 'video',
         src: 'video/ba2-full-gameplay.mp4',
-        poster: 'img/ba2-full-poster.webp',
+        previewSrc: 'video/previews/bookworm-preview.mp4',
+        poster: 'img/orb/bookworm.webp',
+        posterLarge: 'img/ba2-full-poster.webp',
       },
       gallery: [
         'img/shots/bookworm-1.webp',
@@ -200,7 +204,7 @@ window.GD_DATA = {
       media: {
         type: 'image',
         src: 'img/cursorrotator.webp',
-        poster: 'img/cursorrotator.webp',
+        poster: 'img/orb/cursorrotator.webp',
       },
       links: {
         repo: 'https://github.com/SrDragoDoro/CursorRotator',
@@ -236,8 +240,9 @@ window.GD_DATA = {
       media: {
         type: 'video',
         src: 'video/doros-gameplay.mp4',
-        previewSrc: 'video/doros-preview.mp4',
-        poster: 'img/doros-poster.webp',
+        previewSrc: 'video/previews/doros-preview.mp4',
+        poster: 'img/orb/doros.webp',
+        posterLarge: 'img/doros-poster.webp',
       },
       gallery: [
         'img/shots/doros-1.webp',
@@ -279,7 +284,9 @@ window.GD_DATA = {
       media: {
         type: 'video',
         src: 'video/oops-gameplay.mp4',
-        poster: 'img/oops-poster.webp',
+        previewSrc: 'video/previews/oops-preview.mp4',
+        poster: 'img/orb/oopsmeinfecto.webp',
+        posterLarge: 'img/oops-poster.webp',
       },
       gallery: [
         'img/shots/oops-1.webp',
