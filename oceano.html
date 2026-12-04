@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/nier.css">
+<link rel="stylesheet" href="css/nier-panel.css">
 <style>
 /* The class on <body> is the state of the page:
    l = loading, m = menu, g = in the scene (g p while the mouse is captured), l e = failed to start */
@@ -134,9 +135,10 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
 }
 </style>
 <link rel="stylesheet" href="oceano/oceano-ui.css">
+<link rel="stylesheet" href="css/audio-player.css">
 </head>
 <body class=l>
-<a id="ocean-back" href="index.html" role="button">↤ VOLVER AL PORTAFOLIO</a>
+<a id="ocean-back" href="index.html" role="button" data-sfx="secondary">↤ VOLVER AL PORTAFOLIO</a>
 
 <div id="ocean-intro">
   <div class="ocean-intro__card">
@@ -149,13 +151,17 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
     </p>
   </div>
   <div class="ocean-lang" role="group" aria-label="Idioma / Language">
-    <button type="button" data-lang="es" aria-pressed="true">ES</button>
-    <button type="button" data-lang="en" aria-pressed="false">EN</button>
-    <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+    <button type="button" data-lang="es" data-sfx="secondary" aria-pressed="true">ES</button>
+    <button type="button" data-lang="en" data-sfx="secondary" aria-pressed="false">EN</button>
+    <button type="button" data-lang="ja" data-sfx="secondary" aria-pressed="false">日本語</button>
   </div>
 </div>
 
 <div id="ocean-panels" aria-hidden="true"></div>
+<div id="ocean-compass" aria-hidden="true">
+  <div class="ocean-compass__ticks" id="ocean-compass-ticks"></div>
+  <div class="ocean-compass__projects" id="ocean-compass-projects"></div>
+</div>
 <div id="ocean-crosshair" aria-hidden="true"></div>
 <div id="ocean-hint" role="status" aria-live="polite"></div>
 
@@ -164,43 +170,13 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
   <span class="ocean-minimap__label" id="ocean-map-label">MAPA</span>
 </div>
 
-<button id="ocean-projects-btn" type="button" aria-label="Ver lista de proyectos">◇ Proyectos</button>
+<button id="ocean-projects-btn" type="button" aria-label="Ver lista de proyectos" data-sfx="secondary">Proyectos</button>
 
-<div id="ocean-card-backdrop" role="dialog" aria-modal="true" aria-labelledby="ocean-card-title">
-  <div class="ocean-card" id="ocean-card">
-    <div class="ocean-card__tabs">
-      <span>MAP</span><span>ITEMS</span><span>DATA</span><span class="is-active">STATUS</span><span>SYSTEM</span>
-    </div>
-    <div class="ocean-card__titlebar">
-      <div class="ocean-card__titleblock">
-        <p class="ocean-card__kicker" id="ocean-card-kicker"></p>
-        <h2 class="ocean-card__title" id="ocean-card-title"></h2>
-      </div>
-      <span class="ocean-card__code" id="ocean-card-code"></span>
-      <button class="ocean-card__close" id="ocean-card-close" type="button" aria-label="Cerrar ficha">×</button>
-    </div>
-    <div class="ocean-card__content">
-      <div class="ocean-card__media" id="ocean-card-media"></div>
-      <div class="ocean-card__body">
-        <div class="ocean-card__panelhead" id="ocean-card-status">STATUS</div>
-        <dl class="ocean-card__rows" id="ocean-card-rows"></dl>
-        <p class="ocean-card__summary" id="ocean-card-summary"></p>
-        <p class="ocean-card__desc" id="ocean-card-desc" style="display:none"></p>
-        <div class="ocean-card__sectionhead" id="ocean-card-tech-label"></div>
-        <div class="ocean-card__tags" id="ocean-card-tags"></div>
-        <div class="ocean-card__actions" id="ocean-card-actions"></div>
-      </div>
-    </div>
-    <div class="ocean-card__footer">
-      <span id="ocean-card-select">Seleccionar elemento.</span>
-      <span class="ocean-card__keys"><kbd>Esc</kbd> <span id="ocean-card-back">Volver</span> · <kbd>Enter</kbd> <span id="ocean-card-confirm">Confirmar</span></span>
-    </div>
-  </div>
-</div>
+<div id="ocean-card-backdrop"></div>
 
 <div id="ocean-list-backdrop" role="dialog" aria-modal="true" aria-labelledby="ocean-list-title">
   <div class="ocean-list">
-    <div class="ocean-list__topbar"><span>DATA</span><button class="ocean-list__close" id="ocean-list-close" type="button" aria-label="Cerrar">×</button></div>
+    <div class="ocean-list__topbar"><span></span><button class="ocean-list__close" id="ocean-list-close" type="button" aria-label="Cerrar">×</button></div>
     <h2 id="ocean-list-title">Proyectos</h2>
     <div class="ocean-list__grid" id="ocean-list-grid"></div>
     <div class="ocean-list__footer"><span>Seleccionar elemento.</span><span><kbd>Esc</kbd> Volver</span></div>
@@ -214,16 +190,17 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
   <div id=a>
     <div id=l><div id=p><i id=b></i></div><p id=s data-pause-i18n=pauseDiving>Diving…</p><p id=w hidden data-pause-i18n=pauseChrome>Use Google Chrome for optimal experience</p></div>
     <div id=g>
-      <button id=d data-pause-i18n=pauseDive>Dive in</button>
-      <p id=q><span data-pause-i18n=pauseDetail>Detail</span><button data-pause-i18n=pauseLow>Low</button><button data-pause-i18n=pauseMedium>Medium</button><button data-pause-i18n=pauseHigh>High</button></p>
+      <button id=d data-pause-i18n=pauseDive data-sfx=secondary>Dive in</button>
+      <p id=q><span data-pause-i18n=pauseDetail>Detail</span><button data-pause-i18n=pauseLow data-sfx=secondary>Low</button><button data-pause-i18n=pauseMedium data-sfx=secondary>Medium</button><button data-pause-i18n=pauseHigh data-sfx=secondary>High</button></p>
       <div id=k>
         <p>
           <i><b>W</b><b>A</b><b>S</b><b>D</b></i><span data-pause-i18n=pauseSwim>Swim</span>
           <i><b>Q</b><b>E</b></i><span data-pause-i18n=pauseDownUp>Down / up</span>
           <i><b>Shift</b></i><span data-pause-i18n=pauseFaster>Faster</span>
-          <i><b>1</b>–<b>6</b></i><span data-pause-i18n=pauseViewpoints>Viewpoints</span>
+          <i><b>Wheel</b></i><span data-pause-i18n=pauseWheel>Wheel: next / previous project</span>
         </p>
         <p>
+          <i><b>1</b>-<b>6</b> / <b>Num</b></i><span data-pause-i18n=pauseProjectKeys>1-6 / Numpad: go to project</span>
           <i><b>Esc</b></i><span data-pause-i18n=pauseMenu>Menu</span>
           <i><b>M</b></i><span data-pause-i18n=pauseMute>Mute</span>
           <i><b>H</b></i><span data-pause-i18n=pauseStats>Stats</span>
@@ -1154,6 +1131,34 @@ fn quad(i: u32) -> vec2f { return vec2f(f32(i & 1u), f32(i >> 1u)) * 2. - 1.; }
 }
 `;
 
+// ---------------------------------------------------------------- project beacons (vertical additive columns)
+const W_BEAM = S_B + /*wgsl*/`
+struct BI { @location(0) a: vec4f };
+struct VO { @builtin(position) cp: vec4f, @location(0) uv: vec2f, @location(1) wp: vec3f };
+@vertex fn vs(@builtin(vertex_index) vi: u32, i: BI) -> VO {
+  var o: VO;
+  let q = vec2f(f32(vi & 1u), f32(vi >> 1u)) * 2. - 1.;
+  let t = g.cam.w;
+  let base = i.a.xyz;
+  let width = i.a.w;
+  let height = 18. + 2.5 * sin(t * .35 + base.x * .17 + base.z * .11);
+  let p = base + g.right.xyz * (q.x * width) + g.up.xyz * ((q.y * .5 + .5) * height);
+  o.cp = g.vp * vec4f(p, 1.);
+  o.uv = vec2f(q.x, q.y * .5 + .5);
+  o.wp = p;
+  return o;
+}
+@fragment fn fs(i: VO) -> @location(0) vec4f {
+  let core = exp(-pow(i.uv.x * 2.6, 2.));
+  let fade = smoothstep(0., .08, i.uv.y) * (1. - smoothstep(.72, 1., i.uv.y));
+  let d = length(i.wp - g.cam.xyz);
+  let far = ss(220., 55., d);
+  let pulse = .72 + .28 * sin(g.cam.w * .75 + i.wp.x * .2 + i.wp.z * .13);
+  let a = .1 * core * fade * far * pulse * exp(-SIG.g * d * .22);
+  return vec4f(vec3f(.92, .90, .80) * a, a);
+}
+`;
+
 // ---------------------------------------------------------------- volumetric light shafts (half res)
 const W_RAYS = S_G + W_FS + /*wgsl*/`
 @group(0) @binding(0) var<uniform> g: G;
@@ -1898,6 +1903,7 @@ const ibLeaf = { arrayStride: 36, stepMode: 'instance', attributes: [A(0, 0, 'fl
 const ibAnim = { arrayStride: 32, stepMode: 'instance', attributes: [A(2, 0, 'float32x4'), A(3, 16, 'float32x4')] };
 const ibBub = { arrayStride: 32, stepMode: 'instance', attributes: [A(0, 0, 'float32x4'), A(1, 16, 'float32x4')] };
 const ibSnow = { arrayStride: 16, stepMode: 'instance', attributes: [A(0, 0, 'float32x4')] };
+const ibBeam = { arrayStride: 16, stepMode: 'instance', attributes: [A(0, 0, 'float32x4')] };
 
 const scenePipe = (m, vsE, fsE, buffers, o = {}) => device.createRenderPipeline({ layout: pl0,
   vertex: { module: m, entryPoint: vsE, buffers, constants: o.constants },
@@ -1923,6 +1929,7 @@ const pSurf = scenePipe(mSurf, 'vs', 'fs', [], { strip: true }), pBack = scenePi
 const pBub = scenePipe(mSpr, 'vsBub', 'fsBub', [ibBub], { strip: true, blend: { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } });
 const ADD = { color: { srcFactor: 'one', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'one' } };
 const pSnow = scenePipe(mSpr, 'vsSnow', 'fsSnow', [ibSnow], { strip: true, blend: ADD });
+const mBeam = mod(W_BEAM), pBeam = scenePipe(mBeam, 'vs', 'fs', [ibBeam], { strip: true, blend: ADD });
 const pGl = scenePipe(mLeaf, 'vsGl', 'fsGl', [ibBub], { strip: true, blend: ADD, constants: { ROWS: 7 } });
 const pSolidSh = shadowPipe(mSolid, 'vs', [vbSolid, ibSolid]), pTerrSh = shadowPipe(mSolid, 'vs', [vbSolid, ibSolid], { cull: 'front' });
 const pLeafSh = shadowPipe(mLeaf, 'vs', [ibLeaf], { strip: true, constants: { ROWS: 3 } });
@@ -2057,6 +2064,22 @@ function aim() {
   F[YAW] = atan2(dx, -dz); F[PIT] = atan2(dy, sqrt(dx * dx + dz * dz));
 }
 const lookAt = (x, y, z, tx, ty, tz) => { P6[0] = x; P6[1] = y; P6[2] = z; P6[3] = tx; P6[4] = ty; P6[5] = tz; aim(); };
+// eased camera travel used by the UI when the wheel or 1-6 selects a project
+const CAMT = { on: false, t0: 0, dur: 1000, from: [0, 0, 0, 0, 0], to: [0, 0, 0, 0, 0] };
+function travelTo(pose, dur) {
+  if (!pose) return false;
+  CAMT.on = true;
+  CAMT.t0 = performance.now();
+  CAMT.dur = max(120, dur || 1000);
+  CAMT.from = [F[CX], F[CY], F[CZ], F[YAW], F[PIT]];
+  let yaw = pose.yaw;
+  while (yaw - CAMT.from[3] > PI) yaw -= TAU;
+  while (yaw - CAMT.from[3] < -PI) yaw += TAU;
+  CAMT.to = [pose.x, pose.y, pose.z, yaw, pose.pitch];
+  F[VX] = F[VY] = F[VZ] = 0;
+  mdx = mdy = 0; lkx = lky = l2x = l2y = 0;
+  return true;
+}
 // camera spline (Catmull-Rom over position + look-at) at parameter F[SPL]
 function flyRaw() {
   const s = F[SPL]; let i = floor(s) | 0; if (i > FLYN - 2) i = FLYN - 2;
@@ -2085,6 +2108,18 @@ await say('Growing kelp…', 0.73, 2500);
 const Wd = makeWorld(D, T, flyPts, POSES);
 for (const p of POSES) p[1] += Wd.gy(p[0], p[2]);
 D = Wd.gy = T.smp = null; // with gy goes the generator's working memory (about 200 MB)
+
+// tall, faint light columns over every project anchor (same positions as the HUD)
+const beamData = new Float32Array(POSES.length * 4);
+POSES.forEach((p, i) => {
+  const dx = p[3] - p[0], dy = p[4] - p[1], dz = p[5] - p[2], l = hypot(dx, dy, dz) || 1;
+  const d = 11 + (i % 3) * 1.5;
+  beamData[i * 4] = p[0] + dx / l * d;
+  beamData[i * 4 + 1] = p[1] + dy / l * d + 1;
+  beamData[i * 4 + 2] = p[2] + dz / l * d;
+  beamData[i * 4 + 3] = 0.9;
+});
+const ibBeamB = buf(beamData, BU.VERTEX), nBeam = POSES.length;
 
 await say('Building set pieces…', 0.94, 1200);
 // mesh ids: 0-3 boulders, 4-6 sponges, 7-8 coral, 9 tube sponge, 10 whale fluke, 11 ship, 12 manta, 13 fish,
@@ -2297,6 +2332,7 @@ function render() {
   r.setPipeline(pBub); r.setVertexBuffer(0, ibBubbles); r.draw(4, nBub);
   r.setPipeline(pGl); r.setVertexBuffer(0, ibGl); r.draw(4, nGl);
   r.setPipeline(pSnow); r.setVertexBuffer(0, ibSnowB); r.draw(4, nSnow);
+  r.setPipeline(pBeam); r.setVertexBuffer(0, ibBeamB); r.draw(4, nBeam);
   r.end();
   // light shafts
   r = e.beginRenderPass(passRays); r.setPipeline(pRays); r.setBindGroup(0, bgRays); r.draw(3); r.end();
@@ -2367,6 +2403,19 @@ function frame(now) {
   }
   F[TIME] += dt;
   {
+    if (CAMT.on) {
+      const tt = clamp((now - CAMT.t0) / CAMT.dur, 0, 1);
+      const e = tt < 0.5 ? 4 * tt * tt * tt : 1 - pow(-2 * tt + 2, 3) / 2;
+      F[CX] = mix(CAMT.from[0], CAMT.to[0], e);
+      F[CY] = mix(CAMT.from[1], CAMT.to[1], e);
+      F[CZ] = mix(CAMT.from[2], CAMT.to[2], e);
+      F[YAW] = mix(CAMT.from[3], CAMT.to[3], e);
+      F[PIT] = mix(CAMT.from[4], CAMT.to[4], e);
+      F[VX] = F[VY] = F[VZ] = 0;
+      F[MX] = F[MY] = F[MZ] = 0;
+      mdx = mdy = 0; lkx = lky = l2x = l2y = 0;
+      if (tt >= 1) CAMT.on = false;
+    } else {
     // touch: holding the finger away from where it went down keeps turning, like a joystick
     if (tId >= 0) {
       const tr = 4 / (innerWidth < innerHeight ? innerWidth : innerHeight); let jx = (tx - tx0) * tr, jy = (ty - ty0) * tr;
@@ -2385,6 +2434,7 @@ function frame(now) {
     y = y < -52 ? -52 : y > -1.2 ? -1.2 : y;
     F[YAW] = yaw; F[PIT] = pitch; F[VX] = vx; F[VY] = vy; F[VZ] = vz; F[MX] = x - F[CX]; F[MY] = y - F[CY]; F[MZ] = z - F[CZ];
     collide();
+    }
   }
   render();
   if (hud) {
@@ -2401,9 +2451,8 @@ const key = (e, v) => {
     case 'KeyE': ku = v; break; case 'KeyQ': kd = v; break; case 'ShiftLeft': case 'ShiftRight': ks = v; break;
     default: if (v && !e.repeat) {
       if (e.code === 'KeyH') { hud = !hud; hTot = 0; hPer = 1e9; info.textContent = ''; }
-      else if (e.code === 'KeyM') mute();
+      else if (e.code === 'KeyM') { if (window.GDAudio) window.GDAudio.toggleMute(); }
       else if (e.code === 'Escape') ui(true);
-      else if (e.code >= 'Digit1' && e.code <= 'Digit6') lookAt(...POSES[e.code.charCodeAt(5) - 49]);
     }
   }
 };
@@ -2457,87 +2506,21 @@ setTimeout(keep, 15e3, 'abyssalLoad', ''); // the load counts as survived after 
 ui(true);
 requestAnimationFrame((t) => { F[LAST] = t; requestAnimationFrame(frame); });
 
-// ============================================================================
-// audio: procedural underwater ambience (no sample files)
-// ============================================================================
-// A fixed Web Audio graph, built on the first click / key / touch and driven by a 10 Hz timer, not the frame loop.
-// Layers: rumble, surface wash, water rush (follows camera speed), drone, bubbles, chimes and distant whale calls.
-let AC, OUT, muted = false;
-const VOL = 0.78; // master level: about -18.5 LUFS, peaks near -5.5 dBFS
-function mkSound(ac) {
-  const sr = ac.sampleRate;
-  // node of class C with options o, connected to every node / param in `to`; sources start at once
-  const N = (C, o, ...to) => { const n = new C(ac, o); for (const d of to) n.connect(d); if (n.start) n.start(); return n; };
-  const G = (gain, ...to) => N(GainNode, { gain }, ...to);
-  const BQ = (type, frequency, Q, ...to) => N(BiquadFilterNode, { type, frequency, Q }, ...to);
-  const lfo = (frequency, depth, to) => N(OscillatorNode, { frequency }, G(depth, to));
-  const noise = (secs, f) => { const n = sr * secs | 0, b = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: sr }); f(b.getChannelData(0), n); f(b.getChannelData(1), n); return b; };
-  // seamless brown noise loop (the end cross-fades into the start)
-  const nb = noise(11, (d, n) => { for (let i = 0, b = 0; i < n + 4096; i++) { b = (b + 0.02 * (rnd() * 2 - 1)) / 1.02; if (i < n) d[i] = b * 3.5; else { const k = (i - n) / 4096; d[i - n] = d[i - n] * k + b * 3.5 * (1 - k); } } });
-  // reverb impulse: 5 s of noise that fades out and gets darker
-  const ir = noise(5, (d, n) => { for (let i = 0, b = 0; i < n; i++) { const t = i / sr; b += (rnd() * 2 - 1 - b) * (0.04 + 0.5 * exp(-t * 2)); d[i] = b * (1 - exp(-t * 30)) * exp(-t * 1.5) * (1 - i / n); } });
-
-  const lim = N(DynamicsCompressorNode, { threshold: -6, knee: 6, ratio: 20, attack: 0.003, release: 0.3 }, ac.destination);
-  const out = OUT = G(0, lim), wet = N(ConvolverNode, { buffer: ir }, out);
-  const src = (playbackRate, ...to) => N(AudioBufferSourceNode, { buffer: nb, loop: true, playbackRate }, ...to);
-  // rumble
-  const rum = G(0.34, out); src(1, BQ('lowpass', 150, 0.7, rum)); lfo(0.07, 0.11, rum.gain); lfo(0.113, 0.08, rum.gain);
-  // surface wash + water rush: the same noise played at another speed, so the loops never line up
-  const wash = G(0.25, out), wave = G(1, wash), rush = G(0, out), rushF = BQ('bandpass', 300, 0.9, rush);
-  src(0.63, BQ('bandpass', 420, 0.5, wave), rushF); lfo(0.09, 0.3, wave.gain); lfo(0.151, 0.25, wave.gain);
-  // drone: stacked fifths on D, each note a pair of slightly detuned sines that slowly beat
-  const pad = G(1, out, G(1.5, wet));
-  [73.42, 110, 164.81, 246.94, 369.99].forEach((f, i) => { const g = G(0.022 - i * 0.003, pad); N(OscillatorNode, { frequency: f }, g); N(OscillatorNode, { frequency: f + rr(0.03, 0.11) }, g); });
-  // pooled voices: oscillator -> envelope -> pan -> dry + reverb
-  const pool = (n, send, type) => Array.from({ length: n }, () => { const p = N(StereoPannerNode, {}, out, G(send, wet)), g = G(0, p); return { p, g, o: N(OscillatorNode, { type }, g) }; });
-  const bub = pool(4, 0.12), chime = pool(3, 1.2), whale = pool(2, 2, 'triangle');
-  // one note: pitch glides f0 -> f1 over dur, level rises to vol in att then dies away
-  const play = (vs, t, f0, f1, dur, vol, att) => {
-    const v = vs.shift(), f = v.o.frequency, g = v.g.gain; vs.push(v);
-    v.p.pan.setValueAtTime(rr(-0.7, 0.7), t);
-    f.setValueAtTime(f0, t); f.exponentialRampToValueAtTime(f1, t + dur);
-    g.setValueAtTime(0, t); g.linearRampToValueAtTime(vol, t + att); g.setTargetAtTime(0, t + att, (dur - att) / 5);
-  };
-  const NOTES = [0, 2, 5, 7, 9, 12, 14, 17, 19]; // D major pentatonic, in semitones above A4
-  let lt = ac.currentTime, tB = lt + 1.5, tC = lt + 5, tW = lt + 12, lx = F[CX], ly = F[CY], lz = F[CZ];
-  out.gain.setTargetAtTime(VOL, lt, 1);
-  return () => {
-    const now = ac.currentTime, t = now + 0.05, dt = now - lt;
-    if (dt <= 0) return;
-    let v = hypot(F[CX] - lx, F[CY] - ly, F[CZ] - lz) / dt; if (v > 60) v = 0; // ignore jumps to a viewpoint
-    lt = now; lx = F[CX]; ly = F[CY]; lz = F[CZ];
-    rush.gain.setTargetAtTime(0.5 * pow(min(v / 26, 1), 1.2), t, 0.3); rushF.frequency.setTargetAtTime(220 + v * 14, t, 0.3);
-    const s = clamp(1 + ly / 30, 0, 1); wash.gain.setTargetAtTime(0.25 + 0.55 * s * s, t, 0.5);
-    if (t > tB) { // a burst of 1-6 bubbles: short rising blips, smaller bubbles higher and shorter
-      let tt = t;
-      for (let n = 1 + rnd() * rnd() * 6 | 0; n--;) { const f = rr(380, 1300); play(bub, tt, f, f * rr(1.4, 2.2), 0.05 + 40 / f, rr(0.03, 0.08), 0.006); tt += rr(0.07, 0.2); }
-      tB = tt + rr(0.5, 5);
-    }
-    if (t > tC) { const f = 440 * pow(2, NOTES[rnd() * 9 | 0] / 12); play(chime, t, f, f, 5, rr(0.02, 0.04), 0.03); tC = t + rr(2.5, 9); }
-    if (t > tW) { // a phrase of 2-3 slow glides
-      let tt = t;
-      for (let n = 2 + rnd() * 2 | 0; n--;) { const f = rr(170, 380), d = rr(1.6, 3.2); play(whale, tt, f, f * rr(0.6, 1.7), d, 0.08, d * 0.4); tt += d * 0.8; }
-      tW = tt + rr(20, 50);
-    }
-  };
-}
-// called on every click / key / touch: builds the graph once and resumes it when the browser allows
-function sound() {
-  if (!AC) { AC = new AudioContext({ latencyHint: 'playback' }); setInterval(mkSound(AC), 100); }
-  if (AC.state === 'suspended' && !document.hidden) AC.resume();
-}
-const mute = () => { muted = !muted; OUT.gain.setTargetAtTime(muted ? 0 : VOL, AC.currentTime, 0.08); };
-document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
+// audio: the shared js/audio.js module owns the music, the SFX and the global mute state.
+function sound() { if (window.GDAudio) window.GDAudio.unlock(); }
 
 ;window.__ocean = {
   F: F, POSES: POSES, TANH: TANH,
   CX: CX, CY: CY, CZ: CZ, YAW: YAW, PIT: PIT,
-  FX: FX, FY: FY, FZ: FZ, RX: RX, RZ: RZ, UX: UX, UY: UY, UZ: UZ
+  FX: FX, FY: FY, FZ: FZ, RX: RX, RZ: RZ, UX: UX, UY: UY, UZ: UZ,
+  travelTo: travelTo
 };
 })().catch(e=>{console.error(e);document.body.className="l e";document.getElementById("s").textContent=(e.cause?"":"Failed to start: ")+e.message});
 </script>
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
+<script src="js/nier-panel.js"></script>
+<script src="js/audio.js"></script>
 <script src="oceano/oceano-ui.js"></script>
 </body>
 </html>

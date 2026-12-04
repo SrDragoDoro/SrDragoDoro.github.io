@@ -45,29 +45,26 @@ queden restos de la paleta roja.
 - Desde el estado inicial de la escena principal, **scroll hacia arriba** vuelve
   a mostrar la intro.
 
-### Fase 2 · Escena sepia
+### Fase 2 · Selector y anillo de proyectos
 
 - **Escenario fijo de 100vh**, sin scroll vertical de página.
-- **Luna centrada** sobre el horizonte marino, con superficie y cráteres en
-  rotación lenta.
-- El nombre aparece **una sola vez**, en el header, en crema (`--nier-light`).
-  No hay tarjeta de identidad duplicada ni rojo en el nombre.
-- Seis **esferas de proyecto** en una única órbita circular, con borde fino
-  `--nier-line` y hover en `--nier-light`. Cada esfera contiene una vista previa:
-  - `<video autoplay loop muted playsinline>` si el proyecto tiene vídeo.
-  - `<img>` si tiene imagen.
-  - `<canvas>` animado si no tiene media.
-- Cada esfera extiende una **etiqueta plana beige** con el nombre, texto oscuro
-  y marcador cuadrado, al estilo de los menús de NieR. Solo aparece al acercar
-  el cursor; en móvil se oculta.
-- Las esferas giran alrededor de la luna con una rotación de marco y
-  **contra-rotación del contenido** para que la imagen nunca quede boca abajo.
-- Al pasar el cursor:
-  - La órbita se detiene suavemente.
-  - La esfera escala suavemente, cambia el borde a crema y muestra su etiqueta.
-- Al hacer clic, la esfera se agranda hasta el centro y se abre una ficha
-  NieR breve: título, resumen a dos líneas, Status con filas y barras planas,
-  tecnologías, máximo 3 decisiones técnicas y repositorio.
+- Estado inicial: **luna grande y centrada**, sin proyectos, con los botones
+  planos **JUEGOS** (izquierda) y **APPS** (derecha).
+- Al elegir categoría, los botones se desvanecen, la luna se aleja y los
+  proyectos salen desde detrás de ella en una **órbita elíptica inclinada**.
+- Cada proyecto calcula posición, escala, opacidad y z-index con seno/coseno:
+  los de atrás van más arriba, pequeños y tenues; los de delante, más abajo,
+  grandes y nítidos. La elipse usa un ancho suficiente para evitar solapes.
+- Cada esfera mantiene **etiqueta beige plana** con marcador cuadrado, hover y
+  clic para abrir la ficha.
+- **APPS** sin proyectos muestra `PRÓXIMAMENTE` traducido. El botón
+  **‹ VOLVER** invierte la animación.
+- El selector principal incluye **ES / EN / 日本語** y traduce todos los textos.
+- Al hacer clic, la esfera se agranda y abre el panel de secciones:
+  **INFORMACIÓN, ARQUITECTURA, ESTADO, TECNOLOGÍAS y GALERÍA**.
+- La galería es un **carrusel 16:9** que mezcla el vídeo y las capturas, con
+  flechas, indicadores y avance automático cada 5 s; se pausa al pasar el ratón
+  o mientras el vídeo se reproduce.
 - **Océano:** canvas con marea y oleaje periódico, capas de olas, crestas de
   espuma, destellos, reflejo lunar roto, **reflejos líquidos de los proyectos**
   y ondas al mover el cursor. `ENTRAR AL OCÉANO` es una barra beige plana;
@@ -88,9 +85,9 @@ acumulado (~70 px) y cooldown para evitar saltos accidentales:
 
 | Estado | Contenido |
 | --- | --- |
-| `INICIO` | Todos los proyectos en órbita. |
-| `VIDEOJUEGOS` | Solo esferas de videojuegos. |
-| `CREACIONES` | Solo esferas de herramientas / shaders / creaciones. |
+| `INICIO` | Selector de categoría: luna grande + JUEGOS / APPS. |
+| `JUEGOS` | Anillo elíptico con los proyectos de `category: "games"`. |
+| `APPS` | Anillo de `category: "apps"` o `PRÓXIMAMENTE` si está vacío. |
 | `SOBRE MÍ` | Panel lateral derecho deslizante con perfil y stack técnico. |
 
 - La barra superior sincroniza los mismos estados.
@@ -98,6 +95,15 @@ acumulado (~70 px) y cooldown para evitar saltos accidentales:
 - Incluye **PLAYER PROFILE** (avatar, estado, bio, métricas y canales) y
   **STACK TÉCNICO** interactivo (8 skills con nivel, descripción y tags).
 - En `SOBRE MÍ`, el scroll dentro del panel se reserva para leer su contenido.
+
+### Océano
+
+- Los proyectos cercanos muestran solo un **recuadro de vista previa 16:9**;
+  se abre con clic izquierdo (también con pointer lock) o con F/Enter.
+- Cada proyecto tiene una **baliza vertical 3D** tenue y un **indicador de borde**
+  con flecha, número y distancia en metros.
+- El **minimapa** dibuja todos los proyectos con marcadores claros.
+- La ficha rápida del océano y el HUD respetan el idioma ES / EN / JA.
 
 ## Editar el contenido
 
@@ -107,7 +113,7 @@ Todo el contenido vive en `js/data.js`:
 window.GD_DATA = {
   profile: { ... },       // Nombre, rol, tagline, ubicación, avatar.
   videos: [ ... ],        // Reel: mp4 locales o YouTube.
-  projects: [ ... ],      // Proyectos con group, media, gallery y links.
+  projects: [ ... ],      // Proyectos con category, genre, role, media, gallery y links.
   skills: [ ... ],        // Stack: nivel, descripción y herramientas.
   stats: { ... },         // Bio, métricas y nota técnica.
   links: { ... },         // GitHub, releases, web, CV...
@@ -115,12 +121,44 @@ window.GD_DATA = {
 };
 ```
 
-Para un proyecto nuevo, copia un objeto de `projects` y ajusta `id`, `group`
-(`juegos` o `creaciones`), `name`, `engine`, `status`, `summary`,
-`description`, `patterns`, `bars`, `tags`, `media`, `gallery` y `links`.
-Aparecerá automáticamente como esfera en la órbita y en su estado de filtro.
+Para un proyecto nuevo, copia un objeto de `projects` y ajusta `id`,
+`category` (`games` o `apps`), `name`, `engine`, `genre`, `role`, `status`,
+`summary`, `patterns`, `bars`, `tags`, `media`, `gallery` y `links`.
+Aparecerá automáticamente en el selector, en el anillo de su categoría y en
+las pestañas de su ficha. Si una categoría no tiene proyectos se muestra
+`PRÓXIMAMENTE`.
 
 Las traducciones están en `js/i18n.js`.
+
+## Audio
+
+Los sonidos y la música viven dentro del repositorio, con rutas relativas:
+
+```text
+assets/audio/sfx/main-click.mp3
+assets/audio/sfx/ocean-action.mp3
+assets/audio/sfx/secondary.mp3
+assets/audio/sfx/orbit-project.mp3
+assets/audio/sfx/start-strong.mp3
+assets/audio/music/intro/significance.mp3
+assets/audio/music/playlist/*.mp3
+assets/audio/music/playlist.json
+tools/build-playlist.js
+```
+
+La playlist es estática y se genera desde la carpeta de canciones. Para añadir
+una canción:
+
+1. Copia el `.mp3` en `assets/audio/music/playlist/` con un nombre ASCII
+   (minúsculas, sin espacios ni tildes).
+2. Ejecuta:
+
+```powershell
+node tools/build-playlist.js
+```
+
+El script lee la carpeta, limpia los títulos a partir del nombre del archivo y
+reescribe `assets/audio/music/playlist.json`. No hay dependencias que instalar.
 
 ## Probar en local
 

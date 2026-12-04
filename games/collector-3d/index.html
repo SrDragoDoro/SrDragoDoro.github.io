@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DragoDoro · Colección 3D</title>
   <meta name="description" content="Juego simple en 3D con Three.js: recolecta esferas, evita los obstáculos.">
+  <link rel="stylesheet" href="../../css/nier.css">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #05070f; color: #e9edfb; font-family: Inter, system-ui, sans-serif; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--nier-ink-deep); color: var(--nier-light); font-family: var(--nier-font-sans); }
     canvas { display: block; width: 100%; height: 100%; }
 
     #ui {
@@ -16,34 +17,34 @@
     }
     #hud { pointer-events: auto; text-align: right; }
     #hud .row { margin: 4px 0; font-size: 1.25rem; font-weight: 600; letter-spacing: .05em; }
-    #hud .value { color: #4BD8E8; }
+    #hud .value { color: var(--nier-accent); }
 
     #overlay {
-      position: absolute; inset: 0; background: rgba(10, 13, 24, .85);
+      position: absolute; inset: 0; background: var(--nier-ink-a92);
       display: grid; place-items: center; pointer-events: auto; z-index: 10;
-      text-align: center; border: 1px solid rgba(75, 216, 232, .3); backdrop-filter: blur(4px);
+      text-align: center; border: 1px solid var(--nier-line-a55); backdrop-filter: blur(4px);
     }
     #overlay.hidden { display: none; }
-    #overlay h1 { font-family: 'Space Grotesk', Impact, sans-serif; font-size: clamp(2rem, 8vw, 4rem); margin-bottom: 8px; color: #4BD8E8; letter-spacing: .04em; }
-    #overlay p { margin-bottom: 22px; font-size: 1.1rem; color: #b8c4d6; max-width: 340px; line-height: 1.5; }
-    #controls-kbd { margin-bottom: 24px; font-size: .9rem; color: #8aa0b8; letter-spacing: .02em; }
+    #overlay h1 { font-family: var(--nier-font-display); font-size: clamp(2rem, 8vw, 4rem); margin-bottom: 8px; color: var(--nier-light); letter-spacing: .08em; text-transform: uppercase; }
+    #overlay p { margin-bottom: 22px; font-size: 1.1rem; color: var(--nier-light-a72); max-width: 340px; line-height: 1.5; }
+    #controls-kbd { margin-bottom: 24px; font-size: .9rem; color: var(--nier-light-a72); letter-spacing: .02em; }
     #controls-kbd kbd {
-      display: inline-block; padding: 2px 8px; border: 1px solid #4BD8E8; border-radius: 4px;
-      background: #05070f; color: #4BD8E8; margin: 0 4px; font-family: monospace; font-size: .85rem;
+      display: inline-block; padding: 2px 8px; border: 1px solid var(--nier-line); border-radius: 0;
+      background: var(--nier-ink-deep); color: var(--nier-light); margin: 0 4px; font-family: var(--nier-font-mono); font-size: .85rem;
     }
     button {
       font-family: inherit; font-size: 1.1rem; font-weight: 600; padding: 12px 28px;
-      border: 1px solid #4BD8E8; border-radius: 6px; background: transparent; color: #4BD8E8;
-      cursor: pointer; transition: transform .1s, box-shadow .2s, background .2s;
+      border: 1px solid var(--nier-line); border-radius: 0; background: transparent; color: var(--nier-light);
+      cursor: pointer; transition: transform .1s, box-shadow .2s, background-color .2s, color .2s;
     }
-    button:hover { background: rgba(75, 216, 232, .12); box-shadow: 0 0 18px rgba(75, 216, 232, .25); }
+    button:hover { background: var(--nier-ink); color: var(--nier-light); box-shadow: none; }
     button:active { transform: translateY(1px); }
 
     a.back {
-      position: absolute; bottom: 24px; left: 24px; color: #8aa0b8; text-decoration: none;
+      position: absolute; bottom: 24px; left: 24px; color: var(--nier-light-a72); text-decoration: none;
       font-size: .9rem; display: inline-flex; align-items: center; gap: 6px;
     }
-    a.back:hover { color: #4BD8E8; }
+    a.back:hover { color: var(--nier-light); }
 
     @media (max-width: 600px) { #hud .row { font-size: 1rem; } button { font-size: 1rem; padding: 10px 22px; } }
   </style>
@@ -85,6 +86,9 @@
   <script type="module">
     import * as THREE from 'three';
 
+    const CSSV = getComputedStyle(document.documentElement);
+    const C = (name) => new THREE.Color(CSSV.getPropertyValue(name).trim());
+
     /* =========================================================================
        CONFIGURACIÓN
        ========================================================================= */
@@ -106,8 +110,8 @@
        ESCENA
        ========================================================================= */
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x05070f);
-    scene.fog = new THREE.FogExp2(0x05070f, 0.035);
+    scene.background = C('--nier-ink-deep');
+    scene.fog = new THREE.FogExp2(C('--nier-ink-deep'), 0.035);
 
     const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
     camera.position.set(0, CAMERA_HEIGHT, -CAMERA_DIST);
@@ -118,10 +122,10 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
 
-    const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+    const ambient = new THREE.AmbientLight(C('--nier-light'), 0.5);
     scene.add(ambient);
 
-    const sun = new THREE.DirectionalLight(0x4BD8E8, 1.2);
+    const sun = new THREE.DirectionalLight(C('--nier-line'), 1.2);
     sun.position.set(10, 20, 10);
     sun.castShadow = true;
     sun.shadow.camera.left = -25;
@@ -130,20 +134,20 @@
     sun.shadow.camera.bottom = -25;
     scene.add(sun);
 
-    const fill = new THREE.PointLight(0xff5c93, 0.6);
+    const fill = new THREE.PointLight(C('--nier-accent'), 0.6);
     fill.position.set(-12, 8, 12);
     scene.add(fill);
 
     // Suelo
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(200, 200),
-      new THREE.MeshStandardMaterial({ color: 0x121729, roughness: .9 })
+      new THREE.MeshStandardMaterial({ color: C('--nier-ink'), roughness: .9 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(200, 40, 0x4BD8E8, 0x1e2a3e);
+    const grid = new THREE.GridHelper(200, 40, C('--nier-line'), C('--nier-ink'));
     scene.add(grid);
 
     /* =========================================================================
@@ -151,7 +155,7 @@
        ========================================================================= */
     const player = new THREE.Mesh(
       new THREE.BoxGeometry(1.6, 1.6, 1.6),
-      new THREE.MeshStandardMaterial({ color: 0x4BD8E8, roughness: .4, metalness: .2 })
+      new THREE.MeshStandardMaterial({ color: C('--nier-bg-dark'), roughness: .4, metalness: .2 })
     );
     player.position.y = 0.8;
     player.castShadow = true;
@@ -173,7 +177,7 @@
       if (isObstacle) {
         const mesh = new THREE.Mesh(
           new THREE.BoxGeometry(1.8, 1.8, 1.8),
-          new THREE.MeshStandardMaterial({ color: 0xff5c93, roughness: .4 })
+          new THREE.MeshStandardMaterial({ color: C('--nier-accent'), roughness: .4 })
         );
         mesh.position.set(x, 0.9, z);
         mesh.castShadow = true;
@@ -182,7 +186,7 @@
       } else {
         const mesh = new THREE.Mesh(
           new THREE.SphereGeometry(0.7, 16, 16),
-          new THREE.MeshStandardMaterial({ color: 0xffc24b, roughness: .2, metalness: .6 })
+          new THREE.MeshStandardMaterial({ color: C('--nier-bg'), roughness: .2, metalness: .6 })
         );
         mesh.position.set(x, 0.7, z);
         mesh.castShadow = true;

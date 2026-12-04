@@ -5,7 +5,7 @@
 
 #ocean-intro button, #ocean-intro a,
 #ocean-back, #ocean-projects-btn,
-#ocean-panels, .ocean-panel,
+#ocean-panels, .ocean-marker__panel, .ocean-marker__compact,
 #ocean-card-backdrop button, #ocean-card-backdrop a,
 #ocean-list-backdrop button {
   box-sizing: border-box;
@@ -128,13 +128,20 @@
 .ocean-lang button:hover,
 .ocean-lang button.is-active { opacity: 1; color: var(--nier-ink-deep); }
 
-/* ── Recuadro de vista previa junto al proyecto ──────────────────────── */
+/* ── Marcador único: compacto de lejos, panel 16:9 de cerca ─────────── */
 #ocean-panels { position: fixed; inset: 0; z-index: 38; pointer-events: none; display: none; }
-.ocean-panel {
+.ocean-marker { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.ocean-marker__panel,
+.ocean-marker__compact {
   position: absolute;
-  display: none;
-  transform: translate(-50%, -50%) scale(.98);
-  width: 200px;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  transition: opacity .25s ease, transform .25s ease, visibility .25s;
+  will-change: opacity, transform;
+}
+.ocean-marker__panel {
+  width: var(--marker-w, 200px);
   padding: 0;
   border: 1px solid var(--nier-line);
   border-radius: 0;
@@ -142,22 +149,72 @@
   box-shadow: 0 4px 0 var(--nier-ink-a24);
   color: var(--nier-ink);
   text-align: left;
-  pointer-events: auto;
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .2s ease, transform .2s ease, visibility .2s;
+  transform: translate(-50%, -50%) scale(.96);
+  pointer-events: none;
 }
-.ocean-panel.is-dim { opacity: .2; }
-.ocean-panel:not(.is-oculto) {
-  display: block;
+.ocean-marker.is-near .ocean-marker__panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+.ocean-marker.is-far .ocean-marker__panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(.94);
+  pointer-events: none;
+}
+.ocean-marker.is-near.is-dim .ocean-marker__panel { opacity: .45; }
+.ocean-marker.is-selected .ocean-marker__panel { opacity: 1; }
+.ocean-marker__panel:hover { border-color: var(--nier-light); }
+.ocean-marker.is-selected .ocean-marker__panel { outline: 1px solid var(--nier-accent); outline-offset: 2px; }
+.ocean-marker.is-near.is-selected .ocean-marker__panel { opacity: 1; }
+
+.ocean-marker__compact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--nier-line);
+  background: var(--nier-ink-a78);
+  color: var(--nier-light);
+  font-family: var(--nier-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(.92);
+}
+.ocean-marker.is-far .ocean-marker__compact {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, -50%) scale(1);
 }
-.ocean-panel.is-oculto { display: none; }
-.ocean-panel:hover { border-color: var(--nier-light); }
-.ocean-panel__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--nier-ink-deep); }
+.ocean-marker.is-near .ocean-marker__compact {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(.92);
+}
+.ocean-marker.is-far.is-dim .ocean-marker__compact { opacity: .34; }
+.ocean-marker.is-far.is-primary .ocean-marker__compact { opacity: 1; }
+.ocean-marker.is-far.is-selected .ocean-marker__compact { opacity: 1; }
+.ocean-marker.is-selected .ocean-marker__compact {
+  border-color: var(--nier-accent);
+  color: var(--nier-light);
+  opacity: 1;
+  box-shadow: 0 0 0 1px var(--nier-accent-a45);
+}
+.ocean-marker__arrow { display: inline-block; font-size: 13px; line-height: 1; transform-origin: center; }
+.ocean-marker__num { font-weight: 700; }
+.ocean-marker__dist { color: var(--nier-light-a72); }
+.ocean-marker.is-selected .ocean-marker__dist { color: var(--nier-light); }
+
+.ocean-panel__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--nier-ink-deep); }
 .ocean-panel__media img,
 .ocean-panel__media video { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.3) saturate(.55) contrast(.96); }
 .ocean-panel__ph {
@@ -177,6 +234,88 @@
 }
 .ocean-panel__cap span:first-child { overflow: hidden; text-overflow: ellipsis; }
 .ocean-panel__cap i { font-style: normal; color: var(--nier-light-a72); }
+
+/* ── Brújula horizontal ──────────────────────────────────────────────── */
+#ocean-compass {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  z-index: 45;
+  width: min(680px, 52vw);
+  height: 37px;
+  transform: translateX(-50%);
+  border: 1px solid var(--nier-line);
+  background: var(--nier-ink-a68);
+  color: var(--nier-light);
+  overflow: hidden;
+  display: none;
+  pointer-events: none;
+}
+.ocean-compass__ticks,
+.ocean-compass__projects { position: absolute; inset: 0; }
+.ocean-compass__tick {
+  position: absolute;
+  bottom: 5px;
+  display: block;
+  width: 1px;
+  height: 5px;
+  background: var(--nier-line);
+  transform: translateX(-50%);
+}
+.ocean-compass__tick.is-mid { height: 8px; background: var(--nier-light-a48); }
+.ocean-compass__tick.is-cardinal {
+  bottom: 2px;
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: var(--nier-light);
+  font-family: var(--nier-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+}
+.ocean-compass__tick.is-cardinal::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 8px;
+  margin: 1px auto 0;
+  background: var(--nier-line);
+}
+.ocean-compass__project {
+  position: absolute;
+  top: 3px;
+  display: none;
+  transform: translateX(-50%);
+  color: var(--nier-light);
+  font-family: var(--nier-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  opacity: .42;
+}
+.ocean-compass__project.is-primary { opacity: 1; }
+.ocean-compass__project.is-selected { opacity: 1; }
+.ocean-compass__project i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 0 auto 2px;
+  border: 1px solid var(--nier-line);
+  background: var(--nier-line);
+}
+.ocean-compass__project.is-primary i { background: var(--nier-light); }
+.ocean-compass__project.is-selected i {
+  width: 9px;
+  height: 9px;
+  margin-bottom: 1px;
+  background: var(--nier-accent);
+  border-color: var(--nier-accent);
+  box-shadow: 0 0 0 1px var(--nier-accent-a45);
+}
+.ocean-compass__project.is-edge i { background: var(--nier-accent); border-color: var(--nier-accent); }
+.ocean-compass__project.is-selected b { color: var(--nier-accent); }
 
 #ocean-crosshair {
   position: fixed; left: 50%; top: 50%; z-index: 41;
@@ -211,6 +350,7 @@
   pointer-events: none;
 }
 #ocean-hint.is-on { opacity: 1; visibility: visible; }
+#ocean-hint:empty { display: none; }
 
 /* ── Ficha de proyecto ───────────────────────────────────────────────── */
 #ocean-card-backdrop {
@@ -280,12 +420,12 @@
 
 .ocean-card__content { display: grid; grid-template-columns: .9fr 1.1fr; flex: 1; min-height: 0; }
 .ocean-card__media {
-  position: relative; min-height: 360px; overflow: hidden;
+  position: relative; aspect-ratio: 16 / 9; align-self: start; overflow: hidden;
   border-right: 1px solid var(--nier-line);
   background: var(--nier-ink-deep);
 }
 .ocean-card__media video,
-.ocean-card__media img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; display: block; filter: sepia(.32) saturate(.55) contrast(.96); }
+.ocean-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.32) saturate(.55) contrast(.96); }
 .ocean-card__media::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(0deg, var(--nier-ink-a42), transparent 45%);
@@ -407,25 +547,25 @@
   position: fixed; left: 14px; bottom: 180px; z-index: 44; display: none;
   width: 172px; padding: 8px;
   border: 1px solid var(--nier-line); border-radius: 0;
-  background: var(--nier-bg-a85);
+  background: var(--nier-ink-a86);
 }
-#ocean-minimap { width: 100%; height: auto; display: block; }
+#ocean-minimap { position: static; width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; cursor: default; }
 .ocean-minimap__label {
   display: block; margin-top: 5px; text-align: center;
   font-family: var(--nier-font-mono); font-size: 9px; font-weight: 600;
-  letter-spacing: .22em; text-transform: uppercase; color: var(--nier-ink);
+  letter-spacing: .22em; text-transform: uppercase; color: var(--nier-light-a72);
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 820px) {
   .ocean-card { max-height: 94vh; }
   .ocean-card__content { grid-template-columns: 1fr; overflow-y: auto; }
-  .ocean-card__media { border-right: 0; border-bottom: 1px solid var(--nier-line); min-height: 200px; }
-  .ocean-card__media video, .ocean-card__media img { min-height: 200px; }
+  .ocean-card__media { border-right: 0; border-bottom: 1px solid var(--nier-line); }
   .ocean-card__body { overflow: visible; }
 }
 @media (max-width: 760px) {
   #ocean-back { padding: 8px 10px; font-size: 11px; }
+  #ocean-compass { top: 52px; width: calc(100vw - 120px); height: 36px; }
   #ocean-hint { bottom: 76px; max-width: calc(100vw - 150px); text-align: left; }
   .ocean-card__tabs { overflow-x: auto; padding: 0 8px; }
   .ocean-card__tabs span { padding: 0 9px; font-size: 10px; }

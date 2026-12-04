@@ -77,7 +77,7 @@ window.GD_DATA = {
 
   /* ── Proyectos / niveles ─────────────────────────────────────────────── */
   /*
-   * group:      'juegos' (sección Videojuegos) o 'creaciones' (Creaciones).
+   * category:   'games' o 'apps'. Añadir un objeto basta para que aparezca.
    * difficulty: 'normal' | 'harder' | 'insane' | 'demon'
    * bars:       las dos barras de progreso de la tarjeta.
    * patterns:   patrones de diseño / decisiones técnicas que se muestran en el modal.
@@ -87,9 +87,11 @@ window.GD_DATA = {
   projects: [
     {
       id: 'rescatadoros',
-      group: 'juegos',
+      category: 'games',
       name: 'Rescatadoros',
       engine: 'Unreal Engine 5.8 · C++',
+      genre: 'Aventura 3D',
+      role: 'Gameplay, sistemas y herramientas de editor',
       year: '2026',
       status: 'PROYECTO FINAL · UNREAL',
       difficulty: 'insane',
@@ -127,9 +129,11 @@ window.GD_DATA = {
     },
     {
       id: 'bookworm',
-      group: 'juegos',
+      category: 'games',
       name: 'Bookworm Adventure 2',
       engine: 'Unity 6 · URP 2D',
+      genre: 'Puzzle / palabras',
+      role: 'Programación y sistemas de combate',
       year: '2025 — 2026',
       status: 'EN DESARROLLO',
       difficulty: 'insane',
@@ -168,9 +172,11 @@ window.GD_DATA = {
     },
     {
       id: 'cursorrotator',
-      group: 'creaciones',
+      category: 'games',
       name: 'CursorRotator',
       engine: 'C# · .NET 10 · WinForms',
+      genre: 'Utilidad de escritorio',
+      role: 'Aplicación Windows y motor de partículas',
       year: '2026',
       status: 'PUBLICADO · v2.5.2',
       difficulty: 'harder',
@@ -203,9 +209,11 @@ window.GD_DATA = {
     },
     {
       id: 'doros',
-      group: 'juegos',
+      category: 'games',
       name: 'DorosLaInvasión',
       engine: 'Unity 6 · URP 2D',
+      genre: 'Plataformas 2D',
+      role: 'Programación, cámara y audio',
       year: '2025 — 2026',
       status: 'PROYECTO FINAL DE CURSO',
       difficulty: 'normal',
@@ -243,9 +251,11 @@ window.GD_DATA = {
     },
     {
       id: 'oopsmeinfecto',
-      group: 'juegos',
+      category: 'games',
       name: 'Oops, me infectó',
       engine: 'Game Jam · Unity',
+      genre: 'Arcade / game jam',
+      role: 'Prototipado, mecánicas y build',
       year: '2026',
       status: 'GAME JAM',
       award: '2° PUESTO · GAME JAM INTERNACIONAL 2026 · TECSUP × CANADORE',
@@ -283,9 +293,11 @@ window.GD_DATA = {
     },
     {
       id: 'portfolio',
-      group: 'creaciones',
+      category: 'games',
       name: 'Este portafolio',
       engine: 'HTML · CSS · JavaScript · Canvas',
+      genre: 'Sitio web / experiencia',
+      role: 'Diseño y programación front-end',
       year: '2026',
       status: 'EN LÍNEA',
       difficulty: 'harder',

@@ -1,4 +1,4 @@
-<a id="ocean-back" href="index.html" role="button">↤ VOLVER AL PORTAFOLIO</a>
+<a id="ocean-back" href="index.html" role="button" data-sfx="secondary">↤ VOLVER AL PORTAFOLIO</a>
 
 <div id="ocean-intro">
   <div class="ocean-intro__card">
@@ -11,13 +11,18 @@
     </p>
   </div>
   <div class="ocean-lang" role="group" aria-label="Idioma / Language">
-    <button type="button" data-lang="es" aria-pressed="true">ES</button>
-    <button type="button" data-lang="en" aria-pressed="false">EN</button>
-    <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+    <button type="button" data-lang="es" data-sfx="secondary" aria-pressed="true">ES</button>
+    <button type="button" data-lang="en" data-sfx="secondary" aria-pressed="false">EN</button>
+    <button type="button" data-lang="ja" data-sfx="secondary" aria-pressed="false">日本語</button>
   </div>
 </div>
 
 <div id="ocean-panels" aria-hidden="true"></div>
+<div id="ocean-waypoints" aria-hidden="true"></div>
+<div id="ocean-compass" aria-hidden="true">
+  <div class="ocean-compass__ticks" id="ocean-compass-ticks"></div>
+  <div class="ocean-compass__projects" id="ocean-compass-projects"></div>
+</div>
 <div id="ocean-crosshair" aria-hidden="true"></div>
 <div id="ocean-hint" role="status" aria-live="polite"></div>
 
@@ -26,43 +31,13 @@
   <span class="ocean-minimap__label" id="ocean-map-label">MAPA</span>
 </div>
 
-<button id="ocean-projects-btn" type="button" aria-label="Ver lista de proyectos">◇ Proyectos</button>
+<button id="ocean-projects-btn" type="button" aria-label="Ver lista de proyectos" data-sfx="secondary">Proyectos</button>
 
-<div id="ocean-card-backdrop" role="dialog" aria-modal="true" aria-labelledby="ocean-card-title">
-  <div class="ocean-card" id="ocean-card">
-    <div class="ocean-card__tabs">
-      <span>MAP</span><span>ITEMS</span><span>DATA</span><span class="is-active">STATUS</span><span>SYSTEM</span>
-    </div>
-    <div class="ocean-card__titlebar">
-      <div class="ocean-card__titleblock">
-        <p class="ocean-card__kicker" id="ocean-card-kicker"></p>
-        <h2 class="ocean-card__title" id="ocean-card-title"></h2>
-      </div>
-      <span class="ocean-card__code" id="ocean-card-code"></span>
-      <button class="ocean-card__close" id="ocean-card-close" type="button" aria-label="Cerrar ficha">×</button>
-    </div>
-    <div class="ocean-card__content">
-      <div class="ocean-card__media" id="ocean-card-media"></div>
-      <div class="ocean-card__body">
-        <div class="ocean-card__panelhead" id="ocean-card-status">STATUS</div>
-        <dl class="ocean-card__rows" id="ocean-card-rows"></dl>
-        <p class="ocean-card__summary" id="ocean-card-summary"></p>
-        <p class="ocean-card__desc" id="ocean-card-desc" style="display:none"></p>
-        <div class="ocean-card__sectionhead" id="ocean-card-tech-label"></div>
-        <div class="ocean-card__tags" id="ocean-card-tags"></div>
-        <div class="ocean-card__actions" id="ocean-card-actions"></div>
-      </div>
-    </div>
-    <div class="ocean-card__footer">
-      <span id="ocean-card-select">Seleccionar elemento.</span>
-      <span class="ocean-card__keys"><kbd>Esc</kbd> <span id="ocean-card-back">Volver</span> · <kbd>Enter</kbd> <span id="ocean-card-confirm">Confirmar</span></span>
-    </div>
-  </div>
-</div>
+<div id="ocean-card-backdrop"></div>
 
 <div id="ocean-list-backdrop" role="dialog" aria-modal="true" aria-labelledby="ocean-list-title">
   <div class="ocean-list">
-    <div class="ocean-list__topbar"><span>DATA</span><button class="ocean-list__close" id="ocean-list-close" type="button" aria-label="Cerrar">×</button></div>
+    <div class="ocean-list__topbar"><span></span><button class="ocean-list__close" id="ocean-list-close" type="button" aria-label="Cerrar">×</button></div>
     <h2 id="ocean-list-title">Proyectos</h2>
     <div class="ocean-list__grid" id="ocean-list-grid"></div>
     <div class="ocean-list__footer"><span>Seleccionar elemento.</span><span><kbd>Esc</kbd> Volver</span></div>

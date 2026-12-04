@@ -19,6 +19,7 @@
   --nier-font-display: 'Rajdhani', 'Oswald', 'Arial Narrow', sans-serif;
   --nier-font-sans:    'Rajdhani', 'Oswald', 'Segoe UI', sans-serif;
   --nier-font-mono:    'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  --nier-font-ja:      'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'YuGothic', 'Noto Sans JP', 'Meiryo', sans-serif;
 
   /* Alfa sobre fondo oscuro */
   --nier-ink-a04: color-mix(in srgb, var(--nier-ink-deep) 4%, transparent);

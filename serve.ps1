@@ -20,7 +20,8 @@ $mimes = @{
   '.js'   = 'text/javascript; charset=utf-8'; '.svg' = 'image/svg+xml'
   '.webp' = 'image/webp'; '.mp4' = 'video/mp4'; '.png' = 'image/png'
   '.jpg'  = 'image/jpeg'; '.gif' = 'image/gif'; '.json' = 'application/json'
-  '.pdf'  = 'application/pdf'
+  '.pdf'  = 'application/pdf'; '.mp3' = 'audio/mpeg'; '.ogg' = 'audio/ogg'
+  '.wav'  = 'audio/wav'; '.m4a' = 'audio/mp4'
 }
 
 while ($listener.IsListening) {

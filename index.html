@@ -15,8 +15,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/nier.css">
 <link rel="stylesheet" href="css/portfolio.css">
+<link rel="stylesheet" href="css/audio-player.css">
+<link rel="stylesheet" href="css/nier-panel.css">
 </head>
 <body>
+<div class="lang-gate" id="lang-gate" hidden aria-labelledby="lang-gate-title">
+  <div class="lang-gate__inner">
+    <h1 class="lang-gate__title" id="lang-gate-title">SELECCIÓN DE IDIOMA</h1>
+    <div class="lang-gate__list" role="listbox" aria-labelledby="lang-gate-title">
+      <button class="lang-gate__lang is-selected" type="button" data-gate-lang="es" data-sfx="secondary" role="option" aria-selected="true"><span class="lang-gate__mark" aria-hidden="true"></span><span>ESPAÑOL</span></button>
+      <button class="lang-gate__lang" type="button" data-gate-lang="en" data-sfx="secondary" role="option" aria-selected="false"><span class="lang-gate__mark" aria-hidden="true"></span><span>ENGLISH</span></button>
+      <button class="lang-gate__lang" type="button" data-gate-lang="ja" data-sfx="secondary" role="option" aria-selected="false"><span class="lang-gate__mark" aria-hidden="true"></span><span lang="ja">日本語</span></button>
+    </div>
+  </div>
+  <p class="lang-gate__hint" id="lang-gate-hint"><kbd>↑</kbd> <kbd>↓</kbd> elegir · <kbd>Enter</kbd> confirmar</p>
+</div>
+
+<div class="lang-confirm" id="lang-confirm" hidden role="presentation">
+  <div class="lang-dialog" id="lang-dialog" role="dialog" aria-modal="true" aria-labelledby="lang-dialog-title" aria-describedby="lang-dialog-question">
+    <div class="lang-dialog__bar" id="lang-dialog-bar">
+      <span class="lang-dialog__mark" aria-hidden="true"></span>
+      <span id="lang-dialog-title">CONFIRMAR IDIOMA</span>
+    </div>
+    <div class="lang-dialog__body">
+      <p class="lang-dialog__question" id="lang-dialog-question">¿Confirmar idioma: Español?</p>
+      <div class="lang-dialog__actions">
+        <button class="lang-dialog__btn" id="lang-yes" type="button" data-sfx="secondary">Sí</button>
+        <button class="lang-dialog__btn" id="lang-no" type="button" data-sfx="secondary">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="app intro-phase" id="app" data-state="0">
 
   <!-- FASE 1 · BIENVENIDO -->
@@ -28,8 +58,8 @@
       <p class="intro__sub">GAMEPLAY &amp; SYSTEMS PROGRAMMER</p>
     </div>
     <button class="intro__enter" id="intro-enter" type="button">
-      <span data-i18n="introScroll">DESLIZA PARA ENTRAR</span>
-      <i aria-hidden="true">↓</i>
+      <span data-i18n="welcomeContinue">CONTINUAR</span>
+      <i aria-hidden="true">→</i>
     </button>
   </section>
 
@@ -37,8 +67,21 @@
   <canvas class="sky" id="sky" aria-hidden="true"></canvas>
   <div class="atmosphere" aria-hidden="true"></div>
 
+  <div class="category-select" id="category-select" aria-label="Categorías de proyectos">
+    <button class="category-btn" type="button" data-category="games" data-sfx="secondary">
+      <span class="category-btn__mark" aria-hidden="true"></span>
+      <span data-i18n="navGames">JUEGOS</span>
+    </button>
+    <button class="category-btn" type="button" data-category="apps" data-sfx="secondary">
+      <span class="category-btn__mark" aria-hidden="true"></span>
+      <span data-i18n="navApps">APPS</span>
+    </button>
+  </div>
+  <button class="orbit-back" id="orbit-back" type="button" data-i18n="back" data-sfx="secondary">‹ VOLVER</button>
+  <p class="orbit-empty" id="orbit-empty" data-i18n="comingSoon">PRÓXIMAMENTE</p>
+
   <div class="moon-system" id="moon-system" aria-label="Proyectos en órbita">
-    <div class="orbit orbit--games" aria-hidden="true"></div>
+    <div class="orbit orbit--ring" aria-hidden="true"></div>
     <div class="moon" aria-hidden="true">
       <div class="moon__surface">
         <span class="moon__crater moon__crater--a"></span>
@@ -52,11 +95,11 @@
     <div class="orbits" id="orbits"></div>
     <div class="orbit-hud" aria-hidden="true">
       <span class="orbit-hud__line"></span>
-      <span id="orbit-mode">ÓRBITA · INICIO</span>
+      <span id="orbit-mode">SELECCIONA CATEGORÍA</span>
     </div>
   </div>
 
-  <a class="ocean" id="ocean" href="oceano.html" aria-label="Entrar al océano">
+  <a class="ocean" id="ocean" href="oceano.html" aria-label="Entrar al océano" data-sfx="secondary">
     <canvas class="ocean__canvas" id="ocean-canvas" aria-hidden="true"></canvas>
     <span class="ocean__glow" aria-hidden="true"></span>
     <span class="ocean__cta" data-i18n="heroOcean">Entrar al océano</span>
@@ -64,24 +107,24 @@
   </a>
 
   <header class="nav" id="nav">
-    <a class="brand" href="#inicio" data-state-link="0" aria-label="Sr. DragoDoro, inicio">
-      <img src="img/icono.png" alt="" width="30" height="30">
-      <span>SR.<b>DRAGODORO</b></span>
-    </a>
+    <span class="brand">SR.<b>DRAGODORO</b></span>
     <nav class="nav__links" id="nav-links" aria-label="Secciones">
-      <button type="button" data-state="0" data-i18n="navInicio">INICIO</button>
-      <button type="button" data-state="1" data-i18n="navGames">VIDEOJUEGOS</button>
-      <button type="button" data-state="2" data-i18n="navCreations">CREACIONES</button>
-      <button type="button" data-state="3" data-i18n="navAbout">SOBRE MÍ</button>
+      <button type="button" data-state="3" data-i18n="navAbout" data-sfx="secondary">SOBRE MÍ</button>
     </nav>
     <div class="nav__tools">
-      <div class="lang-switch" role="group" aria-label="ES / EN">
-        <button type="button" data-lang="es">ES</button>
-        <button type="button" data-lang="en">EN</button>
+      <div class="lang-select" id="lang-select">
+        <button class="lang-select__toggle" id="lang-toggle" type="button" data-sfx="secondary"
+          aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-list" aria-label="Idioma: ES">
+          <span id="lang-current">ES</span>
+          <span class="lang-select__caret" aria-hidden="true">▾</span>
+        </button>
+        <ul class="lang-select__list" id="lang-list" role="listbox" aria-label="Idioma" hidden>
+          <li class="lang-select__option is-selected" role="option" data-lang="es" data-sfx="secondary" aria-selected="true" tabindex="-1"><span class="lang-select__mark" aria-hidden="true"></span>ES</li>
+          <li class="lang-select__option" role="option" data-lang="en" data-sfx="secondary" aria-selected="false" tabindex="-1"><span class="lang-select__mark" aria-hidden="true"></span>EN</li>
+          <li class="lang-select__option" role="option" data-lang="ja" data-sfx="secondary" aria-selected="false" tabindex="-1"><span class="lang-select__mark" aria-hidden="true"></span>日本語</li>
+        </ul>
       </div>
-      <a class="nav__ocean" href="oceano.html" aria-label="El océano"><span aria-hidden="true">◈</span> <span data-i18n="navOcean">EL OCÉANO</span></a>
-      <a class="nav__cv" href="cv/DragoDoro-CV.pdf" download data-i18n="navCv">CV</a>
-      <button class="nav__menu" id="nav-menu" type="button" aria-label="Abrir menú" aria-controls="nav-links" aria-expanded="false"><span></span></button>
+      <a class="nav__cv" href="cv/DragoDoro-CV.pdf" download data-i18n="navCv" data-sfx="secondary">CV</a>
     </div>
   </header>
 
@@ -143,6 +186,8 @@
 
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
+<script src="js/nier-panel.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/portfolio.js"></script>
 </body>
 </html>
