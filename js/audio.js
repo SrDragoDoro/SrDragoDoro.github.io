@@ -45,7 +45,11 @@
 
   var I18N = window.I18N;
   var lang = 'es';
+  var urlState = readUrlState();
   var state = loadState();
+  clearAudioParam();
+  var userActivated = false;
+  var lastHoverSoundAt = 0;
   var ctx = null;
   var musicGain = null;
   var introBuffer = null;
@@ -70,6 +74,7 @@
   var active = -1;
   var currentFile = null;
   var currentTitle = '';
+  var pendingSeek = 0;
   var fadeTimer = 0;
   var fadeToken = 0;
   var nearEnd = [false, false];
@@ -106,6 +111,22 @@
   function writeHandoff(value) {
     try { window.name = HANDOFF_KEY + JSON.stringify(value); } catch (e) {}
   }
+  function readUrlState() {
+    try {
+      var raw = new URLSearchParams(window.location.search).get('audio');
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function clearAudioParam() {
+    try {
+      var url = new URL(window.location.href);
+      if (!url.searchParams.has('audio')) return;
+      url.searchParams.delete('audio');
+      window.history.replaceState(null, '', url.toString());
+    } catch (e) {}
+  }
   function readMuted() {
     try { return window.sessionStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
   }
@@ -113,9 +134,9 @@
     try { window.sessionStorage.setItem(MUTE_KEY, value ? '1' : '0'); } catch (e) {}
   }
   function loadState() {
-    // window.name viaja con la pestaña incluso entre file:// y distintos orígenes,
-    // así la canción y la posición sobreviven al cambio index ⇄ océano.
-    var saved = readHandoff() || readStorage() || {};
+    // Prioridad: URL (funciona incluso con file:// o pestañas nuevas), window.name
+    // (misma pestaña) y finalmente localStorage.
+    var saved = urlState || readHandoff() || readStorage() || {};
     var vol = typeof saved.volume === 'number' ? saved.volume : DEFAULT_VOLUME;
     return {
       volume: clamp(vol, 0, 1),
@@ -133,7 +154,11 @@
   function saveState() {
     if (state.mode === 'playlist' && active >= 0 && players[active] && players[active].el) {
       var el = players[active].el;
-      if (isFinite(el.currentTime)) state.position = Math.max(0, el.currentTime);
+      if (pendingSeek > 0 && (!isFinite(el.currentTime) || el.currentTime < 0.05)) {
+        state.position = pendingSeek;
+      } else if (isFinite(el.currentTime)) {
+        state.position = Math.max(0, el.currentTime);
+      }
     }
     writeStorage(state);
     writeHandoff(state);
@@ -207,14 +232,18 @@
       osc.stop(t + spec[3] + 0.03);
     });
   }
-  function playSfx(name) {
+  function playSfx(name, skipUnlock) {
     if (!name) return;
     name = SFX_ALIASES[name] || name;
     var def = SFX[name];
     var pool = sfxPools[name];
     if (!def || !pool) return;
     if (state.muted) return;
-    unlock();
+    if (skipUnlock) {
+      if (!userActivated) return;
+    } else {
+      unlock();
+    }
     if (sfxFailed[name]) { synthSfx(name); return; }
     var slot = null;
     for (var i = 0; i < pool.length; i++) {
@@ -281,7 +310,10 @@
     }
   }
   ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(function (eventName) {
-    document.addEventListener(eventName, unlock, { capture: true, passive: true });
+    document.addEventListener(eventName, function () {
+      userActivated = true;
+      unlock();
+    }, { capture: true, passive: true });
   });
 
   /* ── Ambiente de nado del océano ────────────────────────────────── */
@@ -603,6 +635,7 @@
   function startCrossfade(file, position) {
     var track = findTrack(file);
     if (!track) return false;
+    pendingSeek = Math.max(0, position || 0);
     settleFade();
     var oldIndex = active;
     var newIndex = oldIndex === 0 ? 1 : 0;
@@ -625,13 +658,14 @@
       if (began || token !== player.token) return;
       began = true;
       var pos = Math.max(0, position || 0);
+      pendingSeek = pos;
       if (pos > 0 && isFinite(player.el.duration)) {
         try { player.el.currentTime = Math.min(pos, Math.max(0, player.el.duration - 0.25)); } catch (e) {}
       }
       var promise = player.el.play();
       if (promise && promise.then) {
         promise.then(function () {
-          if (token === player.token) pendingPlaylist = false;
+          if (token === player.token) { pendingSeek = 0; pendingPlaylist = false; }
         }).catch(function (err) {
           if (token !== player.token) return;
           if (err && err.name === 'NotAllowedError') pendingPlaylist = true;
@@ -693,7 +727,7 @@
     var el = players[active].el;
     var promise = el.play();
     if (promise && promise.then) {
-      promise.then(function () { pendingPlaylist = false; }).catch(function (err) {
+      promise.then(function () { pendingSeek = 0; pendingPlaylist = false; }).catch(function (err) {
         if (err && err.name === 'NotAllowedError') pendingPlaylist = true;
         else onError(active);
       });
@@ -998,11 +1032,14 @@
 
   // Preselección: al entrar con el ratón en cualquier control suena BotónComún.
   document.addEventListener('pointerover', function (event) {
-    if (event.pointerType === 'touch') return;
+    if (event.pointerType === 'touch' || !userActivated) return;
     var el = closestMatch(event.target, 'button, a[href], [role="option"]');
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
     if (el.contains(event.relatedTarget)) return;
-    playSfx('main');
+    var now = performance.now();
+    if (now - lastHoverSoundAt < 80) return;
+    lastHoverSoundAt = now;
+    playSfx('main', true);
   }, true);
 
   /* ── Persistencia / visibilidad ─────────────────────────────────── */

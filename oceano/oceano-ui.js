@@ -762,6 +762,14 @@
   if (backLink) {
     backLink.addEventListener('click', function () {
       try { window.sessionStorage.setItem('sdg-return', '1'); } catch (e) {}
+      if (window.GDAudio) {
+        try {
+          window.GDAudio.saveState();
+          var url = new URL(backLink.href, window.location.href);
+          url.searchParams.set('audio', JSON.stringify(window.GDAudio.getState()));
+          backLink.href = url.toString();
+        } catch (e) {}
+      }
     });
   }
 

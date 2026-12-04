@@ -1784,6 +1784,15 @@
     });
 
     if (ocean) {
+      ocean.addEventListener('click', function () {
+        if (!window.GDAudio) return;
+        try {
+          window.GDAudio.saveState();
+          var url = new URL(ocean.href, window.location.href);
+          url.searchParams.set('audio', JSON.stringify(window.GDAudio.getState()));
+          ocean.href = url.toString();
+        } catch (e) {}
+      });
       ocean.addEventListener('pointerenter', function () { oceanTideTarget = 1; });
       ocean.addEventListener('pointerleave', function () { oceanTideTarget = 0; });
       ocean.addEventListener('pointermove', function (event) {
