@@ -85,8 +85,6 @@
   var oceanLeft = 0;
   var lastRingW = 0;
   var lastRingH = 0;
-  var oceanStaticDirty = true;
-  var oceanStaticDrawn = false;
   var moonLeft = 0;
   var moonTop = 0;
   var moonW = 0;
@@ -525,7 +523,6 @@
       categoryTarget = 0;
     }
     app.setAttribute('data-state', String(next));
-    oceanStaticDirty = true;
     closeOrbPreview(true);
     hoveredOrb = null;
     orbitPaused = false;
@@ -1418,7 +1415,6 @@
       oceanH = ocean.clientHeight;
       oceanLeft = ocean.getBoundingClientRect().left;
     }
-    oceanStaticDirty = true;
   }
 
   function resizeCanvases() {
@@ -1702,16 +1698,9 @@
     var w = window.innerWidth, h = window.innerHeight;
     var orbsActive = !!activeCategory && stateIndex !== 3 &&
       !projectModal.open && !reelModal.open;
-    if (orbsActive) {
-      updateOrbs(dt);
-      drawOcean(now);
-      oceanStaticDrawn = true;
-    } else if (!oceanStaticDrawn || oceanStaticDirty) {
-      // Un único frame estático del mar cuando no hay orbes visibles.
-      drawOcean(now);
-      oceanStaticDrawn = true;
-      oceanStaticDirty = false;
-    }
+    if (orbsActive) updateOrbs(dt);
+    // El mar se anima siempre en la vista principal; solo se pausa con un modal abierto.
+    if (!projectModal.open && !reelModal.open) drawOcean(now);
     drawStarfield(skyCtx, w, h, mainStars, mainLinks, reduceMotion ? 0 : now / 1000, false);
     if (phase === 'intro') {
       drawStarfield(introCtx, w, h, introStars, introLinks, reduceMotion ? 0 : now / 1000, true);
@@ -2396,7 +2385,6 @@
     if (window.ResizeObserver && ocean) {
       new ResizeObserver(function () {
         measureLayout();
-        oceanStaticDirty = true;
       }).observe(ocean);
     }
     bindEvents();
