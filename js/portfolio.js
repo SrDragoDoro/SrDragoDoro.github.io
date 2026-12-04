@@ -284,6 +284,8 @@
     if (langNo) langNo.addEventListener('click', function () { confirmLanguageNo(false); });
     if (langConfirm) {
       langConfirm.addEventListener('keydown', function (event) {
+        var first = langYes;
+        var second = langNo;
         if (event.key === 'Escape') {
           event.preventDefault();
           event.stopPropagation();
@@ -291,14 +293,18 @@
         } else if (event.key === 'Enter') {
           event.preventDefault();
           event.stopPropagation();
-          confirmLanguageYes(true);
+          if (document.activeElement === second) confirmLanguageNo(true);
+          else confirmLanguageYes(true);
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!first || !second) return;
+          (document.activeElement === first ? second : first).focus();
+          if (window.GDAudio) window.GDAudio.playSfx('main');
         } else if (event.key === 'Tab') {
           event.preventDefault();
-          var first = langYes;
-          var second = langNo;
           if (!first || !second) return;
-          if (document.activeElement === first) second.focus();
-          else first.focus();
+          (document.activeElement === first ? second : first).focus();
         }
       });
     }
@@ -432,7 +438,11 @@
     updateOrbitMode();
     $$('.project-orb').forEach(function (orb) {
       var project = (DATA.projects || []).filter(function (p) { return p.id === orb.getAttribute('data-project'); })[0];
-      if (project) orb.setAttribute('aria-label', project.name + ' · ' + categoryLabel(project));
+      if (!project) return;
+      var award = tp(project, 'award', project.award);
+      orb.setAttribute('aria-label', project.name + ' · ' + categoryLabel(project) + (award ? ' · ' + award : ''));
+      var awardEl = orb.querySelector('.project-orb__strip-award');
+      if (awardEl) awardEl.textContent = award || '';
     });
   }
 
@@ -590,21 +600,21 @@
     var projects = DATA.projects || [];
     var ordered = projects.slice();
 
-    ordered.forEach(function (project, index) {
+    ordered.forEach(function (project) {
+      var award = tp(project, 'award', project.award);
       var node = document.createElement('button');
       node.type = 'button';
-      node.className = 'project-orb' + (project.award ? ' project-orb--award' : '');
+      node.className = 'project-orb' + (award ? ' project-orb--award' : '');
       node.setAttribute('data-project', project.id);
       node.setAttribute('data-category', project.category || 'games');
       node.setAttribute('data-sfx', 'orbit');
-      node.setAttribute('aria-label', project.name + ' · ' + categoryLabel(project) + (project.award ? ' · ' + project.award : ''));
+      node.setAttribute('aria-label', project.name + ' · ' + categoryLabel(project) + (award ? ' · ' + award : ''));
       node.innerHTML =
         '<span class="project-orb__disc">' + orbMediaHtml(project) + '</span>' +
-        '<span class="project-orb__id">' + pad(index + 1) + '</span>' +
-        (project.award ? '<span class="project-orb__award">2°</span>' : '') +
+        (award ? '<span class="project-orb__award">2°</span>' : '') +
         '<span class="project-orb__strip">' +
           '<span class="project-orb__strip-name">' + esc(project.name) + '</span>' +
-          (project.award ? '<span class="project-orb__strip-award">' + esc(project.award) + '</span>' : '') +
+          (award ? '<span class="project-orb__strip-award">' + esc(award) + '</span>' : '') +
         '</span>';
 
       node.addEventListener('pointerenter', function () { orbitPaused = true; });

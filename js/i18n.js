@@ -50,7 +50,7 @@ window.I18N = (function () {
         audioPlayer: 'Reproductor de música', audioMute: 'Silenciar todo el audio',
         audioUnmute: 'Activar el audio', audioPrev: 'Canción anterior', audioNext: 'Canción siguiente',
         audioVolume: 'Volumen de la música', audioNoTrack: 'Sin canción', audioLoading: 'Cargando…',
-        langTitle: 'SELECCIÓN DE IDIOMA', langHint: '↑ ↓ elegir · Enter confirmar',
+        langTitle: 'SELECCIÓN DE IDIOMA', langHint: 'elegir · Enter confirmar',
         langDialogTitle: 'CONFIRMAR IDIOMA', langConfirm: '¿Confirmar idioma: {lang}?',
         langYes: 'Sí', langNo: 'No'
       },
@@ -123,7 +123,7 @@ window.I18N = (function () {
         audioPlayer: 'Music player', audioMute: 'Mute all audio',
         audioUnmute: 'Unmute audio', audioPrev: 'Previous track', audioNext: 'Next track',
         audioVolume: 'Music volume', audioNoTrack: 'No track', audioLoading: 'Loading…',
-        langTitle: 'LANGUAGE SELECTION', langHint: '↑ ↓ select · Enter confirm',
+        langTitle: 'LANGUAGE SELECTION', langHint: 'select · Enter confirm',
         langDialogTitle: 'CONFIRM LANGUAGE', langConfirm: 'Confirm language: {lang}?',
         langYes: 'Yes', langNo: 'No'
       },
@@ -178,6 +178,7 @@ window.I18N = (function () {
         },
         oopsmeinfecto: {
           status: 'GAME JAM',
+          award: '2ND PLACE · INTERNATIONAL GAME JAM 2026 · TECSUP × CANADORE',
           genre: 'Arcade / game jam',
           role: 'Prototyping, mechanics and build',
           patterns: [
@@ -280,7 +281,7 @@ window.I18N = (function () {
         audioPlayer: '音楽プレーヤー', audioMute: 'すべての音を消す',
         audioUnmute: '音を出す', audioPrev: '前の曲', audioNext: '次の曲',
         audioVolume: '音楽の音量', audioNoTrack: '曲がありません', audioLoading: '読み込み中…',
-        langTitle: 'LANGUAGE SELECTION', langHint: '↑ ↓ 選択 · Enter 決定',
+        langTitle: 'LANGUAGE SELECTION', langHint: '選択 · Enter 決定',
         langDialogTitle: '言語の確認', langConfirm: '言語を{lang}に設定しますか？',
         langYes: 'はい', langNo: 'いいえ'
       },
@@ -335,6 +336,7 @@ window.I18N = (function () {
         },
         oopsmeinfecto: {
           status: 'ゲームジャム',
+          award: '第2位 · 国際ゲームジャム 2026 · TECSUP × CANADORE',
           genre: 'アーケード / ゲームジャム',
           role: 'プロトタイピング、メカニクス、ビルド',
           patterns: [

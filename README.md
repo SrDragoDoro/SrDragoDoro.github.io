@@ -130,6 +130,10 @@ las pestañas de su ficha. Si una categoría no tiene proyectos se muestra
 
 Las traducciones están en `js/i18n.js`.
 
+Para añadir un proyecto completo a la órbita y al océano, incluidos medios,
+traducciones, poses, sonidos y panel de detalle, sigue la guía detallada:
+**[`GUIA_AGREGAR_PROYECTOS.md`](GUIA_AGREGAR_PROYECTOS.md)**.
+
 ## Audio
 
 Los sonidos y la música viven dentro del repositorio, con rutas relativas:

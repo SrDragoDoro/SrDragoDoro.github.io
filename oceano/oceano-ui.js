@@ -9,8 +9,8 @@
 (function () {
   'use strict';
 
-  var ORDER = ['bookworm', 'rescatadoros', 'doros', 'oopsmeinfecto', 'cursorrotator', 'portfolio'];
-  var ICONS = { bookworm: '▣', rescatadoros: '◈', doros: '▲', oopsmeinfecto: '◇', cursorrotator: '◉', portfolio: '◎' };
+  var ORDER = ['bookworm', 'rescatadoros', 'doros', 'oopsmeinfecto', 'cursorrotator'];
+  var ICONS = { bookworm: '▣', rescatadoros: '◈', doros: '▲', oopsmeinfecto: '◇', cursorrotator: '◉' };
 
   var I18N = window.I18N;
   var lang = normalizeLang(I18N ? I18N.getLang() : 'es');
@@ -832,7 +832,7 @@
     }
     if (navigationAllowed()) {
       var jump = keyToProject(e.code);
-      if (jump >= 0) {
+      if (jump >= 0 && jump < ORDER.length) {
         e.preventDefault();
         goToProject(jump);
         return;

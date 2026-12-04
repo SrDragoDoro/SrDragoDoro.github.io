@@ -799,19 +799,6 @@ img { display: block; max-width: 100%; }
   object-fit: cover;
   pointer-events: none;
 }
-.project-orb__id {
-  position: absolute;
-  left: 8px;
-  bottom: 6px;
-  z-index: 4;
-  color: var(--nier-light);
-  font-family: var(--nier-font-mono);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-shadow: 0 1px 2px var(--nier-ink-a78);
-  pointer-events: none;
-}
 .project-orb__media::after {
   content: '';
   position: absolute;
