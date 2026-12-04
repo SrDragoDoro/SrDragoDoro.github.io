@@ -1,275 +1,439 @@
 /* =============================================================================
- * oceano-ui.css — UI del océano (marcadores 3D, ficha de proyecto, intro)
- * Se carga DESPUÉS del CSS del motor de abyssal-garden, así que puede
- * sobreescribir sus estilos globales de button/a.
+ * oceano-ui.css — HUD y menús del océano con estética NieR: Automata
+ * Todos los colores salen de css/nier.css.
  * ========================================================================== */
 
-/* Reset de los estilos globales del motor para nuestra UI */
 #ocean-intro button, #ocean-intro a,
 #ocean-back, #ocean-projects-btn,
-#ocean-markers button,
+#ocean-panels, .ocean-panel,
 #ocean-card-backdrop button, #ocean-card-backdrop a,
 #ocean-list-backdrop button {
   box-sizing: border-box;
-  font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--nier-font-sans);
   text-transform: none;
   letter-spacing: normal;
 }
 
-/* ── Botón volver + botón proyectos ──────────────────────────────────── */
-#ocean-back {
-  position: fixed; top: 14px; left: 14px; z-index: 70;
-  padding: 10px 15px; border: 1px solid #14a9c4; border-radius: 8px;
-  background: rgba(3, 19, 28, 0.82); color: #e8fbff;
-  font-size: 13px; font-weight: 700; text-decoration: none;
-  backdrop-filter: blur(4px); transition: background .15s, transform .15s;
-}
-#ocean-back:hover { background: rgba(20, 169, 196, 0.18); transform: translateY(-1px); }
-
+/* ── Botones de escena ───────────────────────────────────────────────── */
+#ocean-back,
 #ocean-projects-btn {
-  position: fixed; right: 14px; bottom: 14px; z-index: 70;
-  display: none; align-items: center; gap: 6px;
-  padding: 10px 14px; border: 1px solid #14a9c4; border-radius: 8px;
-  background: rgba(3, 19, 28, 0.85); color: #e8fbff;
-  font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-  cursor: pointer; backdrop-filter: blur(4px); transition: background .15s, transform .15s;
+  position: fixed;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid var(--nier-line);
+  border-radius: 0;
+  background: var(--nier-bg);
+  color: var(--nier-ink);
+  font: 600 13px/1 var(--nier-font-sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s;
 }
-#ocean-projects-btn:hover { background: rgba(20, 169, 196, 0.18); transform: translateY(-1px); }
+#ocean-back { top: 14px; left: 14px; }
+#ocean-projects-btn { right: 14px; bottom: 14px; display: none; }
+#ocean-back:hover,
+#ocean-projects-btn:hover { background: var(--nier-ink); border-color: var(--nier-ink); color: var(--nier-light); }
 
-/* ── Presentación inicial ────────────────────────────────────────────── */
+/* ── Presentación inicial beige ──────────────────────────────────────── */
 #ocean-intro {
-  position: fixed; inset: 0; z-index: 90;
-  display: grid; place-items: center; text-align: center; padding: 4vmin;
-  background: radial-gradient(circle at center, #0b3a4d 0%, #03131c 75%);
-  transition: opacity .6s ease, visibility .6s ease;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 5vmin;
+  background: var(--nier-bg);
+  color: var(--nier-ink);
+  border-top: 10px solid var(--nier-ink);
+  border-bottom: 10px solid var(--nier-ink);
+  transition: opacity .5s ease, visibility .5s ease;
 }
 #ocean-intro.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-#ocean-intro .ocean-intro__card { max-width: 46em; }
+#ocean-intro .ocean-intro__card {
+  width: min(56em, 100%);
+  padding: clamp(22px, 4vmin, 46px);
+  border: 1px solid var(--nier-line);
+  background: color-mix(in srgb, var(--nier-bg-dark) 55%, transparent);
+  text-align: left;
+}
 #ocean-intro h1 {
-  margin: 0 0 1vmin; font: 900 clamp(38px, 9vmin, 76px)/1.05 system-ui, sans-serif;
-  letter-spacing: .04em; text-transform: uppercase;
-  background: linear-gradient(#fff 25%, #7ff3ff 60%, #14a9c4);
-  -webkit-background-clip: text; background-clip: text;
-  filter: drop-shadow(0 .06em .2em #000c);
+  margin: 0 0 1vmin;
+  color: var(--nier-ink-deep);
+  font: 700 clamp(40px, 8vmin, 80px)/.95 var(--nier-font-display);
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
-#ocean-intro p { margin: 0 auto 2.2vmin; max-width: 42em; color: #d7eef5; font-size: clamp(14px, 2.3vmin, 19px); line-height: 1.6; }
-#ocean-intro .ocean-tips { margin-top: 2.4vmin; color: #8fbccb; font-size: clamp(11px, 1.7vmin, 14px); line-height: 1.7; }
-#ocean-intro .ocean-tips b { color: #cdeef6; }
+#ocean-intro p {
+  margin: 0 0 2.2vmin;
+  max-width: 44em;
+  color: var(--nier-ink);
+  font-size: clamp(15px, 2.2vmin, 19px);
+  line-height: 1.55;
+}
+#ocean-intro .ocean-tips {
+  margin-top: 2.2vmin;
+  padding-top: 1.2vmin;
+  border-top: 1px solid var(--nier-line);
+  color: var(--nier-ink);
+  font-family: var(--nier-font-mono);
+  font-size: clamp(11px, 1.6vmin, 14px);
+  line-height: 1.7;
+  opacity: .82;
+}
+#ocean-intro .ocean-tips b { color: var(--nier-ink-deep); }
 #ocean-enter {
-  display: inline-flex; align-items: center; gap: .6em;
-  padding: 1em 1.8em; border: none; border-radius: .55em;
-  background: #14a9c4; color: #03131c; cursor: pointer;
-  font-size: clamp(15px, 2.4vmin, 18px); font-weight: 800;
-  letter-spacing: .1em; text-transform: uppercase;
-  box-shadow: 0 0 34px rgba(20, 169, 196, .4);
-  transition: transform .15s, filter .15s;
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  padding: 1em 1.8em;
+  border: 1px solid var(--nier-line);
+  border-radius: 0;
+  background: var(--nier-bg-dark);
+  color: var(--nier-ink);
+  font: 600 clamp(15px, 2.2vmin, 18px)/1 var(--nier-font-sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s;
 }
-#ocean-enter:hover { transform: translateY(-2px); filter: brightness(1.12); }
+#ocean-enter:hover { background: var(--nier-ink); border-color: var(--nier-ink); color: var(--nier-light); }
 
-/* Selector de idioma de la intro del océano (texto limpio, sin cajas) */
 .ocean-lang {
-  position: absolute; top: 2rem; right: 2rem; z-index: 5;
-  display: flex; align-items: center; gap: 1rem;
+  position: absolute;
+  top: 1.6rem;
+  right: 1.6rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
 }
 .ocean-lang button {
-  padding: 4px 2px; border: 0; background: none; color: #8fbccb;
-  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; font-weight: 700;
-  letter-spacing: 0.08em; cursor: pointer; opacity: 0.55;
-  transition: opacity 0.2s, color 0.2s;
+  padding: 5px 2px;
+  border: 0;
+  background: none;
+  color: var(--nier-ink);
+  font-family: var(--nier-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  cursor: pointer;
+  opacity: .55;
+  transition: opacity .2s, color .2s;
 }
-.ocean-lang button:hover, .ocean-lang button.is-active { opacity: 1; color: #eafcff; }
+.ocean-lang button:hover,
+.ocean-lang button.is-active { opacity: 1; color: var(--nier-ink-deep); }
 
-/* ── Marcadores anclados al mundo 3D ─────────────────────────────────── */
-#ocean-markers { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: none; }
-.ocean-orb {
-  position: absolute; display: none; flex-direction: column; align-items: center; justify-content: center;
-  padding: 0; margin: 0; transform: translate(-50%, -50%);
-  border: 2px solid #2aa7c4; border-radius: 50%;
-  background: radial-gradient(circle at 50% 38%, rgba(20, 169, 196, .38), rgba(3, 19, 28, .72) 72%);
-  color: #eafcff; cursor: pointer; pointer-events: auto; text-shadow: 0 0 8px #000;
-  box-shadow: 0 0 22px rgba(20, 169, 196, .35);
-  transition: border-color .2s, box-shadow .2s, background .2s;
+/* ── Recuadro de vista previa junto al proyecto ──────────────────────── */
+#ocean-panels { position: fixed; inset: 0; z-index: 38; pointer-events: none; display: none; }
+.ocean-panel {
+  position: absolute;
+  display: none;
+  transform: translate(-50%, -50%) scale(.98);
+  width: 200px;
+  padding: 0;
+  border: 1px solid var(--nier-line);
+  border-radius: 0;
+  background: var(--nier-bg);
+  box-shadow: 0 4px 0 var(--nier-ink-a24);
+  color: var(--nier-ink);
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, transform .2s ease, visibility .2s;
 }
-.ocean-orb__ico { font-size: calc(var(--orb-font, 12px) * 1.9); line-height: 1; margin-bottom: 2px; }
-.ocean-orb__name {
-  font-size: var(--orb-font, 12px); font-weight: 800; letter-spacing: .02em; text-transform: uppercase;
-  max-width: 92%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  line-height: 1.12;
+.ocean-panel.is-dim { opacity: .2; }
+.ocean-panel:not(.is-oculto) {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1);
 }
-#ocean-markers .ocean-orb:hover { transform: translate(-50%, -50%) scale(1.06); }
-#ocean-markers .ocean-orb:active { transform: translate(-50%, -50%) scale(.97); }
-.ocean-orb.is-target {
-  border-color: #aff7ff;
-  background: radial-gradient(circle at 50% 38%, rgba(127, 243, 255, .45), rgba(3, 19, 28, .8) 70%);
-  box-shadow: 0 0 42px rgba(127, 243, 255, .65), 0 0 14px rgba(20, 169, 196, .85);
-  transform: translate(-50%, -50%) scale(1.12);
+.ocean-panel.is-oculto { display: none; }
+.ocean-panel:hover { border-color: var(--nier-light); }
+.ocean-panel__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--nier-ink-deep); }
+.ocean-panel__media img,
+.ocean-panel__media video { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.3) saturate(.55) contrast(.96); }
+.ocean-panel__ph {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: var(--nier-ink-deep);
 }
-#ocean-markers .ocean-orb.is-target:hover { transform: translate(-50%, -50%) scale(1.15); }
+.ocean-panel__ph b { font: 700 22px/1 var(--nier-font-display); color: var(--nier-line); }
+.ocean-panel__ph span { font-family: var(--nier-font-mono); font-size: 8px; letter-spacing: .14em; text-transform: uppercase; color: var(--nier-light-a72); }
+.ocean-panel__cap {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 9px;
+  background: var(--nier-ink);
+  color: var(--nier-light);
+  font-family: var(--nier-font-mono);
+  font-size: 10px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; white-space: nowrap;
+}
+.ocean-panel__cap span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.ocean-panel__cap i { font-style: normal; color: var(--nier-light-a72); }
 
 #ocean-crosshair {
   position: fixed; left: 50%; top: 50%; z-index: 41;
-  width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
-  background: rgba(255, 255, 255, .75); box-shadow: 0 0 8px rgba(0, 0, 0, .85);
+  width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 0;
+  background: var(--nier-light);
+  box-shadow: 0 0 0 1px var(--nier-ink-a55);
   pointer-events: none; display: none;
 }
+
+/* ── Barra inferior de mensajes ──────────────────────────────────────── */
 #ocean-hint {
-  position: fixed; left: 50%; bottom: 13%; z-index: 42; transform: translateX(-50%);
-  padding: .55em 1.1em; border: 1px solid #2aa7c4; border-radius: .5em;
-  background: rgba(3, 19, 28, .88); color: #eafcff;
-  font-size: clamp(12px, 1.8vmin, 15px); font-weight: 700; white-space: nowrap;
-  opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none;
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 42;
+  transform: translateX(-50%);
+  max-width: min(860px, calc(100vw - 40px));
+  padding: 9px 16px;
+  border: 1px solid var(--nier-line);
+  border-radius: 0;
+  background: var(--nier-ink);
+  color: var(--nier-light);
+  font-family: var(--nier-font-mono);
+  font-size: clamp(11px, 1.6vmin, 14px);
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-align: center;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .15s;
+  pointer-events: none;
 }
 #ocean-hint.is-on { opacity: 1; visibility: visible; }
 
-/* ── Ficha de proyecto (estilo portafolio) ───────────────────────────── */
+/* ── Ficha de proyecto ───────────────────────────────────────────────── */
 #ocean-card-backdrop {
   position: fixed; inset: 0; z-index: 80; display: none;
   align-items: center; justify-content: center; padding: min(4vw, 40px);
-  background: rgba(3, 8, 16, .72); backdrop-filter: blur(8px);
+  background: var(--nier-ink-a78);
+  backdrop-filter: blur(8px);
 }
 #ocean-card-backdrop.is-open { display: flex; }
 
 .ocean-card {
-  --ink: #fdf3f3; --ink-soft: #e4cfcd; --muted: #b39a97;
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
-  position: relative; display: grid;
-  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
-  width: min(1100px, 94vw); max-height: 90vh; overflow: auto;
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-top: 2px solid var(--accent, #ff3b30);
-  border-radius: 16px;
-  background: #0b0b0f;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
-  color: var(--ink); font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif;
-  animation: oceanCardIn .4s var(--ease-out);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 94vw);
+  max-height: 92vh;
+  overflow: hidden;
+  border: 1px solid var(--nier-line);
+  border-radius: 0;
+  background: var(--nier-bg);
+  color: var(--nier-ink);
+  font-family: var(--nier-font-sans);
+  animation: oceanCardIn .3s cubic-bezier(.22, 1, .36, 1);
 }
-@keyframes oceanCardIn { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
-.ocean-card__close {
-  position: absolute; top: 12px; right: 12px; z-index: 6;
-  width: 36px; height: 36px; border-radius: 8px;
-  border: 0; background: none; color: var(--muted);
-  font-size: 20px; line-height: 1; cursor: pointer;
-}
-.ocean-card__close:hover { color: var(--accent, #ff3b30); background: rgba(255, 255, 255, .06); }
+@keyframes oceanCardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-.ocean-card__media { position: relative; min-height: 320px; overflow: hidden; background: #0d0d10; }
-.ocean-card__media video, .ocean-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ocean-card__media video { min-height: 320px; }
+.ocean-card__tabs {
+  display: flex; align-items: stretch; gap: 2px; min-height: 38px;
+  padding: 0 14px; border-bottom: 1px solid var(--nier-line);
+  background: var(--nier-bg-dark);
+  overflow: hidden;
+}
+.ocean-card__tabs span {
+  display: inline-flex; align-items: center; padding: 0 14px;
+  color: var(--nier-ink); font-family: var(--nier-font-mono); font-size: 11px;
+  font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .72;
+}
+.ocean-card__tabs span.is-active { background: var(--nier-ink); color: var(--nier-light); opacity: 1; }
+
+.ocean-card__titlebar {
+  display: flex; align-items: center; gap: 16px; padding: 14px 18px;
+  background: var(--nier-ink); color: var(--nier-light);
+  border-bottom: 1px solid var(--nier-line);
+}
+.ocean-card__titleblock { min-width: 0; }
+.ocean-card__kicker {
+  margin: 0 0 4px; color: var(--nier-light-a72);
+  font-family: var(--nier-font-mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+}
+.ocean-card__title {
+  margin: 0; color: var(--nier-light);
+  font-family: var(--nier-font-display); font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 700; line-height: .95; letter-spacing: .08em; text-transform: uppercase;
+}
+.ocean-card__code {
+  margin-left: auto; color: var(--nier-light-a72);
+  font-family: var(--nier-font-mono); font-size: 11px; letter-spacing: .12em; white-space: nowrap;
+}
+.ocean-card__close {
+  display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 auto;
+  border: 1px solid var(--nier-light-a48); border-radius: 0;
+  background: var(--nier-ink-deep); color: var(--nier-light); font-size: 20px; line-height: 1;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.ocean-card__close:hover { background: var(--nier-light); border-color: var(--nier-light); color: var(--nier-ink); }
+
+.ocean-card__content { display: grid; grid-template-columns: .9fr 1.1fr; flex: 1; min-height: 0; }
+.ocean-card__media {
+  position: relative; min-height: 360px; overflow: hidden;
+  border-right: 1px solid var(--nier-line);
+  background: var(--nier-ink-deep);
+}
+.ocean-card__media video,
+.ocean-card__media img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; display: block; filter: sepia(.32) saturate(.55) contrast(.96); }
 .ocean-card__media::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(0deg, rgba(0, 0, 0, .55), transparent 45%);
+  background: linear-gradient(0deg, var(--nier-ink-a42), transparent 45%);
 }
-.ocean-card__engine {
-  position: absolute; left: 14px; bottom: 14px; z-index: 4;
-  width: fit-content; max-width: calc(100% - 28px); padding: 4px 8px;
-  border: 0; border-radius: 4px; background: rgba(0, 0, 0, .45);
-  color: var(--muted);
-  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; font-weight: 600;
-  letter-spacing: .06em; backdrop-filter: blur(4px);
+.ocean-card__media-index {
+  position: absolute; left: 12px; top: 10px; z-index: 4;
+  color: var(--nier-light); font-family: var(--nier-font-mono); font-size: 12px;
+  font-weight: 700; letter-spacing: .1em;
+  text-shadow: 0 1px 2px var(--nier-ink-a78);
 }
-.ocean-card__ph {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  background: #0d0d10;
+.ocean-card__ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--nier-ink-deep); }
+.ocean-card__ph b { font: 700 clamp(40px, 5vw, 64px)/1 var(--nier-font-display); letter-spacing: -.04em; color: var(--nier-line); }
+.ocean-card__ph span { font-family: var(--nier-font-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--nier-light-a72); }
+
+.ocean-card__body {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  overflow-y: auto; padding: 18px; scrollbar-width: thin; scrollbar-color: var(--nier-line) transparent;
 }
-.ocean-card__ph b { font-size: clamp(40px, 5vw, 64px); font-weight: 900; letter-spacing: -.05em; color: var(--accent, #ff3b30); }
-.ocean-card__ph span { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
-
-.ocean-card__body { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: clamp(20px, 2.4vw, 30px); }
-.ocean-card__head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; }
-.ocean-card__headtxt { min-width: 0; }
-.ocean-card__kicker { margin: 0 0 6px; color: var(--accent, #ff3b30); font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.ocean-card__title { margin: 0; font-size: clamp(24px, 2.8vw, 34px); font-weight: 900; line-height: 1.04; letter-spacing: -.025em; }
-.ocean-card__summary { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-
-.ocean-card__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
-.ocean-card__links { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 16px; }
-.ocean-link, .ocean-resume { padding: 4px 0; border: 0; background: none; color: var(--muted); font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.ocean-link:hover, .ocean-resume:hover { color: var(--accent, #7ff3ff); }
-
-@media (max-width: 820px) {
-  .ocean-card { grid-template-columns: 1fr; max-height: 92vh; }
-  .ocean-card__media, .ocean-card__media video { min-height: 200px; }
+.ocean-card__panelhead,
+.ocean-card__sectionhead {
+  background: var(--nier-ink); color: var(--nier-light);
+  padding: 6px 10px; font-family: var(--nier-font-mono); font-size: 11px;
+  font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+}
+.ocean-card__rows { margin: 0; padding: 0; border: 1px solid var(--nier-line); background: var(--nier-bg); }
+.ocean-card__row {
+  display: flex; justify-content: space-between; gap: 12px; padding: 6px 9px;
+  border-bottom: 1px solid var(--nier-line);
+  font-family: var(--nier-font-mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase;
+}
+.ocean-card__row:last-child { border-bottom: 0; }
+.ocean-card__row dt { margin: 0; color: var(--nier-ink); opacity: .74; }
+.ocean-card__row dd { margin: 0; color: var(--nier-ink-deep); font-weight: 600; text-align: right; }
+.ocean-card__summary {
+  margin: 0; color: var(--nier-ink-deep); font-size: 17px; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ocean-card__desc { display: none; }
+.ocean-card__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ocean-card__tags span {
+  padding: 4px 8px; border: 1px solid var(--nier-line); background: var(--nier-bg-dark);
+  color: var(--nier-ink-deep); font-family: var(--nier-font-mono); font-size: 15px; font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.ocean-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.ocean-card__btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px;
+  border: 1px solid var(--nier-line); border-radius: 0;
+  background: var(--nier-ink); color: var(--nier-light);
+  font-family: var(--nier-font-mono); font-size: 12px; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.ocean-card__btn:hover { background: var(--nier-light); border-color: var(--nier-light); color: var(--nier-ink); }
+.ocean-card__btn--ghost { background: transparent; color: var(--nier-ink); }
+.ocean-card__btn--ghost:hover { background: var(--nier-ink); color: var(--nier-light); }
+.ocean-card__footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 8px 16px; border-top: 1px solid var(--nier-line);
+  background: var(--nier-ink); color: var(--nier-light);
+  font-family: var(--nier-font-mono); font-size: 11px; letter-spacing: .06em;
+}
+.ocean-card__keys { display: flex; align-items: center; gap: 8px; color: var(--nier-light-a72); }
+.ocean-card__keys kbd {
+  padding: 1px 7px; border: 1px solid var(--nier-light-a48); background: transparent;
+  color: var(--nier-light); font-family: var(--nier-font-mono); font-size: 10px; font-weight: 600;
 }
 
-/* ── Lista de proyectos (acceso secundario) ──────────────────────────── */
+/* ── Lista secundaria ────────────────────────────────────────────────── */
 #ocean-list-backdrop {
   position: fixed; inset: 0; z-index: 85; display: none;
   align-items: center; justify-content: center; padding: 4vmin;
-  background: rgba(3, 8, 16, .78); backdrop-filter: blur(6px);
+  background: var(--nier-ink-a78); backdrop-filter: blur(6px);
 }
 #ocean-list-backdrop.is-open { display: flex; }
 .ocean-list {
-  position: relative; width: min(760px, 92vw); max-height: 86vh; overflow: auto;
-  padding: 28px; border-radius: 18px; border: 2px solid rgba(255, 255, 255, .2);
-  background: linear-gradient(150deg, rgba(20, 30, 52, .98), rgba(6, 10, 19, .99)); color: #fdf3f3;
-  font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+  position: relative; width: min(780px, 92vw); max-height: 88vh; overflow: auto;
+  border: 1px solid var(--nier-line); border-radius: 0;
+  background: var(--nier-bg); color: var(--nier-ink);
+  font-family: var(--nier-font-sans);
 }
-.ocean-list h2 { margin: 0 0 18px; font-size: 26px; font-weight: 900; }
-.ocean-list__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ocean-list__topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px; background: var(--nier-ink); color: var(--nier-light);
+  font-family: var(--nier-font-mono); font-size: 11px; letter-spacing: .16em;
+}
+.ocean-list__close {
+  display: grid; place-items: center; width: 32px; height: 32px;
+  border: 1px solid var(--nier-light-a48); border-radius: 0; background: transparent;
+  color: var(--nier-light); font-size: 18px; cursor: pointer;
+}
+.ocean-list__close:hover { background: var(--nier-light); color: var(--nier-ink); }
+.ocean-list h2 {
+  margin: 0; padding: 14px 18px 10px;
+  color: var(--nier-ink-deep); font-family: var(--nier-font-display);
+  font-size: 34px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+}
+.ocean-list__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; padding: 0 18px 18px; background: var(--nier-line); }
 @media (max-width: 640px) { .ocean-list__grid { grid-template-columns: 1fr; } }
 .ocean-list__item {
-  display: flex; align-items: center; gap: 12px; padding: 14px;
-  border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .03);
-  color: #fdf3f3; cursor: pointer; text-align: left; font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; gap: 12px; padding: 13px 14px;
+  border: 0; border-radius: 0; background: var(--nier-bg); color: var(--nier-ink);
+  cursor: pointer; text-align: left; font-family: var(--nier-font-sans); font-size: 15px; font-weight: 600;
+  transition: background-color .15s, color .15s;
 }
-.ocean-list__item:hover { border-color: var(--accent, #ff3b30); background: rgba(255, 255, 255, .06); }
-.ocean-list__item .ico { font-size: 24px; line-height: 1; }
-.ocean-list__item small { display: block; margin-top: 2px; color: #b39a97; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; }
-.ocean-list__close {
-  position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, .3); background: rgba(6, 10, 19, .8); color: #fff;
-  font-size: 16px; cursor: pointer;
+.ocean-list__item:hover { background: var(--nier-ink); color: var(--nier-light); }
+.ocean-list__item .ico { font-size: 20px; line-height: 1; }
+.ocean-list__item small { display: block; margin-top: 2px; color: var(--nier-ink); opacity: .72; font-family: var(--nier-font-mono); font-size: 11px; }
+.ocean-list__item:hover small { color: var(--nier-light-a72); opacity: 1; }
+.ocean-list__footer {
+  display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px;
+  background: var(--nier-ink); color: var(--nier-light);
+  font-family: var(--nier-font-mono); font-size: 11px; letter-spacing: .06em;
 }
-.ocean-list__close:hover { border-color: #7ff3ff; color: #7ff3ff; }
+.ocean-list__footer kbd { padding: 1px 7px; border: 1px solid var(--nier-light-a48); font-family: var(--nier-font-mono); }
 
-/* ── Paneles flotantes de vista previa (anclados al mundo 3D) ────────── */
-#ocean-panels { position: fixed; inset: 0; z-index: 38; pointer-events: none; display: none; }
-.ocean-panel {
-  position: absolute; display: none; transform: translate(-50%, -50%) scale(.92);
-  width: 180px; border-radius: 10px; overflow: hidden; pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--panel-accent, #14a9c4) 70%, #ffffff 8%);
-  background: #070405; box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 18px rgba(20, 169, 196, .25);
-  opacity: 0; visibility: hidden;
-  transition: opacity .28s ease, transform .28s ease, visibility .28s;
-}
-.ocean-panel.is-dim { opacity: .12; transform: translate(-50%, -50%) scale(.92); }
-.ocean-panel:not(.is-oculto) { opacity: .96; visibility: visible; transform: translate(-50%, -50%) scale(1); }
-.ocean-panel.is-oculto { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(.85); }
-.ocean-panel__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #0a0709; }
-.ocean-panel__media img, .ocean-panel__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ocean-panel__ph {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--panel-accent, #14a9c4) 30%, transparent), transparent 66%), linear-gradient(160deg, #140a0d, #070405);
-}
-.ocean-panel__ph b { font: 900 22px/1 system-ui, sans-serif; color: var(--panel-accent, #14a9c4); }
-.ocean-panel__ph span { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 7px; letter-spacing: .12em; text-transform: uppercase; color: #8fbccb; }
-.ocean-panel__cap {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 5px 8px; background: rgba(3, 19, 28, .92);
-  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 9px; font-weight: 700; letter-spacing: .06em;
-  text-transform: uppercase; color: #eafcff; white-space: nowrap;
-}
-.ocean-panel__cap span:first-child { overflow: hidden; text-overflow: ellipsis; }
-.ocean-panel__cap i { font-style: normal; color: var(--panel-accent, #7ff3ff); }
-
-/* ── Estados de proximidad en los orbes ─────────────────────────────── */
-.ocean-orb.is-near { border-color: #7ff3ff; box-shadow: 0 0 34px rgba(127, 243, 255, .5); }
-.ocean-orb.is-far { border-style: dashed; opacity: .82; }
-.ocean-orb.is-target.is-far { border-color: #ffb020; box-shadow: 0 0 30px rgba(255, 176, 32, .45); }
-
-/* ── Minimapa ───────────────────────────────────────────────────────── */
+/* ── Minimapa ────────────────────────────────────────────────────────── */
 #ocean-minimap-wrap {
   position: fixed; left: 14px; bottom: 180px; z-index: 44; display: none;
-  width: 172px; padding: 8px; border-radius: 14px;
-  background: transparent; border: none; box-shadow: none; backdrop-filter: none;
+  width: 172px; padding: 8px;
+  border: 1px solid var(--nier-line); border-radius: 0;
+  background: var(--nier-bg-a85);
 }
-#ocean-minimap { width: 100%; height: auto; display: block; border-radius: 9px; }
+#ocean-minimap { width: 100%; height: auto; display: block; }
 .ocean-minimap__label {
   display: block; margin-top: 5px; text-align: center;
-  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 9px; font-weight: 700;
-  letter-spacing: .22em; text-transform: uppercase; color: #8fbccb;
+  font-family: var(--nier-font-mono); font-size: 9px; font-weight: 600;
+  letter-spacing: .22em; text-transform: uppercase; color: var(--nier-ink);
 }
 
-/* ── Texto extra en la ficha ────────────────────────────────────────── */
-.ocean-card__desc { margin: 0; color: #b39a97; font-size: 13px; line-height: 1.6; }
-.ocean-card__sub { margin: 0; color: #7ff3ff; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 820px) {
+  .ocean-card { max-height: 94vh; }
+  .ocean-card__content { grid-template-columns: 1fr; overflow-y: auto; }
+  .ocean-card__media { border-right: 0; border-bottom: 1px solid var(--nier-line); min-height: 200px; }
+  .ocean-card__media video, .ocean-card__media img { min-height: 200px; }
+  .ocean-card__body { overflow: visible; }
+}
+@media (max-width: 760px) {
+  #ocean-back { padding: 8px 10px; font-size: 11px; }
+  #ocean-hint { bottom: 76px; max-width: calc(100vw - 150px); text-align: left; }
+  .ocean-card__tabs { overflow-x: auto; padding: 0 8px; }
+  .ocean-card__tabs span { padding: 0 9px; font-size: 10px; }
+  .ocean-card__titlebar { padding: 10px 12px; gap: 8px; }
+  .ocean-card__title { font-size: clamp(26px, 8vw, 36px); }
+  .ocean-card__code { display: none; }
+  .ocean-card__body { padding: 12px; }
+  .ocean-card__summary { font-size: 16px; }
+  .ocean-card__footer { flex-wrap: wrap; gap: 6px; font-size: 10px; }
+  #ocean-minimap-wrap { width: 130px; bottom: 128px; padding: 6px; }
+}

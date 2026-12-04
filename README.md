@@ -15,12 +15,13 @@ La experiencia tiene **dos fases fluidas**:
 ## Estructura
 
 ```text
-index.html            Intro, escena, nav, tarjeta de identidad y panel.
+index.html            Intro, escena, nav y panel.
+css/nier.css          >>> TOKENS: paleta NieR, tipografía Rajdhani y scanlines.
 css/portfolio.css     Sistema visual, responsive, modales y estados.
 js/portfolio.js       Canvas, constelaciones, órbitas, estados y fichas.
 js/data.js            >>> CONTENIDO EDITABLE: proyectos, skills, stats, links.
 js/i18n.js            Traducciones ES / EN / JA y cadenas de interfaz.
-cv.html               CV imprimible (fuente del PDF).
+cv.html               CV imprimible (fuente del PDF), también en paleta NieR.
 cv/DragoDoro-CV.pdf   CV descargable.
 img/                  Avatar, icono, pósteres y capturas.
 img/shots/            Capturas de los proyectos.
@@ -30,47 +31,47 @@ serve.ps1             Servidor local de desarrollo en Windows.
 ```
 
 Los archivos `js/main.js`, `js/canvas.js`, `js/audio.js`,
-`js/neural-welcome.js` y `css/style.css` pertenecen a versiones anteriores y
-**no los carga `index.html`**.
+`js/neural-welcome.js` y `css/style.css` pertenecen a versiones anteriores,
+**no los carga `index.html`** y sus colores se neutralizaron para que no
+queden restos de la paleta roja.
 
 ## Cómo funciona
 
 ### Fase 1 · Intro
 
-- Canvas con estrellas, enlaces de constelación y líneas que responden al cursor.
-- Título luminoso `BIENVENIDO` y un indicador de entrada.
+- Canvas con constelaciones de tinta sobre papel beige y líneas que responden al cursor.
+- Título `BIENVENIDO` en tinta oscura y un indicador de entrada plano.
 - Se entra con **clic** o con **scroll/swipe hacia abajo**.
 - Desde el estado inicial de la escena principal, **scroll hacia arriba** vuelve
   a mostrar la intro.
 
-### Fase 2 · Playa nocturna
+### Fase 2 · Escena sepia
 
 - **Escenario fijo de 100vh**, sin scroll vertical de página.
 - **Luna centrada** sobre el horizonte marino, con superficie y cráteres en
   rotación lenta.
-- **Título con levitación:** `SR. DRAGODORO` se divide en letras individuales
-  que flotan con un desfase sutil; `SR.` conserva el acento coral.
-- Seis **esferas de proyecto** en una única órbita circular, con separación
-  angular uniforme y la misma velocidad para que nunca se solapen. Cada esfera
-  contiene una vista previa:
+- El nombre aparece **una sola vez**, en el header, en crema (`--nier-light`).
+  No hay tarjeta de identidad duplicada ni rojo en el nombre.
+- Seis **esferas de proyecto** en una única órbita circular, con borde fino
+  `--nier-line` y hover en `--nier-light`. Cada esfera contiene una vista previa:
   - `<video autoplay loop muted playsinline>` si el proyecto tiene vídeo.
   - `<img>` si tiene imagen.
   - `<canvas>` animado si no tiene media.
-- Cada esfera extiende una **tira HUD con el nombre** del proyecto. La tira usa
-  fondo sólido, borde de dos colores (acento + cian) y solo aparece cuando el
-  cursor se acerca a la esfera; en móvil se oculta.
+- Cada esfera extiende una **etiqueta plana beige** con el nombre, texto oscuro
+  y marcador cuadrado, al estilo de los menús de NieR. Solo aparece al acercar
+  el cursor; en móvil se oculta.
 - Las esferas giran alrededor de la luna con una rotación de marco y
   **contra-rotación del contenido** para que la imagen nunca quede boca abajo.
 - Al pasar el cursor:
   - La órbita se detiene suavemente.
-  - La esfera escala a **1.18**, aumenta su brillo y muestra su tira.
-- Al hacer clic, la esfera se **agranda en un zoom circular** hasta el centro y
-  después se abre la ficha con media, descripción, decisiones técnicas, barras,
-  tags, galería, enlaces y repositorio.
+  - La esfera escala suavemente, cambia el borde a crema y muestra su etiqueta.
+- Al hacer clic, la esfera se agranda hasta el centro y se abre una ficha
+  NieR breve: título, resumen a dos líneas, Status con filas y barras planas,
+  tecnologías, máximo 3 decisiones técnicas y repositorio.
 - **Océano:** canvas con marea y oleaje periódico, capas de olas, crestas de
   espuma, destellos, reflejo lunar roto, **reflejos líquidos de los proyectos**
-  y ondas al mover el cursor. Al pasar el cursor sube la marea, aumenta el cian
-  y aparece `ENTRAR AL OCÉANO`; toda la franja enlaza a `oceano.html`.
+  y ondas al mover el cursor. `ENTRAR AL OCÉANO` es una barra beige plana;
+  toda la franja enlaza a `oceano.html`.
 - **Oops, me infectó** luce borde plateado, insignia `2°` y su premio:
   **2° PUESTO · GAME JAM INTERNACIONAL 2026 · TECSUP × CANADORE**.
 - **DorosLaInvasión** reproduce el walkthrough de gameplay (720p, 3:08) desde
@@ -87,7 +88,7 @@ acumulado (~70 px) y cooldown para evitar saltos accidentales:
 
 | Estado | Contenido |
 | --- | --- |
-| `INICIO` | Todos los proyectos en órbita + tarjeta de identidad. |
+| `INICIO` | Todos los proyectos en órbita. |
 | `VIDEOJUEGOS` | Solo esferas de videojuegos. |
 | `CREACIONES` | Solo esferas de herramientas / shaders / creaciones. |
 | `SOBRE MÍ` | Panel lateral derecho deslizante con perfil y stack técnico. |
@@ -107,7 +108,7 @@ window.GD_DATA = {
   profile: { ... },       // Nombre, rol, tagline, ubicación, avatar.
   videos: [ ... ],        // Reel: mp4 locales o YouTube.
   projects: [ ... ],      // Proyectos con group, media, gallery y links.
-  skills: [ ... ],        // Stack: nivel, color, descripción y herramientas.
+  skills: [ ... ],        // Stack: nivel, descripción y herramientas.
   stats: { ... },         // Bio, métricas y nota técnica.
   links: { ... },         // GitHub, releases, web, CV...
   contact: { ... },       // Textos de contacto.

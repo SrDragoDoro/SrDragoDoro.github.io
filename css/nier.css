@@ -1,0 +1,108 @@
+/* =============================================================================
+ * nier.css — Sistema de diseño NieR: Automata
+ *
+ * Única fuente de verdad para color y tipografía del portafolio.
+ * El resto de hojas NO deben declarar colores literales: solo var(--nier-*).
+ * ========================================================================== */
+
+:root {
+  /* Paleta base */
+  --nier-bg:        #CDC8B0;
+  --nier-bg-dark:   #BAB5A1;
+  --nier-ink:       #454138;
+  --nier-ink-deep:  #2B2823;
+  --nier-line:      #8E8A78;
+  --nier-light:     #EAE5CE;
+  --nier-accent:    #A8412F;
+
+  /* Tipografía */
+  --nier-font-display: 'Rajdhani', 'Oswald', 'Arial Narrow', sans-serif;
+  --nier-font-sans:    'Rajdhani', 'Oswald', 'Segoe UI', sans-serif;
+  --nier-font-mono:    'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* Alfa sobre fondo oscuro */
+  --nier-ink-a04: color-mix(in srgb, var(--nier-ink-deep) 4%, transparent);
+  --nier-ink-a06: color-mix(in srgb, var(--nier-ink-deep) 6%, transparent);
+  --nier-ink-a08: color-mix(in srgb, var(--nier-ink-deep) 8%, transparent);
+  --nier-ink-a12: color-mix(in srgb, var(--nier-ink-deep) 12%, transparent);
+  --nier-ink-a18: color-mix(in srgb, var(--nier-ink-deep) 18%, transparent);
+  --nier-ink-a24: color-mix(in srgb, var(--nier-ink-deep) 24%, transparent);
+  --nier-ink-a32: color-mix(in srgb, var(--nier-ink-deep) 32%, transparent);
+  --nier-ink-a42: color-mix(in srgb, var(--nier-ink-deep) 42%, transparent);
+  --nier-ink-a55: color-mix(in srgb, var(--nier-ink-deep) 55%, transparent);
+  --nier-ink-a68: color-mix(in srgb, var(--nier-ink-deep) 68%, transparent);
+  --nier-ink-a78: color-mix(in srgb, var(--nier-ink-deep) 78%, transparent);
+  --nier-ink-a86: color-mix(in srgb, var(--nier-ink-deep) 86%, transparent);
+  --nier-ink-a92: color-mix(in srgb, var(--nier-ink-deep) 92%, transparent);
+  --nier-ink-a96: color-mix(in srgb, var(--nier-ink-deep) 96%, transparent);
+
+  /* Alfa sobre fondo claro */
+  --nier-light-a04: color-mix(in srgb, var(--nier-light) 4%, transparent);
+  --nier-light-a08: color-mix(in srgb, var(--nier-light) 8%, transparent);
+  --nier-light-a12: color-mix(in srgb, var(--nier-light) 12%, transparent);
+  --nier-light-a18: color-mix(in srgb, var(--nier-light) 18%, transparent);
+  --nier-light-a26: color-mix(in srgb, var(--nier-light) 26%, transparent);
+  --nier-light-a36: color-mix(in srgb, var(--nier-light) 36%, transparent);
+  --nier-light-a48: color-mix(in srgb, var(--nier-light) 48%, transparent);
+  --nier-light-a60: color-mix(in srgb, var(--nier-light) 60%, transparent);
+  --nier-light-a72: color-mix(in srgb, var(--nier-light) 72%, transparent);
+  --nier-light-a88: color-mix(in srgb, var(--nier-light) 88%, transparent);
+
+  /* Alfa beige */
+  --nier-bg-a08: color-mix(in srgb, var(--nier-bg) 8%, transparent);
+  --nier-bg-a14: color-mix(in srgb, var(--nier-bg) 14%, transparent);
+  --nier-bg-a22: color-mix(in srgb, var(--nier-bg) 22%, transparent);
+  --nier-bg-a35: color-mix(in srgb, var(--nier-bg) 35%, transparent);
+  --nier-bg-a55: color-mix(in srgb, var(--nier-bg) 55%, transparent);
+  --nier-bg-a72: color-mix(in srgb, var(--nier-bg) 72%, transparent);
+  --nier-bg-a85: color-mix(in srgb, var(--nier-bg) 85%, transparent);
+  --nier-bg-a92: color-mix(in srgb, var(--nier-bg) 92%, transparent);
+
+  /* Líneas */
+  --nier-line-a35: color-mix(in srgb, var(--nier-line) 35%, transparent);
+  --nier-line-a55: color-mix(in srgb, var(--nier-line) 55%, transparent);
+  --nier-line-a75: color-mix(in srgb, var(--nier-line) 75%, transparent);
+
+  /* Acento: solo estados activos/alertas */
+  --nier-accent-a12: color-mix(in srgb, var(--nier-accent) 12%, transparent);
+  --nier-accent-a25: color-mix(in srgb, var(--nier-accent) 25%, transparent);
+  --nier-accent-a45: color-mix(in srgb, var(--nier-accent) 45%, transparent);
+
+  /* Sombras planas: sin halos suaves */
+  --nier-shadow-flat: 0 2px 0 var(--nier-ink-a32);
+  --nier-shadow-block: 0 6px 0 var(--nier-ink-a24);
+}
+
+/* Scanlines globales, muy tenues. No alteran la interacción. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    var(--nier-ink-a04) 0,
+    var(--nier-ink-a04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.55;
+}
+
+::selection {
+  background: var(--nier-accent);
+  color: var(--nier-light);
+}
+
+@media print {
+  body::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

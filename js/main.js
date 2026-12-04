@@ -19,10 +19,10 @@
   const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
 
   const DIFFICULTY = {
-    normal: { label: 'NORMAL', color: '#7DF05C' },
-    harder: { label: 'HARDER', color: '#FFB020' },
-    insane: { label: 'INSANE', color: '#FF4D6D' },
-    demon: { label: 'DEMON', color: '#B026FF' },
+    normal: { label: 'NORMAL', color: '#CDC8B0' },
+    harder: { label: 'HARDER', color: '#BAB5A1' },
+    insane: { label: 'INSANE', color: '#8E8A78' },
+    demon: { label: 'DEMON', color: '#8E8A78' },
   };
 
   const state = {

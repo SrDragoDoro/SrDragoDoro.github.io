@@ -67,7 +67,7 @@
     offctx.font = font;
     offctx.textAlign = 'left';
     offctx.textBaseline = 'alphabetic';
-    offctx.fillStyle = '#ffffff';
+    offctx.fillStyle = '#CDC8B0';
 
     // Baseline calculada con las métricas de la fuente y el line-height real
     // del DOM, para que el canvas quede a la misma altura que las letras.
@@ -302,7 +302,7 @@
     for (i = 0; i < conexiones.length; i++) {
       var cn = conexiones[i];
       var c = curva(cn.a, cn.b, align);
-      ctx.strokeStyle = 'hsla(' + cn.hue + ', 92%, 68%, ' + cn.alpha.toFixed(3) + ')';
+      ctx.strokeStyle = 'rgba(69,65,56,' + cn.alpha.toFixed(3) + ')';
       ctx.beginPath();
       ctx.moveTo(cn.a.x, cn.a.y);
       ctx.quadraticCurveTo(c.cx, c.cy, cn.b.x, cn.b.y);
@@ -318,12 +318,12 @@
         var pc = curva(p.a, p.b, align);
         var pt = punto(p.a, p.b, pc, p.t);
         var gp = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 9);
-        gp.addColorStop(0, 'hsla(' + p.hue + ', 100%, 86%, 0.95)');
-        gp.addColorStop(0.4, 'hsla(' + p.hue + ', 100%, 70%, 0.45)');
-        gp.addColorStop(1, 'hsla(' + p.hue + ', 100%, 60%, 0)');
+        gp.addColorStop(0, 'rgba(234,229,206,0.95)');
+        gp.addColorStop(0.4, 'rgba(186,181,161,0.45)');
+        gp.addColorStop(1, 'rgba(142,138,120,0)');
         ctx.fillStyle = gp;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'hsla(' + p.hue + ', 100%, 92%, 1)';
+        ctx.fillStyle = 'rgba(234,229,206,1)';
         ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.8, 0, Math.PI * 2); ctx.fill();
       }
     }
@@ -335,12 +335,12 @@
       var pulso = 1 + Math.sin(T * 1.6 + n.fase) * 0.28;
       var hr = n.r * (4.6 - 2.2 * align) * pulso;
       var gn = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, hr);
-      gn.addColorStop(0, 'hsla(' + n.hue + ', 96%, 78%, 0.9)');
-      gn.addColorStop(0.35, 'hsla(' + n.hue + ', 96%, 66%, 0.35)');
-      gn.addColorStop(1, 'hsla(' + n.hue + ', 96%, 60%, 0)');
+      gn.addColorStop(0, 'rgba(234,229,206,0.9)');
+      gn.addColorStop(0.35, 'rgba(186,181,161,0.35)');
+      gn.addColorStop(1, 'rgba(142,138,120,0)');
       ctx.fillStyle = gn;
       ctx.beginPath(); ctx.arc(n.x, n.y, hr, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'hsla(' + n.hue + ', 100%, 90%, 0.95)';
+      ctx.fillStyle = 'rgba(234,229,206,0.95)';
       ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;

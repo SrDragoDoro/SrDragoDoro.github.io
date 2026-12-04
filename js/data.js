@@ -1,4 +1,4 @@
-﻿/* =============================================================================
+/* =============================================================================
  * data.js — CONTENIDO EDITABLE DEL PORTAFOLIO
  *
  * Todo lo que se ve en la web sale de este archivo. Para cambiar textos,
@@ -22,66 +22,32 @@ window.GD_DATA = {
     avatar: 'img/avatar.webp',
   },
 
-  /* ── Secciones y color triggers ──────────────────────────────────────── */
-  /* progress: posición del checkpoint en la barra de nivel (0–100).
-   * palette:  colores que el canvas interpola al cambiar de sección.
-   *           Toda la web usa la paleta rojo/negro del ícono del cubo.      */
+  /* ── Secciones ───────────────────────────────────────────────────────── */
+  /* progress: posición del checkpoint en la barra de nivel (0–100). */
   sections: [
     {
       id: 'inicio',
       label: 'Inicio',
       short: 'LOBBY',
       progress: 0,
-      palette: {
-        bg: '#1A0404',
-        bg2: '#0A0101',
-        ground: '#120202',
-        ground2: '#070000',
-        accent: '#E10600',
-        accent2: '#FF5A52',
-      },
     },
     {
       id: 'juegos',
       label: 'Videojuegos',
       short: 'VIDEOJUEGOS',
       progress: 35,
-      palette: {
-        bg: '#170304',
-        bg2: '#090101',
-        ground: '#100202',
-        ground2: '#060000',
-        accent: '#FF3B30',
-        accent2: '#FF7A70',
-      },
     },
     {
       id: 'creaciones',
       label: 'Creaciones',
       short: 'CREACIONES',
       progress: 70,
-      palette: {
-        bg: '#1D0502',
-        bg2: '#0C0200',
-        ground: '#140302',
-        ground2: '#080100',
-        accent: '#FF2D20',
-        accent2: '#FF8A80',
-      },
     },
     {
       id: 'sobre-mi',
       label: 'Sobre mi',
       short: 'SOBRE MÍ',
       progress: 95,
-      palette: {
-        bg: '#120305',
-        bg2: '#070101',
-        ground: '#0C0203',
-        ground2: '#040000',
-        accent: '#D40000',
-        accent2: '#FF453A',
-      },
     },
   ],
 
@@ -128,7 +94,6 @@ window.GD_DATA = {
       status: 'PROYECTO FINAL · UNREAL',
       difficulty: 'insane',
       difficultyNote: 'Nivel 3D completo + herramientas de editor',
-      accent: '#5CE07A',
       summary:
         'Aventura 3D de rescate: recorre un templo selvático, encuentra a los Doros escondidos y devuélvelos a casa.',
       description:
@@ -169,7 +134,6 @@ window.GD_DATA = {
       status: 'EN DESARROLLO',
       difficulty: 'insane',
       difficultyNote: 'Lógica de puzzles + contenido data-driven',
-      accent: '#FF5A52',
       summary:
         'Remake jugable en español del clásico de 2007: menú, mapa, tutorial y batallas de palabras con un tablero por partes.',
       description:
@@ -211,7 +175,6 @@ window.GD_DATA = {
       status: 'PUBLICADO · v2.5.2',
       difficulty: 'harder',
       difficultyNote: 'Interoperabilidad Win32 + rendimiento en reposo',
-      accent: '#FF7043',
       summary:
         'App de escritorio que instala paquetes de cursores y los rota sola, con estelas y efectos reactivos al hacer clic.',
       description:
@@ -247,7 +210,6 @@ window.GD_DATA = {
       status: 'PROYECTO FINAL DE CURSO',
       difficulty: 'normal',
       difficultyNote: 'Primer juego completo, del enunciado al build',
-      accent: '#FF1744',
       summary:
         'Juego 2D con cámara cinemática, input por action maps, sprites animados y audio. El primero que llevé de principio a fin.',
       description:
@@ -289,7 +251,6 @@ window.GD_DATA = {
       award: '2° PUESTO · GAME JAM INTERNACIONAL 2026 · TECSUP × CANADORE',
       difficulty: 'harder',
       difficultyNote: 'Del concepto al build en el tiempo límite',
-      accent: '#FF2D20',
       summary:
         'El último proyecto realizado: un juego hecho en una game jam, del concepto al build jugable dentro del tiempo límite.',
       description:
@@ -329,7 +290,6 @@ window.GD_DATA = {
       status: 'EN LÍNEA',
       difficulty: 'harder',
       difficultyNote: 'Interfaz jugable sin frameworks',
-      accent: '#E10600',
       summary:
         'La web que estás viendo: HUD estilo Geometry Dash, físicas propias del cubo, telón de teatro y todo el contenido en un solo archivo.',
       description:
@@ -354,11 +314,10 @@ window.GD_DATA = {
     },
   ],
 
-  /* ── Icon Kit / Stack técnico ────────────────────────────────────────── */
+  /* ── Stack técnico ───────────────────────────────────────────────────── */
   /*
-   * icon:    clave del SVG que pinta main.js (csharp, unity, shader…).
-   * skin:    { base, accent, pattern } — el cubo del canvas cambia en vivo.
-   * pattern: visor | checker | stripes | split | ring | dots | cross
+   * icon: clave del SVG que pinta la interfaz (csharp, unity, shader…).
+   * Los colores salen siempre de css/nier.css.
    */
   skills: [
     {
@@ -367,8 +326,6 @@ window.GD_DATA = {
       icon: 'csharp',
       level: 88,
       levelLabel: 'Avanzado',
-      color: '#A78BFA',
-      skin: { base: '#7C3AED', accent: '#DDD6FE', pattern: 'checker' },
       text: 'Lenguaje principal de gameplay y herramientas. Lo uso para bucles de juego, UI, editor scripts, tests y apps de escritorio en .NET.',
       systems: ['Gameplay loops', 'ScriptableObjects', 'Editor tooling', 'xUnit', 'WinForms / .NET'],
     },
@@ -378,8 +335,6 @@ window.GD_DATA = {
       icon: 'unity',
       level: 90,
       levelLabel: 'Avanzado',
-      color: '#22D3EE',
-      skin: { base: '#0891B2', accent: '#A5F3FC', pattern: 'visor' },
       text: 'Motor principal. Trabajo con URP 2D, Input System, 2D Tilemap, Cinemachine, ScriptableObjects y shaders propios en ShaderLab/HLSL.',
       systems: ['URP 2D', 'Input System', 'Tilemap', 'Cinemachine', 'ShaderLab / HLSL', 'Unity Gaming Services'],
     },
@@ -389,8 +344,6 @@ window.GD_DATA = {
       icon: 'cpp',
       level: 62,
       levelLabel: 'Intermedio',
-      color: '#3B82F6',
-      skin: { base: '#1D4ED8', accent: '#93C5FD', pattern: 'split' },
       text: 'Base para entender memoria, estructuras de datos y lo que un motor hace por debajo. Lo aplico en ejercicios de simulación y prototipos de bajo nivel.',
       systems: ['Punteros y memoria', 'Estructuras de datos', 'Algoritmos', 'Prototipos de simulación'],
     },
@@ -400,8 +353,6 @@ window.GD_DATA = {
       icon: 'unreal',
       level: 45,
       levelLabel: 'Explorando',
-      color: '#FB923C',
-      skin: { base: '#C2410C', accent: '#FED7AA', pattern: 'stripes' },
       text: 'Aprendiendo la estructura de proyectos, Blueprints y la base de C++ en Unreal. Sin promesas: es una línea de estudio abierta, no mi motor diario.',
       systems: ['Blueprints', 'Estructura de proyectos', 'Fundamentos de C++ en Unreal'],
     },
@@ -411,8 +362,6 @@ window.GD_DATA = {
       icon: 'godot',
       level: 40,
       levelLabel: 'Explorando',
-      color: '#34D399',
-      skin: { base: '#047857', accent: '#A7F3D0', pattern: 'ring' },
       text: 'Prototipos pequeños con GDScript para comparar flujos de trabajo y entender qué aporta un motor ligero frente a Unity.',
       systems: ['GDScript', 'Prototipos 2D', 'Nodos y escenas'],
     },
@@ -422,8 +371,6 @@ window.GD_DATA = {
       icon: 'shader',
       level: 70,
       levelLabel: 'Intermedio',
-      color: '#C084FC',
-      skin: { base: '#9333EA', accent: '#F0ABFC', pattern: 'gradient' },
       text: 'Efectos visuales en URP 2D: disolvencias, outlines, distorsión y materiales que responden al gameplay sin sacrificar legibilidad.',
       systems: ['Shader Graph', 'HLSL', 'Efectos 2D', 'Post-proceso', 'Materiales reactivos'],
     },
@@ -433,8 +380,6 @@ window.GD_DATA = {
       icon: 'git',
       level: 80,
       levelLabel: 'Avanzado',
-      color: '#F87171',
-      skin: { base: '#B91C1C', accent: '#FECACA', pattern: 'cross' },
       text: 'Ramas por feature, commits legibles, releases etiquetadas y CI. Cada repositorio incluye su documento de traspaso para poder continuar sin contexto previo.',
       systems: ['Feature branches', 'Releases', 'GitHub Actions', 'AGENTS.md / CLAUDE.md'],
     },
@@ -444,8 +389,6 @@ window.GD_DATA = {
       icon: 'physics',
       level: 65,
       levelLabel: 'Intermedio',
-      color: '#FACC15',
-      skin: { base: '#CA8A04', accent: '#FEF08A', pattern: 'dots' },
       text: 'Movimiento con aceleración, colisiones, steering behaviors y máquinas de estados para enemigos. La parte que hace que un sistema se sienta vivo.',
       systems: ['Cinemática', 'Colisiones', 'Steering behaviors', 'FSM', 'Pathfinding básico'],
     },

@@ -17,6 +17,7 @@ window.I18N = (function () {
         orbitLabel: 'ÓRBITA', orbitAll: 'TODOS', orbitHint: 'SELECCIONA UN PROYECTO',
         aboutKicker: 'FICHA DE JUGADOR', techLabel: 'TECNOLOGÍAS', levelLabel: 'Nivel',
         patternsLabel: 'DECISIONES TÉCNICAS', introScroll: 'DESLIZA PARA ENTRAR',
+        modalSelect: 'Seleccionar elemento.', modalBack: 'Volver', modalConfirm: 'Confirmar',
         identityKicker: 'PORTFOLIO • 2026 • ESPAÑA • REMOTO',
         identityLine: 'Juegos, sistemas, shaders y las herramientas que los sostienen.',
         projectOpen: 'Abrir ficha', reelTitle: 'REEL · GAMEPLAY',
@@ -47,13 +48,13 @@ window.I18N = (function () {
         back: '↤ VOLVER AL PORTAFOLIO',
         introDesc: 'Gameplay & Systems Programmer. Proyecto en Unity 6, C#, C++ y shaders. Abierto a nuevas oportunidades.',
         enter: 'Entrar al océano →',
-        tips: 'Nada con <b>W A S D</b> · <b>Q/E</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats<br>Explora y <b>mira una burbuja</b>; pulsa <b>F</b> (o Enter) para abrir el proyecto.',
+        tips: 'Nada con <b>W A S D</b> · <b>Q/E</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats<br>Explora y <b>mira un recuadro</b>; haz <b>clic izquierdo</b> o pulsa <b>F/Enter</b> para abrir el proyecto.',
         projectsBtn: '🌊 Proyectos', listTitle: 'Proyectos', resume: '↺ Seguir explorando',
         linkCode: 'CÓDIGO', linkRelease: 'RELEASE', linkItch: 'ITCH.IO', linkLive: 'VER EN VIVO',
         map: 'MAPA',
-        hintOpen: '{name} · a {dist} m · pulsa F o Enter para abrir',
+        hintOpen: '{name} · a {dist} m · clic izquierdo / F / Enter para abrir',
         hintApproach: 'Acércate a {name} · a {dist} m (radio {r} m)',
-        hintNear: 'Proyecto cerca: {name} · míralo para abrir',
+        hintNear: 'Proyecto cerca: {name} · míralo o haz clic para abrir',
         hintFar: 'Acércate a {name} para abrir (a {dist} m)',
         pauseTitle: 'ABYSSAL GARDEN',
         pauseDiving: 'Sumergiéndose…',
@@ -76,6 +77,7 @@ window.I18N = (function () {
         orbitLabel: 'ORBIT', orbitAll: 'ALL', orbitHint: 'SELECT A PROJECT',
         aboutKicker: 'PLAYER FILE', techLabel: 'TECHNOLOGIES', levelLabel: 'Level',
         patternsLabel: 'TECHNICAL DECISIONS', introScroll: 'SCROLL TO ENTER',
+        modalSelect: 'Select item.', modalBack: 'Back', modalConfirm: 'Confirm',
         identityKicker: 'PORTFOLIO • 2026 • SPAIN • REMOTE',
         identityLine: 'Games, systems, shaders and the tools behind them.',
         projectOpen: 'Open details', reelTitle: 'REEL · GAMEPLAY',
@@ -103,7 +105,7 @@ window.I18N = (function () {
         welcomeTitle: 'WELCOME', welcomeContinue: 'CONTINUE'
       },
       profile: {
-        tagline: 'I program the whole game —logic, systems, shaders and interface— and the tools that support it.',
+        tagline: 'I program the whole game —logic, systems, shaders and interface— and the tools around it.',
         location: 'Spain · Available remotely',
         availability: 'Open to new opportunities',
         bio: 'I started with games and ended up also writing the tools I use to make them. I care about the whole project: the logic that runs, the interface people understand at first glance, and code another person can continue.',
@@ -160,13 +162,13 @@ window.I18N = (function () {
         back: '↤ BACK TO PORTFOLIO',
         introDesc: 'Gameplay & Systems Programmer. Projects in Unity 6, C#, C++ and shaders. Open to new opportunities.',
         enter: 'Enter the ocean →',
-        tips: 'Swim with <b>W A S D</b> · <b>Q/E</b> down/up · <b>Shift</b> fast · mouse to look · <b>Esc</b> menu · <b>M</b> sound · <b>H</b> stats<br>Explore and <b>look at a bubble</b>; press <b>F</b> (or Enter) to open the project.',
+        tips: 'Swim with <b>W A S D</b> · <b>Q/E</b> down/up · <b>Shift</b> fast · mouse to look · <b>Esc</b> menu · <b>M</b> sound · <b>H</b> stats<br>Explore and <b>look at a preview box</b>; <b>left click</b> or press <b>F/Enter</b> to open the project.',
         projectsBtn: '🌊 Projects', listTitle: 'Projects', resume: '↺ Keep exploring',
         linkCode: 'CODE', linkRelease: 'RELEASE', linkItch: 'ITCH.IO', linkLive: 'LIVE',
         map: 'MAP',
-        hintOpen: '{name} · {dist} m away · press F or Enter to open',
+        hintOpen: '{name} · {dist} m away · left click / F / Enter to open',
         hintApproach: 'Get closer to {name} · {dist} m away (radius {r} m)',
-        hintNear: 'Project nearby: {name} · look at it to open',
+        hintNear: 'Project nearby: {name} · look or click to open',
         hintFar: 'Get closer to {name} to open ({dist} m away)',
         pauseTitle: 'ABYSSAL GARDEN',
         pauseDiving: 'Diving…',
@@ -189,6 +191,7 @@ window.I18N = (function () {
         orbitLabel: '軌道', orbitAll: 'すべて', orbitHint: 'プロジェクトを選択',
         aboutKicker: 'プレイヤーファイル', techLabel: '技術', levelLabel: 'レベル',
         patternsLabel: '技術的な決定', introScroll: 'スクロールして入る',
+        modalSelect: '項目を選択。', modalBack: '戻る', modalConfirm: '決定',
         identityKicker: 'ポートフォリオ • 2026 • スペイン • リモート',
         identityLine: 'ゲーム、システム、シェーダー、そしてそれを支えるツール。',
         projectOpen: '詳細を開く', reelTitle: 'リール · ゲームプレイ',
@@ -273,13 +276,13 @@ window.I18N = (function () {
         back: '↤ ポートフォリオへ戻る',
         introDesc: 'ゲームプレイ＆システムプログラマー。Unity 6、C#、C++、シェーダーでの制作。新しい機会を歓迎します。',
         enter: '海へ入る →',
-        tips: '<b>W A S D</b> で泳ぐ · <b>Q/E</b> 上下 · <b>Shift</b> 加速 · マウスで視点 · <b>Esc</b> メニュー · <b>M</b> サウンド · <b>H</b> 統計<br>探索して<b>バブルを見つめ</b>、<b>F</b>（またはEnter）でプロジェクトを開きます。',
+        tips: '<b>W A S D</b> で泳ぐ · <b>Q/E</b> 上下 · <b>Shift</b> 加速 · マウスで視点 · <b>Esc</b> メニュー · <b>M</b> サウンド · <b>H</b> 統計<br>探索して<b>プレビュー枠を見つめ</b>、<b>左クリック</b>または<b>F/Enter</b>でプロジェクトを開きます。',
         projectsBtn: '🌊 プロジェクト', listTitle: 'プロジェクト', resume: '↺ 探索を続ける',
         linkCode: 'コード', linkRelease: 'リリース', linkItch: 'ITCH.IO', linkLive: 'ライブ',
         map: 'マップ',
-        hintOpen: '{name} · {dist} m · FまたはEnterで開く',
+        hintOpen: '{name} · {dist} m · 左クリック / F / Enter で開く',
         hintApproach: '{name}に近づいてください · {dist} m（範囲 {r} m）',
-        hintNear: '近くにプロジェクト: {name} · 見て開く',
+        hintNear: '近くにプロジェクト: {name} · 見るかクリックで開く',
         hintFar: '{name}に近づくと開けます（{dist} m）',
         pauseTitle: 'ABYSSAL GARDEN',
         pauseDiving: '潜水中…',
@@ -296,6 +299,10 @@ window.I18N = (function () {
   };
 
   function storedLang() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('lang');
+      if (dict[q]) { saveLang(q); return q; }
+    } catch (e) {}
     try {
       var v = localStorage.getItem(KEY);
       if (dict[v]) return v;

@@ -35,7 +35,8 @@
   var moonSystem = $('#moon-system');
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var lang = normalizeLang(I18N ? I18N.getLang() : 'es');
+  var initialLang = I18N ? I18N.getLang() : 'es';
+  var lang = normalizeLang(initialLang);
   var phase = 'intro';
   var stateIndex = 0;
   var orbitTime = 0;
@@ -60,6 +61,30 @@
   var selectedSkill = (DATA.skills && DATA.skills[1] && DATA.skills[1].id) || (DATA.skills && DATA.skills[0] && DATA.skills[0].id) || '';
   var STEP_COOLDOWN = 650;
   var STEP_THRESHOLD = 70;
+
+  /* Paleta leída de css/nier.css: el canvas no contiene colores literales. */
+  var PAL = (function () {
+    var cs = window.getComputedStyle(document.documentElement);
+    var read = function (name) { return cs.getPropertyValue(name).trim(); };
+    return {
+      bg: read('--nier-bg'),
+      bgDark: read('--nier-bg-dark'),
+      ink: read('--nier-ink'),
+      inkDeep: read('--nier-ink-deep'),
+      line: read('--nier-line'),
+      light: read('--nier-light'),
+      accent: read('--nier-accent')
+    };
+  })();
+  function rgbOf(hex) {
+    var v = String(hex || '').replace('#', '');
+    if (v.length === 3) v = v.charAt(0) + v.charAt(0) + v.charAt(1) + v.charAt(1) + v.charAt(2) + v.charAt(2);
+    return [parseInt(v.slice(0, 2), 16) || 0, parseInt(v.slice(2, 4), 16) || 0, parseInt(v.slice(4, 6), 16) || 0];
+  }
+  function rgba(hex, alpha) {
+    var c = rgbOf(hex);
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, Math.min(1, alpha)) + ')';
+  }
 
   function normalizeLang(value) { return value === 'en' ? 'en' : 'es'; }
   function esc(value) {
@@ -109,24 +134,12 @@
     });
   }
 
-  /* ── Identidad compacta ─────────────────────────────────────────── */
-  function splitIdentityName() {
-    var title = $('.identity-card__title');
-    if (!title || title.getAttribute('data-split')) return;
-    var accent = 'SR.';
-    var name = 'DRAGODORO';
-    var index = 0;
-    title.innerHTML = accent.split('').map(function (letter) {
-      return '<span class="lev lev--accent" style="--i:' + (index++) + '">' + esc(letter) + '</span>';
-    }).join('') + ' ' + name.split('').map(function (letter) {
-      return '<span class="lev" style="--i:' + (index++) + '">' + esc(letter) + '</span>';
-    }).join('');
-    title.setAttribute('data-split', '1');
-  }
-
+  /* ── Identidad ──────────────────────────────────────────────────── */
   function renderIdentity() {
     var ocean = $('#ocean');
     if (ocean) ocean.setAttribute('aria-label', t('heroOcean', 'Entrar al océano'));
+    var navOcean = $('.nav__ocean');
+    if (navOcean) navOcean.setAttribute('aria-label', t('navOcean', 'EL OCÉANO'));
   }
 
   /* ── Estados ────────────────────────────────────────────────────── */
@@ -155,11 +168,6 @@
     var open = next === 3;
     about.inert = !open;
     about.setAttribute('aria-hidden', open ? 'false' : 'true');
-    var identity = $('#identity-card');
-    if (identity) {
-      identity.inert = open;
-      identity.setAttribute('aria-hidden', open ? 'true' : 'false');
-    }
     var orbitsHost = $('#orbits');
     if (orbitsHost) orbitsHost.inert = open;
     if (open) {
@@ -252,7 +260,6 @@
     var ordered = games.concat(tools);
 
     ordered.forEach(function (project, index) {
-      var isGame = project.group === 'juegos';
       var base = (index / Math.max(1, ordered.length)) * Math.PI * 2 - Math.PI / 2;
       var node = document.createElement('button');
       node.type = 'button';
@@ -260,7 +267,6 @@
       node.setAttribute('data-project', project.id);
       node.setAttribute('data-group', project.group);
       node.setAttribute('aria-label', project.name + ' · ' + groupLabel(project) + (project.award ? ' · ' + project.award : ''));
-      node.style.setProperty('--accent', project.award ? '#d9e2ec' : (isGame ? '#ff5a52' : '#38bdf8'));
       node.innerHTML =
         '<span class="project-orb__disc">' + orbMediaHtml(project) + '</span>' +
         '<span class="project-orb__id">' + pad(index + 1) + '</span>' +
@@ -338,11 +344,11 @@
       if (!ctx) return;
       var w = item.canvas.width, h = item.canvas.height;
       var time = now / 1000;
-      var accent = item.project.accent || '#38bdf8';
+      var accent = PAL.line;
       ctx.clearRect(0, 0, w, h);
       var grad = ctx.createRadialGradient(w * 0.35, h * 0.3, 0, w * 0.5, h * 0.5, w * 0.8);
-      grad.addColorStop(0, 'rgba(22, 48, 76, 1)');
-      grad.addColorStop(1, 'rgba(2, 6, 15, 1)');
+      grad.addColorStop(0, rgba(PAL.ink, 1));
+      grad.addColorStop(1, rgba(PAL.inkDeep, 1));
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
@@ -368,7 +374,7 @@
       }
       ctx.restore();
 
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.18)';
+      ctx.strokeStyle = rgba(PAL.light, 0.18);
       ctx.lineWidth = 1;
       var scan = ((time * 24 + item.seed * 20) % h);
       ctx.beginPath();
@@ -376,7 +382,7 @@
       ctx.lineTo(w, scan);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(240, 244, 248, 0.78)';
+      ctx.fillStyle = rgba(PAL.light, 0.78);
       ctx.font = '700 15px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText('</>', w / 2, h / 2 + 5);
@@ -442,8 +448,8 @@
       if (!la || !lb) continue;
       var activeLink = (la.near || lb.near) && mouse.active;
       ctx.strokeStyle = activeLink
-        ? (isIntro ? 'rgba(56,189,248,.38)' : 'rgba(56,189,248,.2)')
-        : (isIntro ? 'rgba(180,215,245,.1)' : 'rgba(180,215,245,.055)');
+        ? rgba(isIntro ? PAL.ink : PAL.light, isIntro ? 0.4 : 0.28)
+        : rgba(isIntro ? PAL.ink : PAL.light, isIntro ? 0.14 : 0.08);
       ctx.beginPath();
       ctx.moveTo(la.x, la.y);
       ctx.lineTo(lb.x, lb.y);
@@ -456,8 +462,8 @@
       for (i = 0; i < points.length; i++) {
         if (!points[i].near) continue;
         var d = Math.hypot(points[i].x - mx, points[i].y - my);
-        var a = (1 - d / radius) * (isIntro ? 0.45 : 0.34);
-        ctx.strokeStyle = 'rgba(56,189,248,' + a.toFixed(3) + ')';
+        var a = (1 - d / radius) * (isIntro ? 0.4 : 0.32);
+        ctx.strokeStyle = rgba(isIntro ? PAL.ink : PAL.light, a);
         ctx.beginPath();
         ctx.moveTo(points[i].x, points[i].y);
         ctx.lineTo(mx, my);
@@ -471,15 +477,15 @@
           var dy = points[i].y - points[j].y;
           var dist = Math.sqrt(dx * dx + dy * dy);
           if (dist > 118) continue;
-          var alpha = (1 - dist / 118) * (isIntro ? 0.3 : 0.22);
-          ctx.strokeStyle = 'rgba(125,211,252,' + alpha.toFixed(3) + ')';
+          var alpha = (1 - dist / 118) * (isIntro ? 0.28 : 0.2);
+          ctx.strokeStyle = rgba(isIntro ? PAL.ink : PAL.light, alpha);
           ctx.beginPath();
           ctx.moveTo(points[i].x, points[i].y);
           ctx.lineTo(points[j].x, points[j].y);
           ctx.stroke();
         }
       }
-      ctx.strokeStyle = 'rgba(56,189,248,.7)';
+      ctx.strokeStyle = rgba(isIntro ? PAL.ink : PAL.light, 0.72);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(mx, my, 3, 0, Math.PI * 2);
@@ -495,15 +501,15 @@
     for (i = 0; i < points.length; i++) {
       var p = points[i];
       var tw = 0.55 + 0.45 * Math.sin(time * p.s.speed + p.s.phase);
-      var opacity = tw * (p.s.cyan ? 0.8 : 0.62) * (isIntro ? 1.12 : 1);
+      var opacity = tw * (p.s.cyan ? 0.8 : 0.62) * (isIntro ? 1 : 1);
       ctx.beginPath();
-      ctx.fillStyle = p.s.cyan
-        ? 'rgba(125,211,252,' + opacity.toFixed(3) + ')'
-        : 'rgba(225,240,255,' + opacity.toFixed(3) + ')';
-      ctx.arc(p.x, p.y, p.s.r * (isIntro ? 1.18 : 1), 0, Math.PI * 2);
+      ctx.fillStyle = isIntro
+        ? rgba(PAL.ink, opacity)
+        : (p.s.cyan ? rgba(PAL.bg, opacity) : rgba(PAL.light, opacity));
+      ctx.arc(p.x, p.y, p.s.r * (isIntro ? 1.05 : 1), 0, Math.PI * 2);
       ctx.fill();
       if (p.s.r > 1.45 && p.s.cyan) {
-        ctx.fillStyle = 'rgba(56,189,248,' + (opacity * 0.16).toFixed(3) + ')';
+        ctx.fillStyle = rgba(isIntro ? PAL.ink : PAL.line, opacity * 0.16);
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.s.r * 5, 0, Math.PI * 2);
         ctx.fill();
@@ -565,24 +571,24 @@
     var swell = cycle * h * 0.026;
 
     var water = ctx.createLinearGradient(0, 0, 0, h);
-    water.addColorStop(0, '#0e3d59');
-    water.addColorStop(0.26, '#082338');
-    water.addColorStop(0.62, '#030e1b');
-    water.addColorStop(1, '#01040a');
+    water.addColorStop(0, PAL.bgDark);
+    water.addColorStop(0.26, PAL.ink);
+    water.addColorStop(0.62, PAL.inkDeep);
+    water.addColorStop(1, PAL.inkDeep);
     ctx.fillStyle = water;
     ctx.fillRect(0, 0, w, h);
 
     var haze = ctx.createLinearGradient(0, 0, 0, h * 0.3);
-    haze.addColorStop(0, 'rgba(125,211,252,' + (0.22 + 0.15 * tide).toFixed(3) + ')');
-    haze.addColorStop(1, 'rgba(56,189,248,0)');
+    haze.addColorStop(0, rgba(PAL.light, 0.22 + 0.15 * tide));
+    haze.addColorStop(1, rgba(PAL.line, 0));
     ctx.fillStyle = haze;
     ctx.fillRect(0, 0, w, h * 0.3);
 
     ctx.globalCompositeOperation = 'lighter';
     var cone = ctx.createRadialGradient(w / 2, 0, 0, w / 2, 0, w * 0.25);
-    cone.addColorStop(0, 'rgba(186,230,253,' + (0.16 + 0.11 * tide).toFixed(3) + ')');
-    cone.addColorStop(0.45, 'rgba(56,189,248,' + (0.08 + 0.05 * tide).toFixed(3) + ')');
-    cone.addColorStop(1, 'rgba(56,189,248,0)');
+    cone.addColorStop(0, rgba(PAL.light, 0.16 + 0.11 * tide));
+    cone.addColorStop(0.45, rgba(PAL.line, 0.08 + 0.05 * tide));
+    cone.addColorStop(1, rgba(PAL.line, 0));
     ctx.fillStyle = cone;
     ctx.fillRect(w / 2 - w * 0.28, 0, w * 0.56, h * 0.94);
     ctx.globalCompositeOperation = 'source-over';
@@ -613,21 +619,21 @@
       ctx.closePath();
       var fill = ctx.createLinearGradient(0, baseY - amp, 0, h);
       var top = 0.16 + depth * 0.11;
-      fill.addColorStop(0, 'rgba(38,108,142,' + top.toFixed(3) + ')');
-      fill.addColorStop(0.34, 'rgba(10,47,72,' + (top * 0.68).toFixed(3) + ')');
-      fill.addColorStop(1, 'rgba(1,5,12,0.66)');
+      fill.addColorStop(0, rgba(PAL.bgDark, top));
+      fill.addColorStop(0.34, rgba(PAL.ink, top * 0.68));
+      fill.addColorStop(1, rgba(PAL.inkDeep, 0.66));
       ctx.fillStyle = fill;
       ctx.fill();
 
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (x = 1; x < pts.length; x++) ctx.lineTo(pts[x].x, pts[x].y);
-      ctx.strokeStyle = 'rgba(125,211,252,' + (0.06 + depth * 0.14).toFixed(3) + ')';
+      ctx.strokeStyle = rgba(PAL.light, 0.06 + depth * 0.14);
       ctx.lineWidth = 0.6 + depth * 0.8;
       ctx.stroke();
 
-      // Crestas de espuma blanca que viajan con la ola.
-      ctx.fillStyle = 'rgba(226,250,255,' + (0.11 + depth * 0.26).toFixed(3) + ')';
+      // Crestas de espuma clara que viajan con la ola.
+      ctx.fillStyle = rgba(PAL.light, 0.11 + depth * 0.26);
       for (x = 9 + (l % 3) * 8; x < w; x += 25 + (l % 2) * 7) {
         var crest = Math.sin(x * freq * 1.7 + phase * 1.25 + l * 2.3) * 0.5 + 0.5;
         if (crest < 0.54) continue;
@@ -650,8 +656,8 @@
       var by = h * (0.7 + b * 0.09) + Math.sin(time * 0.7 + b * 2.1) * h * 0.02;
       var bx = ((time * (16 + b * 8) + b * w * 0.37) % (w + 220)) - 110;
       var bg = ctx.createRadialGradient(bx, by, 0, bx, by, 72 + b * 22);
-      bg.addColorStop(0, 'rgba(224,248,255,' + (0.12 + 0.06 * tide).toFixed(3) + ')');
-      bg.addColorStop(1, 'rgba(125,211,252,0)');
+      bg.addColorStop(0, rgba(PAL.light, 0.12 + 0.06 * tide));
+      bg.addColorStop(1, rgba(PAL.line, 0));
       ctx.fillStyle = bg;
       ctx.beginPath();
       ctx.ellipse(bx, by, 72 + b * 22, 5 + b * 2.4, 0, 0, Math.PI * 2);
@@ -670,7 +676,7 @@
         var orbRect = orb.el.getBoundingClientRect();
         var cx = orbRect.left + orbRect.width / 2 - oceanRect.left;
         if (cx < -80 || cx > w + 80) return;
-        var accent = orb.project.award ? '#d9e2ec' : (orb.project.group === 'juegos' ? '#ff5a52' : '#38bdf8');
+        var accent = PAL.line;
         var near = orb.el.matches(':hover') || orb.el.classList.contains('is-near');
         var boost = near ? 1.55 : 1;
         var baseSize = clamp(orbRect.width * 0.95, 48, 88);
@@ -711,7 +717,7 @@
 
           // Cortes de agua sobre el reflejo para que parezca líquido.
           ctx.save();
-          ctx.fillStyle = 'rgba(3, 12, 24, 0.6)';
+          ctx.fillStyle = rgba(PAL.inkDeep, 0.6);
           for (var ry = top + 3; ry < top + reflH; ry += 5) {
             var rt = (ry - top) / reflH;
             var rw = baseSize * (0.6 + rt * 0.36);
@@ -723,7 +729,7 @@
         } else {
           var fallback = ctx.createLinearGradient(0, top, 0, top + reflH);
           fallback.addColorStop(0, accent);
-          fallback.addColorStop(1, 'rgba(0,0,0,0)');
+          fallback.addColorStop(1, rgba(PAL.inkDeep, 0));
           ctx.save();
           ctx.globalAlpha = 0.24 * boost;
           ctx.fillStyle = fallback;
@@ -751,7 +757,7 @@
       if (fx === 0) ctx.moveTo(fx, fy);
       else ctx.lineTo(fx, fy);
     }
-    ctx.strokeStyle = 'rgba(186,230,253,' + (0.22 + tide * 0.18).toFixed(3) + ')';
+    ctx.strokeStyle = rgba(PAL.light, 0.22 + tide * 0.18);
     ctx.lineWidth = 1.35;
     ctx.stroke();
 
@@ -762,10 +768,10 @@
       var jitter = Math.sin(y * 0.12 + time * 2.05) * (1.8 + y * 0.018) + cycle * 3;
       var seg = 1 + (6 + tide * 8) * fade * (0.55 + 0.45 * Math.sin(y * 0.21 + time * 1.4));
       var alpha = (0.06 + tide * 0.18) * fade;
-      ctx.fillStyle = 'rgba(210,245,255,' + alpha.toFixed(3) + ')';
+      ctx.fillStyle = rgba(PAL.light, alpha);
       ctx.fillRect(w / 2 + jitter - seg / 2, y, seg, 1.05);
       if (y % 9 < 1.5) {
-        ctx.fillStyle = 'rgba(56,189,248,' + (alpha * 0.55).toFixed(3) + ')';
+        ctx.fillStyle = rgba(PAL.line, alpha * 0.55);
         ctx.fillRect(w / 2 + jitter * 1.55 - seg * 0.75, y + 1, seg * 1.5, 0.8);
       }
     }
@@ -778,7 +784,7 @@
       if (age > 1.15) { oceanRipples.splice(r, 1); continue; }
       var radius = 4 + age * 34;
       var op = Math.max(0, 0.32 - age * 0.3);
-      ctx.strokeStyle = 'rgba(125,211,252,' + op.toFixed(3) + ')';
+      ctx.strokeStyle = rgba(PAL.light, op);
       ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.ellipse(rip.x, rip.y, radius, radius * 0.34, 0, 0, Math.PI * 2);
@@ -787,11 +793,11 @@
 
     // Línea de espuma del horizonte.
     var foam = ctx.createLinearGradient(0, 0, w, 0);
-    foam.addColorStop(0, 'rgba(125,211,252,0)');
-    foam.addColorStop(0.22, 'rgba(186,230,253,' + (0.12 + 0.08 * tide) + ')');
-    foam.addColorStop(0.5, 'rgba(240,248,255,' + (0.2 + 0.12 * tide) + ')');
-    foam.addColorStop(0.78, 'rgba(125,211,252,' + (0.12 + 0.08 * tide) + ')');
-    foam.addColorStop(1, 'rgba(125,211,252,0)');
+    foam.addColorStop(0, rgba(PAL.line, 0));
+    foam.addColorStop(0.22, rgba(PAL.light, 0.12 + 0.08 * tide));
+    foam.addColorStop(0.5, rgba(PAL.light, 0.2 + 0.12 * tide));
+    foam.addColorStop(0.78, rgba(PAL.light, 0.12 + 0.08 * tide));
+    foam.addColorStop(1, rgba(PAL.line, 0));
     ctx.fillStyle = foam;
     ctx.fillRect(0, 0, w, 1.4);
   }
@@ -849,7 +855,7 @@
     if (!host) return;
     host.innerHTML = (DATA.skills || []).map(function (skill) {
       return '<button class="skill-btn' + (skill.id === selectedSkill ? ' is-active' : '') + '"' +
-        ' type="button" data-skill="' + esc(skill.id) + '" style="--skill-color:' + esc(skill.color) + '">' +
+        ' type="button" data-skill="' + esc(skill.id) + '">' +
         '<i aria-hidden="true"></i><span>' + esc(skill.name) + '</span></button>';
     }).join('');
   }
@@ -864,7 +870,6 @@
     if (badge) badge.textContent = skill.level + '%';
     var detail = $('#skill-detail');
     if (!detail) return;
-    detail.style.setProperty('--skill-color', skill.color);
     var level = ts(skill, 'levelLabel', skill.levelLabel);
     var text = ts(skill, 'text', skill.text);
     detail.innerHTML =
@@ -1014,37 +1019,66 @@
     if (!project || !projectModal) return;
     closeMobileNav();
     closeReel();
+    var index = (DATA.projects || []).map(function (p) { return p.id; }).indexOf(project.id);
     var status = tp(project, 'status', project.status);
-    var description = tp(project, 'description', project.description);
-    var patterns = (project.patterns || []).map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('');
-    var bars = (project.bars || []).map(function (bar) {
-      return '<div class="bar-row"><b>' + esc(bar.label) + '</b><span>' + bar.value + '%</span>' +
-        '<div class="bar-track"><i style="width:' + bar.value + '%"></i></div></div>';
+    var summary = tp(project, 'summary', project.summary);
+    var patterns = (project.patterns || []).slice(0, 3).map(function (item) {
+      return '<li>' + esc(item) + '</li>';
+    }).join('');
+    var bars = (project.bars || []).slice(0, 2).map(function (bar) {
+      return '<div class="nier-hp">' +
+        '<div class="nier-hp__label"><span>' + esc(bar.label) + '</span><span>' + bar.value + '%</span></div>' +
+        '<div class="nier-hp__track"><i class="nier-hp__fill" style="width:' + bar.value + '%"></i></div>' +
+      '</div>';
     }).join('');
     var tags = (project.tags || []).map(function (item) { return '<span>' + esc(item) + '</span>'; }).join('');
-    var links = projectLinks(project).map(function (link) {
-      return '<a href="' + esc(link.url) + '" target="_blank" rel="noopener noreferrer">' + esc(link.label) + '</a>';
-    }).join('');
-    var gallery = (project.gallery || []).slice(0, 8).map(function (src) {
-      return '<a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(src) +
-        '" alt="' + esc(project.name) + '"></a>';
-    }).join('');
+    var repo = project.links && project.links.repo
+      ? '<a class="nier-btn" href="' + esc(project.links.repo) + '" target="_blank" rel="noopener noreferrer">↗ ' +
+        esc(t('sceneRepo', 'Repositorio')) + '</a>'
+      : '';
+    var awardRow = project.award
+      ? '<div class="nier-row"><dt>AWARD</dt><dd>' + esc(project.award) + '</dd></div>'
+      : '';
 
     projectModal.innerHTML =
-      '<div class="modal__card">' +
-        '<button class="modal__close" type="button" data-close aria-label="' + esc(t('playerClose', 'Cerrar')) + '">×</button>' +
-        '<div class="project-modal__media">' + projectMedia(project) + '</div>' +
-        '<div class="project-modal__body">' +
-          '<p class="kicker">' + esc(groupLabel(project)) + ' · ' + esc(project.year) + ' · ' + esc(status) + '</p>' +
-          '<h2 class="project-modal__title">' + esc(project.name) + '</h2>' +
-          '<p class="project-modal__engine">' + esc(project.engine) + '</p>' +
-          (project.award ? '<p class="project-modal__award">' + esc(project.award) + '</p>' : '') +
-          '<p class="project-modal__desc">' + esc(description) + '</p>' +
-          (patterns ? '<div class="project-modal__section"><h4>' + esc(t('patternsLabel', 'DECISIONES TÉCNICAS')) + '</h4><ul class="patterns">' + patterns + '</ul></div>' : '') +
-          (bars ? '<div class="project-modal__section"><h4>' + esc(t('techLabel', 'TECNOLOGÍAS')) + '</h4><div class="bars">' + bars + '</div></div>' : '') +
-          (tags ? '<div class="project-modal__section"><div class="tags">' + tags + '</div></div>' : '') +
-          (gallery ? '<div class="project-modal__gallery">' + gallery + '</div>' : '') +
-          (links ? '<div class="project-modal__links">' + links + '</div>' : '') +
+      '<div class="modal__card nier-modal">' +
+        '<div class="nier-modal__tabs">' +
+          '<span class="nier-modal__tab">MAP</span>' +
+          '<span class="nier-modal__tab">ITEMS</span>' +
+          '<span class="nier-modal__tab is-active">DATA</span>' +
+          '<span class="nier-modal__tab">SKILLS</span>' +
+          '<span class="nier-modal__tab nier-modal__tab--spacer">SYSTEM</span>' +
+        '</div>' +
+        '<div class="nier-modal__titlebar">' +
+          '<div class="nier-modal__titleblock">' +
+            '<p class="nier-modal__eyebrow">DATA · ' + esc(groupLabel(project)) + ' · ' + esc(status) + '</p>' +
+            '<h2 class="nier-modal__title">' + esc(project.name) + '</h2>' +
+          '</div>' +
+          '<span class="nier-modal__code">No. ' + pad((index > -1 ? index : 0) + 1) + '</span>' +
+          '<button class="nier-modal__close" type="button" data-close aria-label="' + esc(t('playerClose', 'Cerrar')) + '">×</button>' +
+        '</div>' +
+        '<div class="nier-modal__content">' +
+          '<div class="nier-modal__preview">' +
+            '<div class="nier-modal__media">' + projectMedia(project) + '</div>' +
+          '</div>' +
+          '<div class="nier-modal__status">' +
+            '<div class="nier-modal__panelhead">STATUS</div>' +
+            '<dl class="nier-rows">' +
+              '<div class="nier-row"><dt>YEAR</dt><dd>' + esc(project.year) + '</dd></div>' +
+              '<div class="nier-row"><dt>ENGINE</dt><dd>' + esc(project.engine) + '</dd></div>' +
+              awardRow +
+            '</dl>' +
+            (bars ? '<div class="nier-hp-list">' + bars + '</div>' : '') +
+            (summary ? '<p class="nier-modal__desc">' + esc(summary) + '</p>' : '') +
+            (tags ? '<div class="nier-modal__sectionhead">' + esc(t('techLabel', 'TECNOLOGÍAS')) + '</div><div class="nier-modal__tags">' + tags + '</div>' : '') +
+            (patterns ? '<div class="nier-modal__sectionhead">' + esc(t('patternsLabel', 'DECISIONES TÉCNICAS')) + '</div><ul class="nier-modal__patterns">' + patterns + '</ul>' : '') +
+            (repo ? '<div class="nier-modal__links">' + repo + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="nier-modal__footer">' +
+          '<span>' + esc(t('modalSelect', 'Select item.')) + '</span>' +
+          '<span class="nier-keys"><kbd>Esc</kbd> ' + esc(t('modalBack', 'Volver')) +
+            ' · <kbd>Enter</kbd> ' + esc(t('modalConfirm', 'Confirmar')) + '</span>' +
         '</div>' +
       '</div>';
     if (!projectModal.open) showModal(projectModal);
@@ -1142,6 +1176,11 @@
         if (!next || next === lang) return;
         lang = normalizeLang(next);
         if (I18N) I18N.setLang(lang);
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set('lang', lang);
+          window.history.replaceState(null, '', url);
+        } catch (e) {}
         document.documentElement.lang = lang;
         closeProject();
         closeReel();
@@ -1177,6 +1216,12 @@
 
     projectModal.addEventListener('click', function (event) {
       if (event.target === projectModal || (event.target.closest && event.target.closest('[data-close]'))) closeProject();
+    });
+    projectModal.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' || !projectModal.open) return;
+      if (event.target && event.target.closest && event.target.closest('button')) return;
+      var repo = $('.nier-btn', projectModal);
+      if (repo) { event.preventDefault(); repo.click(); }
     });
     projectModal.addEventListener('close', function () {
       projectModal.innerHTML = '';
@@ -1291,14 +1336,14 @@
 
   /* ── Arranque ───────────────────────────────────────────────────── */
   function init() {
-    if (I18N) I18N.setLang(lang);
+    /* El portafolio solo muestra ES/EN; si el océano guardó JA, no lo pisamos. */
+    if (I18N && (initialLang === 'es' || initialLang === 'en')) I18N.setLang(lang);
     document.documentElement.lang = lang;
     about.inert = true;
     about.setAttribute('aria-hidden', 'true');
     app.setAttribute('data-state', '0');
     applyStaticI18n();
     renderIdentity();
-    splitIdentityName();
     renderOrbs();
     renderAbout();
     updateLangButtons();

@@ -75,8 +75,8 @@
   }
 
   const DEFAULT_SKIN = {
-    base: '#d40000',
-    accent: '#ff8a80',
+    base: '#454138',
+    accent: '#BAB5A1',
     pattern: 'visor',
   };
 
@@ -672,8 +672,8 @@
 
       // Viñeta superior para que el HUD respire.
       const top = ctx.createLinearGradient(0, 0, 0, 130);
-      top.addColorStop(0, 'rgba(2, 5, 11, 0.5)');
-      top.addColorStop(1, 'rgba(2, 5, 11, 0)');
+      top.addColorStop(0, 'rgba(43,40,35,0.5)');
+      top.addColorStop(1, 'rgba(43,40,35,0)');
       ctx.fillStyle = top;
       ctx.fillRect(0, 0, this.w, 130);
     }
@@ -818,7 +818,7 @@
       ctx.stroke();
 
       ctx.shadowBlur = 8;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.strokeStyle = 'rgba(205,200,176,0.78)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, this.groundY + 1);
@@ -836,7 +836,7 @@
       const alpha = 0.34 * shrink;
 
       ctx.save();
-      ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+      ctx.fillStyle = `rgba(43,40,35, ${alpha})`;
       ctx.beginPath();
       ctx.ellipse(this.x, this.groundY + 5, w * 0.5, 7 * shrink + 2, 0, 0, TAU);
       ctx.fill();
@@ -917,7 +917,7 @@
         const startX = pose.x - dir * (pose.size * 0.58 + 14 + n * 90);
         const white = n > 0.72;
         ctx.strokeStyle = white
-          ? `rgba(255, 255, 255, ${0.06 + (1 - n) * 0.16})`
+          ? `rgba(234,229,206, ${0.06 + (1 - n) * 0.16})`
           : rgbCss(accent, 0.1 + (1 - n) * 0.26);
         ctx.lineWidth = 1.5 + (1 - n) * 4;
         ctx.beginPath();
@@ -1012,7 +1012,7 @@
       const vw = size * 0.66;
       const vh = size * 0.28;
       const vy = -size * 0.02;
-      ctx.fillStyle = 'rgba(2, 8, 14, 0.9)';
+      ctx.fillStyle = 'rgba(43,40,35,0.9)';
       roundRectPath(ctx, -vw / 2, vy - vh / 2, vw, vh, vh * 0.32);
       ctx.fill();
       ctx.fillStyle = rgbCss(mixRgb(accent, [255, 255, 255], 0.5));
