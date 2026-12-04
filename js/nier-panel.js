@@ -155,6 +155,7 @@
     var repo = project.links && project.links.repo
       ? '<a class="nier-panel__btn" href="' + esc(project.links.repo) + '" target="_blank" rel="noopener noreferrer">↗ ' + esc(t('sceneRepo', 'Repositorio')) + '</a>'
       : '';
+    var award = tp(project, 'award', project.award || '');
     var preview = slides.length ? '<div class="nier-panel__preview">' + carouselHtml(slides) + '</div>' : '';
     var contentClass = 'nier-panel__content' + (slides.length ? '' : ' nier-panel__content--single');
     var index = (window.GD_DATA && window.GD_DATA.projects || []).map(function (p) { return p.id; }).indexOf(project.id);
@@ -170,6 +171,7 @@
           '<span class="nier-panel__code">No. ' + pad((index > -1 ? index : 0) + 1) + '</span>' +
           '<button class="nier-panel__close" type="button" data-panel-close aria-label="' + esc(t('playerClose', 'Cerrar')) + '">×</button>' +
         '</div>' +
+        (award ? '<div class="nier-panel__award" role="note"><span class="nier-panel__award-mark" aria-hidden="true"></span><span class="nier-panel__award-text">' + esc(award) + '</span></div>' : '') +
         '<div class="' + contentClass + '">' +
           preview +
           '<div class="nier-panel__status">' +

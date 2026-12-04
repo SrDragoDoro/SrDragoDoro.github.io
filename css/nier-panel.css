@@ -116,6 +116,34 @@
 .nier-panel__close:hover,
 .nier-panel__close:focus-visible { background: var(--nier-light); border-color: var(--nier-light); color: var(--nier-ink); }
 
+/* Distintivo de premio / torneo */
+.nier-panel__award {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px;
+  border-bottom: 1px solid var(--nier-light-a18);
+  background: var(--nier-accent);
+  color: var(--nier-light);
+  font-family: var(--nier-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.nier-panel__award-mark {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  background: var(--nier-light);
+  box-shadow: 0 0 0 1px var(--nier-ink-a32);
+}
+.nier-panel__award-text { min-width: 0; }
+@media (max-width: 760px) {
+  .nier-panel__award { padding: 6px 12px; font-size: 9px; letter-spacing: 0.1em; }
+}
+
 /* ── Contenido ───────────────────────────────────────────────────────── */
 .nier-panel__content {
   display: grid;
