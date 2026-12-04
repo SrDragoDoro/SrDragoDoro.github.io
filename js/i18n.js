@@ -281,7 +281,7 @@ window.I18N = (function () {
         audioPlayer: '音楽プレーヤー', audioMute: 'すべての音を消す',
         audioUnmute: '音を出す', audioPrev: '前の曲', audioNext: '次の曲',
         audioVolume: '音楽の音量', audioNoTrack: '曲がありません', audioLoading: '読み込み中…',
-        langTitle: 'LANGUAGE SELECTION', langHint: '選択 · Enter 決定',
+        langTitle: '言語の選択', langHint: '選択 · Enter 決定',
         langDialogTitle: '言語の確認', langConfirm: '言語を{lang}に設定しますか？',
         langYes: 'はい', langNo: 'いいえ'
       },

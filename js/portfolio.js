@@ -168,6 +168,7 @@
     });
   }
   function t(key, fallback) { return I18N ? I18N.ui(lang, key, fallback) : fallback; }
+  function tLang(code, key, fallback) { return I18N ? I18N.ui(normalizeLang(code), key, fallback) : fallback; }
   function tp(project, key, fallback) { return I18N ? I18N.field(lang, 'projects', project.id, key, fallback) : fallback; }
   function ts(skill, key, fallback) { return I18N ? I18N.field(lang, 'skills', skill.id, key, fallback) : fallback; }
   function profileText(key, fallback) { return I18N ? I18N.profile(lang, key, fallback) : fallback; }
@@ -187,10 +188,16 @@
   function sessionRemove(key) { try { window.sessionStorage.removeItem(key); } catch (e) {} }
 
   function updateGateTexts() {
-    if (langGateTitle) langGateTitle.textContent = t('langTitle', 'SELECCIÓN DE IDIOMA');
     if (langGateHint) {
       langGateHint.innerHTML = '<kbd>↑</kbd> <kbd>↓</kbd> ' + esc(t('langHint', 'elegir · Enter confirmar'));
     }
+    updateGateTitle();
+  }
+  function updateGateTitle() {
+    if (!langGateTitle) return;
+    var row = gateRows[gateIndex];
+    var code = row ? row.getAttribute('data-gate-lang') : lang;
+    langGateTitle.textContent = tLang(code, 'langTitle', 'SELECCIÓN DE IDIOMA');
   }
   function renderGateRows() {
     gateRows.forEach(function (row, index) {
@@ -198,6 +205,7 @@
       row.classList.toggle('is-selected', active);
       row.setAttribute('aria-selected', active ? 'true' : 'false');
     });
+    updateGateTitle();
   }
   function gateIndexFor(code) {
     for (var i = 0; i < gateRows.length; i++) if (gateRows[i].getAttribute('data-gate-lang') === code) return i;
@@ -293,6 +301,11 @@
   function setupLanguageGate() {
     if (!langGate || !gateRows.length) return;
     gateRows.forEach(function (row, index) {
+      row.addEventListener('pointerenter', function () {
+        if (gateIndex === index) return;
+        gateIndex = index;
+        renderGateRows();
+      });
       row.addEventListener('click', function () {
         gateIndex = index;
         renderGateRows();
