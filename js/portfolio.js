@@ -188,8 +188,10 @@
   function sessionRemove(key) { try { window.sessionStorage.removeItem(key); } catch (e) {} }
 
   function updateGateTexts() {
+    var row = gateRows[gateIndex];
+    var code = row ? row.getAttribute('data-gate-lang') : lang;
     if (langGateHint) {
-      langGateHint.innerHTML = '<kbd>↑</kbd> <kbd>↓</kbd> ' + esc(t('langHint', 'elegir · Enter confirmar'));
+      langGateHint.innerHTML = '<kbd>↑</kbd> <kbd>↓</kbd> ' + esc(tLang(code, 'langHint', 'elegir · Enter confirmar'));
     }
     updateGateTitle();
   }
@@ -205,7 +207,7 @@
       row.classList.toggle('is-selected', active);
       row.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-    updateGateTitle();
+    updateGateTexts();
   }
   function gateIndexFor(code) {
     for (var i = 0; i < gateRows.length; i++) if (gateRows[i].getAttribute('data-gate-lang') === code) return i;
@@ -224,7 +226,6 @@
     langGate.hidden = false;
     langGate.classList.remove('is-hidden');
     renderGateRows();
-    updateGateTexts();
     if (intro) {
       intro.inert = true;
       intro.setAttribute('aria-hidden', 'true');
