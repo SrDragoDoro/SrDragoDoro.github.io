@@ -146,7 +146,7 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
     <p id="ocean-intro-desc">Gameplay &amp; Systems Programmer. Proyecto en Unity 6, C#, C++ y shaders. Abierto a nuevas oportunidades.</p>
     <button id="ocean-enter" type="button">Entrar al océano →</button>
     <p class="ocean-tips" id="ocean-intro-tips">
-      Nada con <b>W A S D</b> · <b>Q/E</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats<br>
+      Nada con <b>W A S D</b> · <b>Ctrl/Space</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats<br>
       Explora y <b>mira un recuadro</b>; haz <b>clic izquierdo</b> o pulsa <b>F/Enter</b> para abrir el proyecto.
     </p>
   </div>
@@ -195,7 +195,7 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
       <div id=k>
         <p>
           <i><b>W</b><b>A</b><b>S</b><b>D</b></i><span data-pause-i18n=pauseSwim>Swim</span>
-          <i><b>Q</b><b>E</b></i><span data-pause-i18n=pauseDownUp>Down / up</span>
+          <i><b>Ctrl</b><b>Space</b></i><span data-pause-i18n=pauseDownUp>Down / up</span>
           <i><b>Shift</b></i><span data-pause-i18n=pauseFaster>Faster</span>
           <i><b>Wheel</b></i><span data-pause-i18n=pauseWheel>Wheel: next / previous project</span>
         </p>
@@ -2448,7 +2448,10 @@ function frame(now) {
 const key = (e, v) => {
   switch (e.code) {
     case 'KeyW': kf = v; break; case 'KeyS': kb = v; break; case 'KeyA': kl = v; break; case 'KeyD': kr = v; break;
-    case 'KeyE': ku = v; break; case 'KeyQ': kd = v; break; case 'ShiftLeft': case 'ShiftRight': ks = v; break;
+    case 'KeyE': ku = v; break; case 'KeyQ': kd = v; break;
+    case 'Space': ku = v; break;
+    case 'ControlLeft': case 'ControlRight': kd = v; break;
+    case 'ShiftLeft': case 'ShiftRight': ks = v; break;
     default: if (v && !e.repeat) {
       if (e.code === 'KeyH') { hud = !hud; hTot = 0; hPer = 1e9; info.textContent = ''; }
       else if (e.code === 'KeyM') { if (window.GDAudio) window.GDAudio.toggleMute(); }
@@ -2457,7 +2460,12 @@ const key = (e, v) => {
   }
 };
 // behind the menu only the stats and mute keys work
-addEventListener('keydown', (e) => { if (menu && e.code !== 'KeyH' && e.code !== 'KeyM') return; sound(); key(e, 1); });
+addEventListener('keydown', (e) => {
+  if (menu && e.code !== 'KeyH' && e.code !== 'KeyM') return;
+  sound();
+  if (e.code === 'Space' || e.code === 'ControlLeft' || e.code === 'ControlRight') e.preventDefault();
+  key(e, 1);
+});
 addEventListener('keyup', (e) => key(e, 0));
 const release = () => { kf = kb = kl = kr = ku = kd = ks = 0; tId = -1; tN = 0; };
 const capture = () => { sound(); const p = canvas.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(() => canvas.requestPointerLock()).catch(() => 0); };
@@ -2496,7 +2504,13 @@ const go = () => {
 bDive.onclick = go; $('o').onclick = () => ui(true);
 // detail buttons: the current level is lit, the others reload the page with theirs
 $('q').querySelectorAll('button').forEach((b, i) => { if (i === 2 - LV) b.className = 'on'; else b.onclick = () => { keep('abyssal', 2 - i); location.reload(); }; });
-document.addEventListener('pointerlockchange', () => ui(!document.pointerLockElement));
+document.addEventListener('pointerlockchange', () => {
+  if (window.__oceanSkipMenuOnUnlock) {
+    window.__oceanSkipMenuOnUnlock = false;
+    return;
+  }
+  ui(!document.pointerLockElement);
+});
 
 // draw the first frame and wait for the GPU to finish it (pipelines get compiled on first use) before the reveal
 lookAt(...POSES[0]);
@@ -2508,6 +2522,17 @@ requestAnimationFrame((t) => { F[LAST] = t; requestAnimationFrame(frame); });
 
 // audio: the shared js/audio.js module owns the music, the SFX and the global mute state.
 function sound() { if (window.GDAudio) window.GDAudio.unlock(); }
+
+// swimming ambience: filtered water noise that follows the camera speed
+let ambX = F[CX], ambY = F[CY], ambZ = F[CZ], ambT = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = (now - ambT) / 1000;
+  if (dt <= 0) return;
+  let v = hypot(F[CX] - ambX, F[CY] - ambY, F[CZ] - ambZ) / dt;
+  if (v > 60) v = 0; // ignore jumps to a viewpoint
+  ambX = F[CX]; ambY = F[CY]; ambZ = F[CZ]; ambT = now;
+  if (window.GDAudio) window.GDAudio.setOceanSwim(min(v / 26, 1));
+}, 100);
 
 ;window.__ocean = {
   F: F, POSES: POSES, TANH: TANH,

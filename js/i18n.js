@@ -58,7 +58,7 @@ window.I18N = (function () {
         back: '↤ VOLVER AL PORTAFOLIO',
         introDesc: 'Gameplay & Systems Programmer. Proyecto en Unity 6, C#, C++ y shaders. Abierto a nuevas oportunidades.',
         enter: 'Entrar al océano →',
-        tips: 'Nada con <b>W A S D</b> · <b>Q/E</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats · <b>Rueda</b> siguiente/anterior · <b>1-6 / Numpad</b> ir al proyecto<br>Explora y <b>mira un recuadro</b>; haz <b>clic izquierdo</b> o pulsa <b>F/Enter</b> para abrir el proyecto.',
+        tips: 'Nada con <b>W A S D</b> · <b>Ctrl/Space</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats · <b>Rueda</b> siguiente/anterior · <b>1-6 / Numpad</b> ir al proyecto<br>Explora y <b>mira un recuadro</b>; haz <b>clic izquierdo</b> o pulsa <b>F/Enter</b> para abrir el proyecto.',
         projectsBtn: 'Proyectos', listTitle: 'Proyectos', resume: '↺ Seguir explorando',
         linkCode: 'CÓDIGO', linkRelease: 'RELEASE', linkItch: 'ITCH.IO', linkLive: 'VER EN VIVO',
         map: 'MAPA', north: 'N', east: 'E', south: 'S', west: 'O',
@@ -73,7 +73,7 @@ window.I18N = (function () {
         pauseResume: 'Reanudar',
         pauseDetail: 'Detalle',
         pauseLow: 'Bajo', pauseMedium: 'Medio', pauseHigh: 'Alto',
-        pauseSwim: 'Nadar', pauseDownUp: 'Bajar / subir', pauseFaster: 'Más rápido', pauseViewpoints: 'Vistas 1-6',
+        pauseSwim: 'Nadar', pauseDownUp: 'Ctrl baja · Space sube', pauseFaster: 'Más rápido', pauseViewpoints: 'Vistas 1-6',
         pauseWheel: 'Rueda: siguiente/anterior proyecto',
         pauseProjectKeys: '1-6 / Numpad: ir al proyecto',
         pauseMenu: 'Menú', pauseMute: 'Sonido', pauseStats: 'Estadísticas',
@@ -199,18 +199,6 @@ window.I18N = (function () {
           ],
           summary: 'A desktop app that installs cursor packs and rotates them automatically, with click-reactive trails and effects.',
           description: 'A native Windows tool that installs cursor packs in one click and switches them by interval, at fixed times or at random. On top, a particle-trail engine draws over other windows without privileges, with real coordinates across multiple monitors and different DPI.'
-        },
-        portfolio: {
-          status: 'LIVE',
-          genre: 'Website / experience',
-          role: 'Design and front-end programming',
-          patterns: [
-            'Vanilla JavaScript: zero dependencies',
-            'Canvas 2D for the world, cube and particles',
-            'Single data file for all content'
-          ],
-          summary: 'The site you are looking at: Geometry Dash-style HUD, custom cube physics, theatre curtain and all content in a single data file.',
-          description: 'A static site with no build or dependencies. The background and cube are drawn on a canvas with custom physics, SFX are synthesised with the Web Audio API, and all content lives in one data file so it can be edited without touching the code.'
         }
       },
       skills: {
@@ -227,7 +215,7 @@ window.I18N = (function () {
         back: '↤ BACK TO PORTFOLIO',
         introDesc: 'Gameplay & Systems Programmer. Projects in Unity 6, C#, C++ and shaders. Open to new opportunities.',
         enter: 'Enter the ocean →',
-        tips: 'Swim with <b>W A S D</b> · <b>Q/E</b> down/up · <b>Shift</b> fast · mouse to look · <b>Esc</b> menu · <b>M</b> sound · <b>H</b> stats · <b>Wheel</b> next/previous · <b>1-6 / Numpad</b> go to project<br>Explore and <b>look at a preview box</b>; <b>left click</b> or press <b>F/Enter</b> to open the project.',
+        tips: 'Swim with <b>W A S D</b> · <b>Ctrl/Space</b> down/up · <b>Shift</b> fast · mouse to look · <b>Esc</b> menu · <b>M</b> sound · <b>H</b> stats · <b>Wheel</b> next/previous · <b>1-6 / Numpad</b> go to project<br>Explore and <b>look at a preview box</b>; <b>left click</b> or press <b>F/Enter</b> to open the project.',
         projectsBtn: 'Projects', listTitle: 'Projects', resume: '↺ Keep exploring',
         linkCode: 'CODE', linkRelease: 'RELEASE', linkItch: 'ITCH.IO', linkLive: 'LIVE',
         map: 'MAP', north: 'N', east: 'E', south: 'S', west: 'W',
@@ -242,7 +230,7 @@ window.I18N = (function () {
         pauseResume: 'Resume',
         pauseDetail: 'Detail',
         pauseLow: 'Low', pauseMedium: 'Medium', pauseHigh: 'High',
-        pauseSwim: 'Swim', pauseDownUp: 'Down / up', pauseFaster: 'Faster', pauseViewpoints: 'Viewpoints 1-6',
+        pauseSwim: 'Swim', pauseDownUp: 'Ctrl down · Space up', pauseFaster: 'Faster', pauseViewpoints: 'Viewpoints 1-6',
         pauseWheel: 'Wheel: next / previous project',
         pauseProjectKeys: '1-6 / Numpad: go to project',
         pauseMenu: 'Menu', pauseMute: 'Sound', pauseStats: 'Stats',
@@ -368,18 +356,6 @@ window.I18N = (function () {
           ],
           summary: 'カーソルパックを導入し、自動で切り替えるデスクトップアプリ。クリックに反応する残像とエフェクト付き。',
           description: 'ワンクリックでカーソルパックを導入し、間隔・指定時刻・ランダムで切り替えるWindowsネイティブツール。さらに、権限なしで他ウィンドウ上に描画するパーティクル残像エンジンを搭載し、複数モニターや異なるDPIでも実際の座標で動作します。'
-        },
-        portfolio: {
-          status: '公開中',
-          genre: 'ウェブサイト / 体験',
-          role: 'デザインとフロントエンドプログラミング',
-          patterns: [
-            'バニラJavaScript：依存ゼロ',
-            'ワールド、キューブ、パーティクルのCanvas 2D',
-            '全コンテンツを1つのデータファイルに集約'
-          ],
-          summary: 'いま見ているこのサイト。Geometry Dash風HUD、独自のキューブ物理、劇場の幕、すべてのコンテンツを1つのデータファイルにまとめています。',
-          description: 'ビルドも依存もない静的サイト。背景とキューブは独自物理でCanvasに描画し、効果音はWeb Audio APIで合成。コンテンツはすべて1つのデータファイルにあり、コードを触らず編集できます。'
         }
       },
       skills: {
@@ -396,7 +372,7 @@ window.I18N = (function () {
         back: '↤ ポートフォリオへ戻る',
         introDesc: 'ゲームプレイ＆システムプログラマー。Unity 6、C#、C++、シェーダーでの制作。新しい機会を歓迎します。',
         enter: '海へ入る →',
-        tips: '<b>W A S D</b> で泳ぐ · <b>Q/E</b> 上下 · <b>Shift</b> 加速 · マウスで視点 · <b>Esc</b> メニュー · <b>M</b> サウンド · <b>H</b> 統計 · <b>ホイール</b> 次/前 · <b>1-6 / テンキー</b> プロジェクトへ<br>探索して<b>プレビュー枠を見つめ</b>、<b>左クリック</b>または<b>F/Enter</b>でプロジェクトを開きます。',
+        tips: '<b>W A S D</b> で泳ぐ · <b>Ctrl/Space</b> 上下 · <b>Shift</b> 加速 · マウスで視点 · <b>Esc</b> メニュー · <b>M</b> サウンド · <b>H</b> 統計 · <b>ホイール</b> 次/前 · <b>1-6 / テンキー</b> プロジェクトへ<br>探索して<b>プレビュー枠を見つめ</b>、<b>左クリック</b>または<b>F/Enter</b>でプロジェクトを開きます。',
         projectsBtn: 'プロジェクト', listTitle: 'プロジェクト', resume: '↺ 探索を続ける',
         linkCode: 'コード', linkRelease: 'リリース', linkItch: 'ITCH.IO', linkLive: 'ライブ',
         map: 'マップ', north: '北', east: '東', south: '南', west: '西',
@@ -411,7 +387,7 @@ window.I18N = (function () {
         pauseResume: '再開',
         pauseDetail: '詳細',
         pauseLow: '低', pauseMedium: '中', pauseHigh: '高',
-        pauseSwim: '泳ぐ', pauseDownUp: '上下', pauseFaster: '加速', pauseViewpoints: '視点 1-6',
+        pauseSwim: '泳ぐ', pauseDownUp: 'Ctrl 下 · Space 上', pauseFaster: '加速', pauseViewpoints: '視点 1-6',
         pauseWheel: 'ホイール: 次/前のプロジェクト',
         pauseProjectKeys: '1-6 / テンキー: プロジェクトへ',
         pauseMenu: 'メニュー', pauseMute: 'サウンド', pauseStats: '統計',

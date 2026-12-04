@@ -291,39 +291,6 @@ window.GD_DATA = {
         repo: 'https://github.com/Alysaurio/Oopsmeinfecto',
       },
     },
-    {
-      id: 'portfolio',
-      category: 'games',
-      name: 'Este portafolio',
-      engine: 'HTML · CSS · JavaScript · Canvas',
-      genre: 'Sitio web / experiencia',
-      role: 'Diseño y programación front-end',
-      year: '2026',
-      status: 'EN LÍNEA',
-      difficulty: 'harder',
-      difficultyNote: 'Interfaz jugable sin frameworks',
-      summary:
-        'La web que estás viendo: HUD estilo Geometry Dash, físicas propias del cubo, telón de teatro y todo el contenido en un solo archivo.',
-      description:
-        'Sitio estático sin build ni dependencias. El fondo y el cubo se dibujan en un canvas con física propia, los SFX se sintetizan con Web Audio API y todo el contenido vive en un único archivo de datos, así que se puede editar sin tocar el código.',
-      patterns: [
-        'JavaScript vanilla: cero dependencias',
-        'Canvas 2D para el mundo, el cubo y las partículas',
-        'Contenido data-driven en un solo archivo',
-        'Web Audio API para los sonidos',
-        'Accesibilidad y prefers-reduced-motion',
-      ],
-      bars: [
-        { label: 'Arquitectura & Sistemas', value: 78 },
-        { label: 'Gameplay & Pulido', value: 74 },
-      ],
-      tags: ['HTML', 'CSS', 'JavaScript', 'Canvas 2D', 'Web Audio', 'GitHub Pages'],
-      media: null,
-      links: {
-        repo: 'https://github.com/SrDragoDoro/SrDragoDoro.github.io',
-        live: 'https://srdragodoro.github.io',
-      },
-    },
   ],
 
   /* ── Stack técnico ───────────────────────────────────────────────────── */

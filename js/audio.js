@@ -11,6 +11,8 @@
   'use strict';
 
   var STORAGE_KEY = 'sdg-audio-state';
+  var MUTE_KEY = 'sdg-audio-muted';
+  var HANDOFF_KEY = 'sdg-audio:';
   var INTRO_SRC = 'assets/audio/music/intro/significance.mp3';
   var PLAYLIST_SRC = 'assets/audio/music/playlist.json';
   var FADE = 1.5;
@@ -55,6 +57,12 @@
   var introPlaying = false;
   var introToken = 0;
 
+  var oceanEnabled = false;
+  var oceanLevel = 0;
+  var oceanGain = null;
+  var oceanFilter = null;
+  var oceanSource = null;
+
   var playlist = null;
   var playlistPromise = null;
   var playlistLoading = true;
@@ -71,6 +79,7 @@
   var playerRoot = null;
   var playerVariant = '';
   var playerBound = false;
+  var playerMountedAt = 0;
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function normalizeLang(value) { return value === 'en' || value === 'ja' ? value : 'es'; }
@@ -87,12 +96,32 @@
   function writeStorage(value) {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); } catch (e) {}
   }
+  function readHandoff() {
+    try {
+      var name = window.name || '';
+      if (name.indexOf(HANDOFF_KEY) !== 0) return null;
+      return JSON.parse(name.slice(HANDOFF_KEY.length));
+    } catch (e) { return null; }
+  }
+  function writeHandoff(value) {
+    try { window.name = HANDOFF_KEY + JSON.stringify(value); } catch (e) {}
+  }
+  function readMuted() {
+    try { return window.sessionStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
+  }
+  function writeMuted(value) {
+    try { window.sessionStorage.setItem(MUTE_KEY, value ? '1' : '0'); } catch (e) {}
+  }
   function loadState() {
-    var saved = readStorage() || {};
+    // window.name viaja con la pestaña incluso entre file:// y distintos orígenes,
+    // así la canción y la posición sobreviven al cambio index ⇄ océano.
+    var saved = readHandoff() || readStorage() || {};
     var vol = typeof saved.volume === 'number' ? saved.volume : DEFAULT_VOLUME;
     return {
       volume: clamp(vol, 0, 1),
-      muted: !!saved.muted,
+      // El mute vive en sessionStorage: se mantiene al navegar entre index y océano,
+      // pero no deja el sitio silenciado para siempre en visitas futuras.
+      muted: readMuted(),
       mode: saved.mode === 'intro' ? 'intro' : 'playlist',
       file: typeof saved.file === 'string' ? saved.file : null,
       position: typeof saved.position === 'number' ? Math.max(0, saved.position) : 0,
@@ -107,6 +136,7 @@
       if (isFinite(el.currentTime)) state.position = Math.max(0, el.currentTime);
     }
     writeStorage(state);
+    writeHandoff(state);
   }
 
   /* ── SFX ────────────────────────────────────────────────────────── */
@@ -253,6 +283,63 @@
   ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(function (eventName) {
     document.addEventListener(eventName, unlock, { capture: true, passive: true });
   });
+
+  /* ── Ambiente de nado del océano ────────────────────────────────── */
+  function applyOceanGain() {
+    if (!oceanGain || !ctx) return;
+    var target = state.muted ? 0 : (0.018 + oceanLevel * 0.095);
+    try {
+      oceanGain.gain.setTargetAtTime(target, ctx.currentTime, 0.15);
+      if (oceanFilter) {
+        oceanFilter.frequency.setTargetAtTime(300 + oceanLevel * 900, ctx.currentTime, 0.15);
+      }
+    } catch (e) {}
+  }
+  function startOceanAmbience() {
+    if (!oceanEnabled) return;
+    var ac = ensureContext();
+    if (!ac) return;
+    if (!oceanGain) {
+      try {
+        oceanGain = ac.createGain();
+        oceanGain.gain.value = 0;
+        oceanGain.connect(ac.destination);
+        var len = Math.floor(ac.sampleRate * 2);
+        var buffer = ac.createBuffer(1, len, ac.sampleRate);
+        var data = buffer.getChannelData(0);
+        var last = 0;
+        for (var i = 0; i < len; i++) {
+          last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+          data[i] = last * 3.2;
+        }
+        oceanSource = ac.createBufferSource();
+        oceanSource.buffer = buffer;
+        oceanSource.loop = true;
+        oceanFilter = ac.createBiquadFilter();
+        oceanFilter.type = 'bandpass';
+        oceanFilter.frequency.value = 360;
+        oceanFilter.Q.value = 0.7;
+        oceanSource.connect(oceanFilter);
+        oceanFilter.connect(oceanGain);
+        oceanSource.start(0);
+      } catch (e) {
+        oceanGain = null;
+        oceanFilter = null;
+      }
+    }
+    applyOceanGain();
+  }
+  function setOceanAmbience(enabled) {
+    oceanEnabled = !!enabled;
+    if (oceanEnabled) startOceanAmbience();
+    else if (oceanGain && ctx) {
+      try { oceanGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15); } catch (e) {}
+    }
+  }
+  function setOceanSwim(level) {
+    oceanLevel = clamp(Number(level) || 0, 0, 1);
+    if (oceanEnabled) startOceanAmbience();
+  }
 
   /* ── Intro ──────────────────────────────────────────────────────── */
   function setupIntroFallback() {
@@ -489,6 +576,7 @@
     players.forEach(applyElementVolume);
     if (introEl && introPlaying) introEl.volume = state.muted ? 0 : state.volume;
     applySfxMute();
+    applyOceanGain();
   }
   function fadeElement(el, to, duration, done) {
     var from = typeof el.volume === 'number' ? el.volume : 0;
@@ -780,6 +868,7 @@
   }
   function setMuted(value) {
     state.muted = !!value;
+    writeMuted(state.muted);
     applyVolumes();
     saveState();
     renderPlayer();
@@ -821,7 +910,11 @@
     var prev = root.querySelector('.audio-player__prev');
     var next = root.querySelector('.audio-player__next');
     var range = root.querySelector('.audio-player__range');
-    if (mute) mute.addEventListener('click', function () { toggleMute(); });
+    if (mute) mute.addEventListener('click', function () {
+      // Evita que un clic de navegación recién llegado al océano active el mute.
+      if (performance.now() - playerMountedAt < 700) return;
+      toggleMute();
+    });
     if (prev) prev.addEventListener('click', function () { prevTrack(); });
     if (next) next.addEventListener('click', function () { nextTrack(true); });
     if (range) {
@@ -870,6 +963,7 @@
     playerRoot.setAttribute('aria-label', ui('audioPlayer', 'Reproductor de música'));
   }
   function mountPlayer(variant) {
+    playerMountedAt = performance.now();
     playerVariant = variant || playerVariant || 'index';
     ensurePlayer();
     playerRoot.className = 'audio-player audio-player--' + playerVariant;
@@ -943,7 +1037,9 @@
     mountPlayer: mountPlayer,
     showPlayer: showPlayer,
     hidePlayer: hidePlayer,
-    setLanguage: setLanguage
+    setLanguage: setLanguage,
+    setOceanAmbience: setOceanAmbience,
+    setOceanSwim: setOceanSwim
   };
 
   applyVolumes();

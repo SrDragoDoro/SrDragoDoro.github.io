@@ -649,6 +649,21 @@
     cardBack.classList.add('is-open');
   }
 
+  function releasePointerForPanel() {
+    if (!document.pointerLockElement) return;
+    var token = (releasePointerForPanel.token || 0) + 1;
+    releasePointerForPanel.token = token;
+    window.__oceanSkipMenuOnUnlock = true;
+    try {
+      document.exitPointerLock();
+    } catch (e) {
+      window.__oceanSkipMenuOnUnlock = false;
+    }
+    window.setTimeout(function () {
+      if (releasePointerForPanel.token === token) window.__oceanSkipMenuOnUnlock = false;
+    }, 900);
+  }
+
   function openProject(index, force) {
     var p = byId(ORDER[index]);
     if (!p) return;
@@ -662,7 +677,7 @@
         return;
       }
     }
-    if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} }
+    releasePointerForPanel();
     buildCard(p, index);
     cardOpen = true;
     hideAll();
@@ -677,7 +692,7 @@
 
   /* ── Lista secundaria ───────────────────────────────────────────── */
   function openList() {
-    if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} }
+    releasePointerForPanel();
     listGrid.innerHTML = ORDER.map(function (id, i) {
       var p = byId(id);
       if (!p) return '';
@@ -837,6 +852,7 @@
     window.GDAudio.mountPlayer('ocean');
     window.GDAudio.showPlayer();
     window.GDAudio.setLanguage(lang);
+    window.GDAudio.setOceanAmbience(true);
     window.GDAudio.startPlaylist();
   }
   requestAnimationFrame(tick);
