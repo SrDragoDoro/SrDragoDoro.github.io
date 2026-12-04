@@ -58,7 +58,7 @@ window.I18N = (function () {
         back: '↤ VOLVER AL PORTAFOLIO',
         introDesc: 'Gameplay & Systems Programmer. Proyecto en Unity 6, C#, C++ y shaders. Abierto a nuevas oportunidades.',
         enter: 'Entrar al océano →',
-        tips: 'Nada con <b>W A S D</b> · <b>Ctrl/Space</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats · <b>Rueda</b> siguiente/anterior · <b>1-6 / Numpad</b> ir al proyecto<br>Explora y <b>mira un recuadro</b>; haz <b>clic izquierdo</b> o pulsa <b>F/Enter</b> para abrir el proyecto.',
+        tips: 'Nada con <b>W A S D</b> · <b>Ctrl/Space</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> proyectos · <b>Rueda</b> siguiente/anterior · <b>1-6 / Numpad</b> ir al proyecto<br>Explora y <b>mira un recuadro</b>; haz <b>clic izquierdo</b> o pulsa <b>F/Enter</b> para abrir el proyecto.',
         projectsBtn: 'Proyectos', listTitle: 'Proyectos', resume: '↺ Seguir explorando',
         linkCode: 'CÓDIGO', linkRelease: 'RELEASE', linkItch: 'ITCH.IO', linkLive: 'VER EN VIVO',
         map: 'MAPA', north: 'N', east: 'E', south: 'S', west: 'O',
@@ -67,7 +67,7 @@ window.I18N = (function () {
         hintNear: 'Proyecto cerca: {name} · míralo o haz clic para abrir',
         hintFar: 'Acércate a {name} para abrir (a {dist} m)',
         hintTravel: 'Yendo a {name}…',
-        pauseTitle: 'ABYSSAL GARDEN',
+        pauseTitle: 'JARDÍN ABISAL',
         pauseDiving: 'Sumergiéndose…',
         pauseDive: 'Sumergirse',
         pauseResume: 'Reanudar',
@@ -76,7 +76,7 @@ window.I18N = (function () {
         pauseSwim: 'Nadar', pauseDownUp: 'Ctrl baja · Space sube', pauseFaster: 'Más rápido', pauseViewpoints: 'Vistas 1-6',
         pauseWheel: 'Rueda: siguiente/anterior proyecto',
         pauseProjectKeys: '1-6 / Numpad: ir al proyecto',
-        pauseMenu: 'Menú', pauseMute: 'Sonido', pauseStats: 'Estadísticas',
+        pauseMenu: 'Menú', pauseMute: 'Sonido', pauseProjects: 'Proyectos',
         pauseControls: 'Mantén para nadar · desliza para dirigir · segundo dedo para ir más rápido',
         pauseChrome: 'Usa Google Chrome para experiencia óptima'
       }
@@ -216,7 +216,7 @@ window.I18N = (function () {
         back: '↤ BACK TO PORTFOLIO',
         introDesc: 'Gameplay & Systems Programmer. Projects in Unity 6, C#, C++ and shaders. Open to new opportunities.',
         enter: 'Enter the ocean →',
-        tips: 'Swim with <b>W A S D</b> · <b>Ctrl/Space</b> down/up · <b>Shift</b> fast · mouse to look · <b>Esc</b> menu · <b>M</b> sound · <b>H</b> stats · <b>Wheel</b> next/previous · <b>1-6 / Numpad</b> go to project<br>Explore and <b>look at a preview box</b>; <b>left click</b> or press <b>F/Enter</b> to open the project.',
+        tips: 'Swim with <b>W A S D</b> · <b>Ctrl/Space</b> down/up · <b>Shift</b> fast · mouse to look · <b>Esc</b> menu · <b>M</b> sound · <b>H</b> projects · <b>Wheel</b> next/previous · <b>1-6 / Numpad</b> go to project<br>Explore and <b>look at a preview box</b>; <b>left click</b> or press <b>F/Enter</b> to open the project.',
         projectsBtn: 'Projects', listTitle: 'Projects', resume: '↺ Keep exploring',
         linkCode: 'CODE', linkRelease: 'RELEASE', linkItch: 'ITCH.IO', linkLive: 'LIVE',
         map: 'MAP', north: 'N', east: 'E', south: 'S', west: 'W',
@@ -234,7 +234,7 @@ window.I18N = (function () {
         pauseSwim: 'Swim', pauseDownUp: 'Ctrl down · Space up', pauseFaster: 'Faster', pauseViewpoints: 'Viewpoints 1-6',
         pauseWheel: 'Wheel: next / previous project',
         pauseProjectKeys: '1-6 / Numpad: go to project',
-        pauseMenu: 'Menu', pauseMute: 'Sound', pauseStats: 'Stats',
+        pauseMenu: 'Menu', pauseMute: 'Sound', pauseProjects: 'Projects',
         pauseControls: 'Hold to swim forward · slide to steer · second finger to go faster',
         pauseChrome: 'Use Google Chrome for optimal experience'
       }
@@ -374,7 +374,7 @@ window.I18N = (function () {
         back: '↤ ポートフォリオへ戻る',
         introDesc: 'ゲームプレイ＆システムプログラマー。Unity 6、C#、C++、シェーダーでの制作。新しい機会を歓迎します。',
         enter: '海へ入る →',
-        tips: '<b>W A S D</b> で泳ぐ · <b>Ctrl/Space</b> 上下 · <b>Shift</b> 加速 · マウスで視点 · <b>Esc</b> メニュー · <b>M</b> サウンド · <b>H</b> 統計 · <b>ホイール</b> 次/前 · <b>1-6 / テンキー</b> プロジェクトへ<br>探索して<b>プレビュー枠を見つめ</b>、<b>左クリック</b>または<b>F/Enter</b>でプロジェクトを開きます。',
+        tips: '<b>W A S D</b> で泳ぐ · <b>Ctrl/Space</b> 上下 · <b>Shift</b> 加速 · マウスで視点 · <b>Esc</b> メニュー · <b>M</b> サウンド · <b>H</b> プロジェクト · <b>ホイール</b> 次/前 · <b>1-6 / テンキー</b> プロジェクトへ<br>探索して<b>プレビュー枠を見つめ</b>、<b>左クリック</b>または<b>F/Enter</b>でプロジェクトを開きます。',
         projectsBtn: 'プロジェクト', listTitle: 'プロジェクト', resume: '↺ 探索を続ける',
         linkCode: 'コード', linkRelease: 'リリース', linkItch: 'ITCH.IO', linkLive: 'ライブ',
         map: 'マップ', north: '北', east: '東', south: '南', west: '西',
@@ -383,7 +383,7 @@ window.I18N = (function () {
         hintNear: '近くにプロジェクト: {name} · 見るかクリックで開く',
         hintFar: '{name}に近づくと開けます（{dist} m）',
         hintTravel: '{name}へ移動中…',
-        pauseTitle: 'ABYSSAL GARDEN',
+        pauseTitle: '深淵の庭',
         pauseDiving: '潜水中…',
         pauseDive: '海へ入る',
         pauseResume: '再開',
@@ -392,7 +392,7 @@ window.I18N = (function () {
         pauseSwim: '泳ぐ', pauseDownUp: 'Ctrl 下 · Space 上', pauseFaster: '加速', pauseViewpoints: '視点 1-6',
         pauseWheel: 'ホイール: 次/前のプロジェクト',
         pauseProjectKeys: '1-6 / テンキー: プロジェクトへ',
-        pauseMenu: 'メニュー', pauseMute: 'サウンド', pauseStats: '統計',
+        pauseMenu: 'メニュー', pauseMute: 'サウンド', pauseProjects: 'プロジェクト',
         pauseControls: '長押しで前進 · スライドで視点変更 · 二本指で加速',
         pauseChrome: 'Google Chrome の使用を推奨'
       }

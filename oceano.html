@@ -146,7 +146,7 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
     <p id="ocean-intro-desc">Gameplay &amp; Systems Programmer. Proyecto en Unity 6, C#, C++ y shaders. Abierto a nuevas oportunidades.</p>
     <button id="ocean-enter" type="button">Entrar al océano →</button>
     <p class="ocean-tips" id="ocean-intro-tips">
-      Nada con <b>W A S D</b> · <b>Ctrl/Space</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> stats<br>
+      Nada con <b>W A S D</b> · <b>Ctrl/Space</b> bajar/subir · <b>Shift</b> rápido · ratón mirar · <b>Esc</b> menú · <b>M</b> sonido · <b>H</b> proyectos<br>
       Explora y <b>mira un recuadro</b>; haz <b>clic izquierdo</b> o pulsa <b>F/Enter</b> para abrir el proyecto.
     </p>
   </div>
@@ -203,7 +203,7 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
           <i><b>1</b>-<b>6</b> / <b>Num</b></i><span data-pause-i18n=pauseProjectKeys>1-6 / Numpad: go to project</span>
           <i><b>Esc</b></i><span data-pause-i18n=pauseMenu>Menu</span>
           <i><b>M</b></i><span data-pause-i18n=pauseMute>Mute</span>
-          <i><b>H</b></i><span data-pause-i18n=pauseStats>Stats</span>
+          <i><b>H</b></i><span data-pause-i18n=pauseProjects>Proyectos</span>
         </p>
       </div>
       <p id=h data-pause-i18n=pauseControls>Hold to swim forward · slide to steer · second finger to go faster</p>
@@ -2453,13 +2453,12 @@ const key = (e, v) => {
     case 'ControlLeft': case 'ControlRight': kd = v; break;
     case 'ShiftLeft': case 'ShiftRight': ks = v; break;
     default: if (v && !e.repeat) {
-      if (e.code === 'KeyH') { hud = !hud; hTot = 0; hPer = 1e9; info.textContent = ''; }
-      else if (e.code === 'KeyM') { if (window.GDAudio) window.GDAudio.toggleMute(); }
+      if (e.code === 'KeyM') { if (window.GDAudio) window.GDAudio.toggleMute(); }
       else if (e.code === 'Escape') ui(true);
     }
   }
 };
-// behind the menu only the stats and mute keys work
+// behind the menu only the mute and project-list keys work
 addEventListener('keydown', (e) => {
   if (menu && e.code !== 'KeyH' && e.code !== 'KeyM') return;
   sound();

@@ -143,6 +143,7 @@
   /* ── Idioma ──────────────────────────────────────────────────────── */
   function applyOceanLang() {
     document.documentElement.lang = lang;
+    document.title = tO('pauseTitle', 'ABYSSAL GARDEN');
     if (window.GDAudio) window.GDAudio.setLanguage(lang);
     if (introDesc) introDesc.textContent = tO('introDesc', introDesc.textContent);
     if (btnEnter) btnEnter.textContent = tO('enter', btnEnter.textContent);
@@ -346,7 +347,7 @@
     ORDER.forEach(function (id, i) {
       var mark = document.createElement('span');
       mark.className = 'ocean-compass__project';
-      mark.innerHTML = '<i></i><b>' + pad(i + 1) + '</b>';
+      mark.innerHTML = '<i></i>';
       compassProjectsEl.appendChild(mark);
       compassProjects.push({ el: mark, index: i });
     });
@@ -651,10 +652,6 @@
         ctx.beginPath(); ctx.arc(mx, my, 9, 0, Math.PI * 2);
         ctx.strokeStyle = PAL.light; ctx.lineWidth = 1.4; ctx.stroke();
       }
-      ctx.fillStyle = i === selectedIndex ? PAL.accent : PAL.light;
-      ctx.font = '600 8px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(String(i + 1), mx, my - 10);
     }
     ctx.restore();
 
@@ -747,7 +744,11 @@
     var btn = ev.target.closest ? ev.target.closest('[data-idx]') : null;
     if (!btn) return;
     closeList();
-    openProject(Number(btn.getAttribute('data-idx')), true);
+    var resume = document.getElementById('d');
+    if (document.body.classList.contains('m') && resume) {
+      try { resume.click(); } catch (e) {}
+    }
+    goToProject(Number(btn.getAttribute('data-idx')));
   });
 
   /* ── Viaje entre proyectos ───────────────────────────────────────── */
@@ -868,6 +869,14 @@
   }, true);
 
   document.addEventListener('keydown', function (e) {
+    if (e.code === 'KeyH' || e.key === 'h' || e.key === 'H') {
+      if (introOpen() || cardOpen || hasClass('l')) return;
+      e.preventDefault();
+      if (window.GDAudio) window.GDAudio.playSfx('secondary');
+      if (listOpen) closeList();
+      else openList();
+      return;
+    }
     if (cardOpen || listOpen) return;
     if (introOpen()) {
       if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); btnEnter.click(); }

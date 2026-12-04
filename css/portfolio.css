@@ -1103,19 +1103,6 @@ img { display: block; max-width: 100%; }
 @media (hover: none) {
   .ocean__cta { opacity: 0.78; transform: translate(-50%, -50%); }
 }
-.ocean__meta {
-  position: absolute;
-  left: var(--gutter);
-  right: auto;
-  bottom: 11px;
-  z-index: 2;
-  color: var(--nier-light-a48);
-  font-family: var(--nier-font-mono);
-  font-size: 9px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  pointer-events: none;
-}
 
 /* ── Panel SOBRE MÍ ──────────────────────────────────────────────────── */
 .about {
@@ -1877,7 +1864,6 @@ img { display: block; max-width: 100%; }
   .project-orb__disc::after { width: 4px; height: 4px; top: 3px; }
   .project-orb__strip { display: none; }
   .ocean__cta { font-size: 13px; }
-  .ocean__meta { display: none; }
   .about { top: var(--nav-h); bottom: 0; width: 100%; border-left: 0; }
   .about__head { padding: 12px 14px 10px; }
   .about__title { font-size: 34px; }
